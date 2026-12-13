@@ -1,7 +1,10 @@
 import { renderHook, act } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { FormEvent } from 'react';
+import { FormEvent, ReactNode } from 'react';
+import { MemoryRouter } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useCreateViewForm } from './useCreateViewForm.ts';
+import { GameContext } from '@/shared/game/game.ts';
 import { ApiError } from '@/shared/api/ApiError.ts';
 
 const mockUserRequest = vi.fn();
@@ -11,15 +14,23 @@ const mockCheckGuildExists = vi.fn();
 vi.mock('@/shared/api/httpClient.ts', () => ({
   userRequest: (...args: unknown[]) => mockUserRequest(...args),
   serviceRequest: (method: string, endpoint: string, body: unknown) =>
-    endpoint === '/entities/exists/guild'
+    endpoint === '/entities/groups/exists'
       ? mockCheckGuildExists(method, endpoint, body)
       : mockCheckEntitiesExist(method, endpoint, body),
 }));
 
+const wrapper = ({ children }: { children: ReactNode }) => (
+  <QueryClientProvider client={new QueryClient()}>
+    <MemoryRouter>
+      <GameContext.Provider value="wow">{children}</GameContext.Provider>
+    </MemoryRouter>
+  </QueryClientProvider>
+);
+
 const onClose = vi.fn();
 const onCreateView = vi.fn();
 
-const renderForm = () => renderHook(() => useCreateViewForm(onClose, onCreateView));
+const renderForm = () => renderHook(() => useCreateViewForm(onClose, onCreateView), { wrapper });
 
 const makeSubmitEvent = () => ({ preventDefault: vi.fn() }) as unknown as FormEvent;
 
@@ -43,7 +54,7 @@ describe('useCreateViewForm', () => {
     mockUserRequest.mockResolvedValue({ id: 'op-123', resourceId: 'view-123' });
     mockCheckEntitiesExist.mockResolvedValue({ exist: [], nonExisting: [], unchecked: [] });
     mockCheckGuildExists.mockResolvedValue({
-      guild: { name: 'frikis y un calvo', realm: 'dun-modr', region: 'eu', blizzardId: 12345 },
+      group: { name: 'frikis y un calvo', realm: 'dun-modr', region: 'eu', blizzardId: 12345 },
       viewId: null,
     });
   });
@@ -544,7 +555,8 @@ describe('useCreateViewForm', () => {
         act(() => result.current.selectMode('guild'));
         await addGuild(result, '  Frikis y un Calvo  ');
 
-        expect(mockCheckGuildExists).toHaveBeenCalledWith('POST', '/entities/exists/guild', {
+        expect(mockCheckGuildExists).toHaveBeenCalledWith('POST', '/entities/groups/exists', {
+          game: 'WOW',
           name: 'Frikis y un Calvo',
           region: 'eu',
           realm: 'dun-modr',
@@ -555,7 +567,7 @@ describe('useCreateViewForm', () => {
       });
 
       it('marks the row invalid when the response carries a null guild', async () => {
-        mockCheckGuildExists.mockResolvedValue({ guild: null, viewId: null });
+        mockCheckGuildExists.mockResolvedValue({ group: null, viewId: null });
         const { result } = renderForm();
         act(() => result.current.selectMode('guild'));
         await addGuild(result, 'Nope');
@@ -566,26 +578,23 @@ describe('useCreateViewForm', () => {
         );
       });
 
-      it('points to the ladder that already tracks the guild and blocks creating another', async () => {
+      it('offers to join the ladder that already tracks the guild', async () => {
         mockCheckGuildExists.mockResolvedValue({
-          guild: { name: 'frikis y un calvo', realm: 'dun-modr', region: 'eu', blizzardId: 12345 },
+          group: { name: 'frikis y un calvo', realm: 'dun-modr', region: 'eu', blizzardId: 12345 },
           viewId: 'view-frikis',
         });
         const { result } = renderForm();
         act(() => result.current.selectMode('guild'));
         await addGuild(result);
 
-        expect(result.current.errorMessage).toBe('Frikis y un Calvo already has a ladder.');
         expect(result.current.trackedViewId).toBe('view-frikis');
-        expect(result.current.canSubmit).toBe(false);
-
-        await act(async () => result.current.handleSubmit(makeSubmitEvent()));
-        expect(mockUserRequest).not.toHaveBeenCalled();
+        expect(result.current.submitLabel).toBe('Join');
+        expect(result.current.canSubmit).toBe(true);
       });
 
       it('forgets the existing ladder once the guild is changed', async () => {
         mockCheckGuildExists.mockResolvedValue({
-          guild: { name: 'frikis y un calvo', realm: 'dun-modr', region: 'eu', blizzardId: 12345 },
+          group: { name: 'frikis y un calvo', realm: 'dun-modr', region: 'eu', blizzardId: 12345 },
           viewId: 'view-frikis',
         });
         const { result } = renderForm();
@@ -626,7 +635,7 @@ describe('useCreateViewForm', () => {
       });
 
       it('is false when the guild does not exist', async () => {
-        mockCheckGuildExists.mockResolvedValue({ guild: null, viewId: null });
+        mockCheckGuildExists.mockResolvedValue({ group: null, viewId: null });
         const { result } = renderForm();
         act(() => result.current.selectMode('guild'));
         act(() => result.current.setName('My Ladder'));
@@ -686,22 +695,6 @@ describe('useCreateViewForm', () => {
           }),
         );
         expect(onClose).toHaveBeenCalledOnce();
-      });
-
-      it('points to the existing ladder when the backend says the guild is already tracked', async () => {
-        mockUserRequest.mockRejectedValue(
-          new ApiError(409, 'Conflict', 'GUILD_ALREADY_TRACKED', 'view-frikis'),
-        );
-        const { result } = renderForm();
-        act(() => result.current.selectMode('guild'));
-        await addGuild(result);
-
-        await act(async () => result.current.handleSubmit(makeSubmitEvent()));
-
-        expect(result.current.errorMessage).toBe('Frikis y un Calvo already has a ladder.');
-        expect(result.current.trackedViewId).toBe('view-frikis');
-        expect(result.current.canSubmit).toBe(false);
-        expect(onClose).not.toHaveBeenCalled();
       });
 
       it('refuses to submit an unchecked guild', async () => {

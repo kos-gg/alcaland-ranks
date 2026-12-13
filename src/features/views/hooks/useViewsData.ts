@@ -178,14 +178,18 @@ export function useViewsData(isAuthenticated: boolean, game: GameSlug) {
       });
   };
 
+  /** Deletes a ladder. For a guild's it only takes the user out, unless they are its last owner. */
   const deleteView = async (viewId: string) => {
+    const isGuild = ownViews.find((v) => v.simpleView.id === viewId)?.simpleView.extraArguments
+      ?.isGuild;
     const { signal } = sessionAbortController.current;
     setDeletingViewId(viewId);
     try {
       const { id: operationId } = await userRequest<{ id: string }>('DELETE', `/views/${viewId}`);
       await pollOperation(operationId, { signal });
     } catch {
-      if (!signal.aborted) showError('Failed to delete ladder — please try again');
+      if (!signal.aborted)
+        showError(`Failed to ${isGuild ? 'leave' : 'delete'} ladder — please try again`);
     } finally {
       setDeletingViewId(null);
       queryClient.invalidateQueries({ queryKey: viewKeys.ownList() });

@@ -10,14 +10,11 @@ import { verifyCharacter, verifyGuild } from '@/games/wow/classic/api/classic-en
 
 /** The characters being added to a ladder of `mode`, or the one guild it follows. */
 export const useCharacterRows = (mode: ClassicMode, isGuild = false) => {
-  const [trackedViewIds, setTrackedViewIds] = useState<Record<string, string>>({});
-
-  const trackGuild = (guild: CharacterRef, viewId: string) =>
-    setTrackedViewIds((prev) => ({ ...prev, [characterKey(guild)]: viewId }));
+  const [trackedViewIds, setTrackedViewIds] = useState<Record<string, string | null>>({});
 
   const verifyGuildRow = async (row: CharacterRef) => {
     const { result, viewId } = await verifyGuild(row, mode);
-    if (viewId) trackGuild(row, viewId);
+    setTrackedViewIds((prev) => ({ ...prev, [characterKey(row)]: viewId }));
     return result;
   };
 
@@ -34,6 +31,6 @@ export const useCharacterRows = (mode: ClassicMode, isGuild = false) => {
   return {
     ...entityRows,
     trackedViewId: (guild && trackedViewIds[characterKey(guild)]) ?? null,
-    trackGuild,
+    recheckGuild: async () => guild && verifyGuildRow(guild),
   };
 };

@@ -102,7 +102,7 @@ const makeWrapper = (username: string | null = null) => {
 const seedCache = (
   queryClient: QueryClient,
   profiles: WowProfile[] = [],
-  view: ViewResponse | null = { owner: OWNER },
+  view: ViewResponse | null = { owners: [OWNER] },
 ) => {
   if (view) queryClient.setQueryData(viewKeys.detail(VALID_ID), view);
   queryClient.setQueryData(viewKeys.data(VALID_ID), { data: profiles, viewName: 'Test View' });
@@ -233,7 +233,10 @@ describe('useViewDetail', () => {
 
     it('is false for a guild ladder, even for its owner', () => {
       const { wrapper, queryClient } = makeWrapper(OWNER);
-      seedCache(queryClient, [], { owner: OWNER, extraArguments: { type: 'wow', isGuild: true } });
+      seedCache(queryClient, [], {
+        owners: [OWNER],
+        extraArguments: { type: 'wow', isGuild: true },
+      });
       const { result } = renderHook(() => useViewDetail(VALID_ID), { wrapper });
       expect(result.current.canEdit).toBe(false);
     });
@@ -247,7 +250,7 @@ describe('useViewDetail', () => {
 
     describe('when the view is not cached', () => {
       it('fetches the view and is true for its owner', async () => {
-        mockUserRequest.mockResolvedValue({ owner: OWNER });
+        mockUserRequest.mockResolvedValue({ owners: [OWNER] });
         const { wrapper, queryClient } = makeWrapper(OWNER);
         seedCache(queryClient, [], null);
         const { result } = renderHook(() => useViewDetail(VALID_ID), { wrapper });
@@ -258,7 +261,7 @@ describe('useViewDetail', () => {
 
       it('is false when the fetched view is a guild ladder', async () => {
         mockUserRequest.mockResolvedValue({
-          owner: OWNER,
+          owners: [OWNER],
           extraArguments: { type: 'wow', isGuild: true },
         });
         const { wrapper, queryClient } = makeWrapper(OWNER);

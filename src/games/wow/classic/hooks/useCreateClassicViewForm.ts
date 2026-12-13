@@ -1,14 +1,8 @@
 import { FormEvent, useState } from 'react';
+import { useSubmitLadder } from '@/games/wow/hooks/useSubmitLadder.ts';
 import { View } from '@/features/views/model/view.ts';
-import { createLadder } from '@/features/views/api/viewApi.ts';
 import { ClassicMode, WowClassicExtraArguments } from '@/features/views/api/view-types.ts';
-import {
-  existingGuildViewId,
-  formatDuplicateMessage,
-  formatGuildTrackedMessage,
-  formatLimitError,
-  formatNotFoundMessage,
-} from '@/features/views/utils.ts';
+import { formatDuplicateMessage, formatNotFoundMessage } from '@/features/views/utils.ts';
 import {
   formatCharacterName,
   NOT_FOUND_HINT,
@@ -22,8 +16,6 @@ export function useCreateClassicViewForm(onClose: () => void, onCreateView: (vie
   const [name, setName] = useState('');
   const [mode, setMode] = useState<ClassicMode>('ERA_HARDCORE');
   const [contents, setContents] = useState<CreateMode>('characters');
-  const [submitError, setSubmitError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const isGuild = contents === 'guild';
   const {
@@ -37,22 +29,29 @@ export function useCreateClassicViewForm(onClose: () => void, onCreateView: (vie
     duplicate,
     isReady,
     trackedViewId,
-    trackGuild,
+    recheckGuild,
   } = useCharacterRows(mode, isGuild);
+  const { submit, submitError, clearSubmitError, isSubmitting, isAlreadyOwned, submitLabel } =
+    useSubmitLadder({
+      onClose,
+      onCreateView,
+      trackedViewId,
+      recheckGuild,
+    });
 
   // Each mode has its own realms, so the characters of one can't stay in the other.
   const selectMode = (next: ClassicMode) => {
     if (next === mode) return;
     setMode(next);
     reset();
-    setSubmitError(null);
+    clearSubmitError();
   };
 
   const selectContents = (next: CreateMode) => {
     if (next === contents) return;
     setContents(next);
     reset();
-    setSubmitError(null);
+    clearSubmitError();
   };
 
   const addedCharacters = addedRows.map(toCharacterRef);
@@ -62,41 +61,22 @@ export function useCreateClassicViewForm(onClose: () => void, onCreateView: (vie
   const errorMessage =
     formatDuplicateMessage(duplicate && formatCharacterName(duplicate)) ??
     formatNotFoundMessage(notFoundRows.map(formatCharacterName), NOT_FOUND_HINT) ??
-    (trackedViewId && formatGuildTrackedMessage(ladderName)) ??
     submitError;
 
-  const canSubmit = !isSubmitting && !!ladderName.trim() && isReady && !trackedViewId;
+  const canSubmit = !isSubmitting && !!ladderName.trim() && isReady && !isAlreadyOwned;
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!canSubmit) return;
 
-    setSubmitError(null);
-    setIsSubmitting(true);
-
     const extraArguments: WowClassicExtraArguments = { type: 'wow_classic', mode, isGuild };
 
-    try {
-      onCreateView(
-        await createLadder({
-          name: ladderName,
-          entities: addedCharacters.map((character) => toEntityRequest(character, mode)),
-          game: 'WOW_CLASSIC',
-          extraArguments,
-        }),
-      );
-      onClose();
-    } catch (err) {
-      const existingViewId = isGuild ? existingGuildViewId(err) : null;
-      if (existingViewId) trackGuild(addedCharacters[0], existingViewId);
-      else {
-        setSubmitError(
-          formatLimitError(err, 'characters') ?? 'Failed to create ladder. Please try again.',
-        );
-      }
-    } finally {
-      setIsSubmitting(false);
-    }
+    await submit({
+      name: ladderName,
+      entities: addedCharacters.map((character) => toEntityRequest(character, mode)),
+      game: 'WOW_CLASSIC',
+      extraArguments,
+    });
   };
 
   return {
@@ -110,7 +90,8 @@ export function useCreateClassicViewForm(onClose: () => void, onCreateView: (vie
     canSubmit,
     errorMessage,
     trackedViewId,
-    isSubmitting,
+    isAlreadyOwned,
+    submitLabel,
     updateRow,
     verifyRow,
     removeRow,

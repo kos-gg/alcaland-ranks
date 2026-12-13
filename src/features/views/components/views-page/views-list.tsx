@@ -1,4 +1,13 @@
-import { ChevronRight, CircleAlert, LogIn, Plus, User, Loader2, Trash2 } from 'lucide-react';
+import {
+  ChevronRight,
+  CircleAlert,
+  LogIn,
+  LogOut,
+  Plus,
+  User,
+  Loader2,
+  Trash2,
+} from 'lucide-react';
 import './views-list.css';
 import { useAppSelector } from '@/app/hooks.ts';
 import { selectUsername } from '@/app/authSlice.ts';
@@ -91,6 +100,8 @@ export function ViewsList({
         const isDeleting = view.status === 'deleting';
         const isDisabled = isPending || isDeleting;
         const isLast = index === views.length - 1;
+        const isGuild = view.simpleView.extraArguments?.isGuild ?? false;
+        const { owners } = view.simpleView;
         const characterCount = view.simpleView.entitiesIds.length;
 
         return (
@@ -111,13 +122,18 @@ export function ViewsList({
                 <h3 className="view-row-title">{view.simpleView.name}</h3>
 
                 {isPending && <p className="view-row-description">Synchronizing with server...</p>}
-                {isDeleting && <p className="view-row-description">Deleting...</p>}
+                {isDeleting && (
+                  <p className="view-row-description">{isGuild ? 'Leaving...' : 'Deleting...'}</p>
+                )}
 
                 {!isDisabled && (
                   <div className="view-row-meta">
                     <div className="view-row-meta-item">
                       <User className="view-row-icon" />
-                      <span>{view.simpleView.owner}</span>
+                      <span title={owners.join(', ')}>
+                        {owners[0]}
+                        {owners.length > 1 && ` +${owners.length - 1}`}
+                      </span>
                     </div>
                   </div>
                 )}
@@ -148,16 +164,24 @@ export function ViewsList({
                 </button>
               )}
 
-              {!isDisabled && username === view.simpleView.owner && (
+              {!isDisabled && username !== null && owners.includes(username) && (
                 <button
                   className="view-row-delete-btn"
                   title={
-                    pendingViews || !!deletingViewId ? 'Cannot delete while syncing' : 'Delete view'
+                    pendingViews || !!deletingViewId
+                      ? `Cannot ${isGuild ? 'leave' : 'delete'} while syncing`
+                      : isGuild
+                        ? 'Leave ladder'
+                        : 'Delete view'
                   }
                   disabled={pendingViews || !!deletingViewId}
                   onClick={() => onDeleteView(view.simpleView.id)}
                 >
-                  <Trash2 className="view-row-menu-icon" />
+                  {isGuild ? (
+                    <LogOut className="view-row-menu-icon" />
+                  ) : (
+                    <Trash2 className="view-row-menu-icon" />
+                  )}
                 </button>
               )}
 

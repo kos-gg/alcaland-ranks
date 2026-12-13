@@ -94,7 +94,7 @@ export async function mockForeverLadder(page: Page) {
     await page.route('https://www.wowhead.com/**', (route) => route.abort());
     await mockOwnViews(
       page,
-      [makeSimpleView(VALID_VIEW_ID, 'Fresh Start', 'testuser', 'WOW_FOREVER')],
+      [makeSimpleView(VALID_VIEW_ID, 'Fresh Start', ['testuser'], 'WOW_FOREVER')],
       'wow_forever',
     );
     await page.route(`${API}/views/${VALID_VIEW_ID}/data`, (route) =>

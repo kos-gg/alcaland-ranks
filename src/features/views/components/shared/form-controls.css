@@ -96,11 +96,6 @@
   margin-top: 0.5rem;
 }
 
-.form-error a {
-  color: inherit;
-  text-decoration: underline;
-}
-
 .form-content {
   display: flex;
   flex-direction: column;
@@ -158,4 +153,10 @@
 .form-hint {
   color: var(--ink-3);
   font-size: 0.8125rem;
+}
+
+.form-hint a {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
 }

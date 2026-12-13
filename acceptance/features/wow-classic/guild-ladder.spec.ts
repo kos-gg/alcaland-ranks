@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { ClassicCharacter } from '@/games/wow/classic/api/classic-types';
 import { seedAuth } from '../../mocks/account';
-import { LadderRequest, mockLadderBackend } from '../../mocks/ladders';
+import { ladder, LadderRequest, mockLadderBackend } from '../../mocks/ladders';
 import { classicCharacter, ClassicEntity } from '../../mocks/wow-classic';
 import { VALID_VIEW_ID } from '../../constants';
 
@@ -36,6 +36,71 @@ test.describe('WoW Classic: a guild ladder', () => {
       game: 'WOW_CLASSIC',
       extraArguments: { type: 'wow_classic', mode: 'ERA_HARDCORE', isGuild: true },
     } satisfies LadderRequest<ClassicEntity>);
+  });
+
+  test('a user joins the ladder that already follows their guild, and it opens', async ({ page }) => {
+    await mockLadderBackend<ClassicCharacter, ClassicEntity>(page, {
+      game: 'WOW_CLASSIC',
+      ladders: [],
+      members: [classicCharacter('Yolo', 22)],
+      isGuildTracked: true,
+    });
+
+    await page.goto('/wow-classic');
+    await page.getByRole('button', { name: 'Create your first ladder' }).click();
+    await page.getByRole('button', { name: 'Guild', exact: true }).click();
+    await page.getByLabel('Guild name').fill('Olympus');
+    await page.getByPlaceholder('Realm').fill('sti');
+    await page.getByText('Stitches').click();
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    await expect(page.getByText('Olympus already has a ladder.')).toBeVisible();
+    await page.getByRole('button', { name: 'Join', exact: true }).click();
+
+    await expect(page).toHaveURL(`/wow-classic/${VALID_VIEW_ID}`);
+    await expect(page.getByText('Yolo')).toBeVisible();
+    await page.goto('/wow-classic');
+    await expect(page.getByText('sanxei +1')).toBeVisible();
+  });
+
+  test('an owner is sent to the ladder of their guild instead of joining it again', async ({ page }) => {
+    await mockLadderBackend<ClassicCharacter, ClassicEntity>(page, {
+      game: 'WOW_CLASSIC',
+      ladders: [{ ...ladder('WOW_CLASSIC', VALID_VIEW_ID, 'Olympus'), extraArguments: { type: 'wow_classic', mode: 'ERA_HARDCORE', isGuild: true } }],
+      isGuildTracked: true,
+    });
+
+    await page.goto('/wow-classic');
+    await expect(page.getByRole('heading', { name: 'Olympus' })).toBeVisible();
+    await page.getByRole('button', { name: 'Ladder', exact: true }).click();
+    await page.getByRole('button', { name: 'Guild', exact: true }).click();
+    await page.getByLabel('Guild name').fill('Olympus');
+    await page.getByPlaceholder('Realm').fill('sti');
+    await page.getByText('Stitches').click();
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+
+    await expect(page.getByText('You already have the ladder of Olympus.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Join', exact: true })).toBeDisabled();
+    await page.getByRole('link', { name: 'Go to it' }).click();
+    await expect(page).toHaveURL(`/wow-classic/${VALID_VIEW_ID}`);
+  });
+
+  test('an owner leaves the ladder of a guild from their list', async ({ page }) => {
+    const backend = await mockLadderBackend<ClassicCharacter, ClassicEntity>(page, {
+      game: 'WOW_CLASSIC',
+      ladders: [
+        {
+          ...ladder('WOW_CLASSIC', VALID_VIEW_ID, 'Olympus'),
+          owners: ['sanxei', 'testuser'],
+          extraArguments: { type: 'wow_classic', mode: 'ERA_HARDCORE', isGuild: true },
+        },
+      ],
+    });
+
+    await page.goto('/wow-classic');
+    await page.getByTitle('Leave ladder').click();
+
+    await expect(page.getByRole('heading', { name: 'Olympus' })).toBeHidden();
+    expect(backend.deleted()).toBe(true);
   });
 
   // The backend keeps a guild ladder's characters in step with the roster.

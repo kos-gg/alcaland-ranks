@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { WowProfile } from '@/games/wow/retail/api/wow-types';
 import { seedAuth } from '../../mocks/account';
-import { LadderRequest, mockLadderBackend } from '../../mocks/ladders';
+import { ladder, LadderRequest, mockLadderBackend } from '../../mocks/ladders';
 import { mockCharacter, mockStaticData, WowEntity } from '../../mocks/wow';
 import { VALID_VIEW_ID } from '../../constants';
 import { pickRealm } from './helpers';
@@ -36,6 +36,69 @@ test.describe('WoW Retail: a guild ladder', () => {
       game: 'WOW',
       extraArguments: { type: 'wow', isGuild: true },
     } satisfies LadderRequest<WowEntity>);
+  });
+
+  test('a user joins the ladder that already follows their guild, and it opens', async ({ page }) => {
+    await mockLadderBackend<WowProfile, WowEntity>(page, {
+      game: 'WOW',
+      ladders: [],
+      members: [mockCharacter],
+      isGuildTracked: true,
+    });
+
+    await page.goto('/wow');
+    await page.getByRole('button', { name: 'Create your first ladder' }).click();
+    await page.getByRole('button', { name: 'Guild', exact: true }).click();
+    await page.getByPlaceholder('Guild name').fill('TSALAB');
+    await pickRealm(page, 'Tarren Mill');
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    await expect(page.getByText('TSALAB already has a ladder.')).toBeVisible();
+    await page.getByRole('button', { name: 'Join', exact: true }).click();
+
+    await expect(page).toHaveURL(`/wow/${VALID_VIEW_ID}`);
+    await expect(page.getByText('Arthas').first()).toBeVisible();
+    await page.goto('/wow');
+    await expect(page.getByText('sanxei +1')).toBeVisible();
+  });
+
+  test('an owner is sent to the ladder of their guild instead of joining it again', async ({ page }) => {
+    await mockLadderBackend<WowProfile, WowEntity>(page, {
+      game: 'WOW',
+      ladders: [{ ...ladder('WOW', VALID_VIEW_ID, 'TSALAB'), extraArguments: { type: 'wow', isGuild: true } }],
+      isGuildTracked: true,
+    });
+
+    await page.goto('/wow');
+    await expect(page.getByRole('heading', { name: 'TSALAB' })).toBeVisible();
+    await page.getByRole('button', { name: 'Ladder', exact: true }).click();
+    await page.getByRole('button', { name: 'Guild', exact: true }).click();
+    await page.getByPlaceholder('Guild name').fill('TSALAB');
+    await pickRealm(page, 'Tarren Mill');
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+
+    await expect(page.getByText('You already have the ladder of TSALAB.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Join', exact: true })).toBeDisabled();
+    await page.getByRole('link', { name: 'Go to it' }).click();
+    await expect(page).toHaveURL(`/wow/${VALID_VIEW_ID}`);
+  });
+
+  test('an owner leaves the ladder of a guild from their list', async ({ page }) => {
+    const backend = await mockLadderBackend<WowProfile, WowEntity>(page, {
+      game: 'WOW',
+      ladders: [
+        {
+          ...ladder('WOW', VALID_VIEW_ID, 'TSALAB'),
+          owners: ['sanxei', 'testuser'],
+          extraArguments: { type: 'wow', isGuild: true },
+        },
+      ],
+    });
+
+    await page.goto('/wow');
+    await page.getByTitle('Leave ladder').click();
+
+    await expect(page.getByRole('heading', { name: 'TSALAB' })).toBeHidden();
+    expect(backend.deleted()).toBe(true);
   });
 
   // The backend keeps a guild ladder's characters in step with the roster.

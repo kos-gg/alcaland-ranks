@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { ForeverCharacter } from '@/games/wow/forever/api/forever-types';
 import { seedAuth } from '../../mocks/account';
-import { LadderRequest, mockLadderBackend } from '../../mocks/ladders';
+import { ladder, LadderRequest, mockLadderBackend } from '../../mocks/ladders';
 import { foreverCharacter, ForeverGuildEntity, mockWowhead } from '../../mocks/wow-forever';
 import { VALID_VIEW_ID } from '../../constants';
 
@@ -35,6 +35,67 @@ test.describe('WoW Forever: a guild ladder', () => {
       game: 'WOW_FOREVER',
       extraArguments: { type: 'wow', isGuild: true },
     } satisfies LadderRequest<ForeverGuildEntity>);
+  });
+
+  test('a user joins the ladder that already follows their guild, and it opens', async ({ page }) => {
+    await mockLadderBackend<ForeverCharacter, ForeverGuildEntity>(page, {
+      game: 'WOW_FOREVER',
+      ladders: [],
+      members: [foreverCharacter('Daxan', 'Windfury', 22)],
+      isGuildTracked: true,
+    });
+
+    await page.goto('/wow-forever');
+    await page.getByRole('button', { name: 'Create your first ladder' }).click();
+    await page.getByRole('button', { name: 'Guild', exact: true }).click();
+    await page.getByLabel('Guild name').fill('TSALAB');
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    await expect(page.getByText('TSALAB already has a ladder.')).toBeVisible();
+    await page.getByRole('button', { name: 'Join', exact: true }).click();
+
+    await expect(page).toHaveURL(`/wow-forever/${VALID_VIEW_ID}`);
+    await expect(page.getByText('Daxan Windfury')).toBeVisible();
+    await page.goto('/wow-forever');
+    await expect(page.getByText('sanxei +1')).toBeVisible();
+  });
+
+  test('an owner is sent to the ladder of their guild instead of joining it again', async ({ page }) => {
+    await mockLadderBackend<ForeverCharacter, ForeverGuildEntity>(page, {
+      game: 'WOW_FOREVER',
+      ladders: [{ ...ladder('WOW_FOREVER', VALID_VIEW_ID, 'TSALAB'), extraArguments: { type: 'wow', isGuild: true } }],
+      isGuildTracked: true,
+    });
+
+    await page.goto('/wow-forever');
+    await expect(page.getByRole('heading', { name: 'TSALAB' })).toBeVisible();
+    await page.getByRole('button', { name: 'Ladder', exact: true }).click();
+    await page.getByRole('button', { name: 'Guild', exact: true }).click();
+    await page.getByLabel('Guild name').fill('TSALAB');
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+
+    await expect(page.getByText('You already have the ladder of TSALAB.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Join', exact: true })).toBeDisabled();
+    await page.getByRole('link', { name: 'Go to it' }).click();
+    await expect(page).toHaveURL(`/wow-forever/${VALID_VIEW_ID}`);
+  });
+
+  test('an owner leaves the ladder of a guild from their list', async ({ page }) => {
+    const backend = await mockLadderBackend<ForeverCharacter, ForeverGuildEntity>(page, {
+      game: 'WOW_FOREVER',
+      ladders: [
+        {
+          ...ladder('WOW_FOREVER', VALID_VIEW_ID, 'TSALAB'),
+          owners: ['sanxei', 'testuser'],
+          extraArguments: { type: 'wow', isGuild: true },
+        },
+      ],
+    });
+
+    await page.goto('/wow-forever');
+    await page.getByTitle('Leave ladder').click();
+
+    await expect(page.getByRole('heading', { name: 'TSALAB' })).toBeHidden();
+    expect(backend.deleted()).toBe(true);
   });
 
   // The backend keeps a guild ladder's characters in step with the roster.

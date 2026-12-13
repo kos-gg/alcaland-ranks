@@ -14,14 +14,11 @@ const guildId = ({ name, region }: CharacterRef): string =>
 const guildKey = (row: CharacterRef): string | null => (row.name.trim() ? guildId(row) : null);
 
 export const useCharacterRows = (isGuild = false) => {
-  const [trackedViewIds, setTrackedViewIds] = useState<Record<string, string>>({});
-
-  const trackGuild = (guild: CharacterRef, viewId: string) =>
-    setTrackedViewIds((prev) => ({ ...prev, [guildId(guild)]: viewId }));
+  const [trackedViewIds, setTrackedViewIds] = useState<Record<string, string | null>>({});
 
   const verifyGuildRow = async (row: CharacterRef) => {
     const { result, viewId } = await verifyGuild(row);
-    if (viewId) trackGuild(row, viewId);
+    setTrackedViewIds((prev) => ({ ...prev, [guildId(row)]: viewId }));
     return result;
   };
 
@@ -38,6 +35,6 @@ export const useCharacterRows = (isGuild = false) => {
   return {
     ...entityRows,
     trackedViewId: (guild && trackedViewIds[guildId(guild)]) ?? null,
-    trackGuild,
+    recheckGuild: async () => guild && verifyGuildRow(guild),
   };
 };

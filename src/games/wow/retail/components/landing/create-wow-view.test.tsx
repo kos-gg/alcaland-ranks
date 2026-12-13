@@ -1,6 +1,9 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi } from 'vitest';
+import { MemoryRouter } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { GameContext } from '@/shared/game/game.ts';
 import { CreateWowView } from './create-wow-view.tsx';
 
 vi.mock('@/shared/api/httpClient.ts', () => ({ userRequest: vi.fn(), serviceRequest: vi.fn() }));
@@ -10,7 +13,15 @@ vi.mock('@/shared/api/httpClient.ts', () => ({ userRequest: vi.fn(), serviceRequ
 describe('CreateWowView with the realm list open', () => {
   it('closes the list on Escape, and only the next Escape closes the dialog', async () => {
     const onClose = vi.fn();
-    render(<CreateWowView onClose={onClose} onCreateView={vi.fn()} />);
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter>
+          <GameContext.Provider value="wow">
+            <CreateWowView onClose={onClose} onCreateView={vi.fn()} />
+          </GameContext.Provider>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
 
     await userEvent.type(screen.getByLabelText('Realm'), 'sangu');
     await userEvent.keyboard('{Escape}');

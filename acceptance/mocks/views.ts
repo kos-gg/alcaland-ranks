@@ -5,13 +5,13 @@ import { API } from '../constants';
 export function makeSimpleView(
   id: string,
   name: string,
-  owner = 'testuser',
+  owners = ['testuser'],
   game: Game = 'WOW',
 ): SimpleView {
   return {
     id,
     name,
-    owner,
+    owners,
     published: false,
     entitiesIds: [1, 2],
     game,

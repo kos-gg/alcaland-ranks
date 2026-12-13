@@ -1,15 +1,9 @@
 import { FormEvent, useState } from 'react';
+import { useSubmitLadder } from '@/games/wow/hooks/useSubmitLadder.ts';
 import { View } from '@/features/views/model/view.ts';
-import { createLadder } from '@/features/views/api/viewApi.ts';
 import { ViewExtraArguments } from '@/features/views/api/view-types.ts';
 import { toEntity, useCharacterRows } from '@/games/wow/retail/hooks/useCharacterRows.ts';
-import {
-  existingGuildViewId,
-  formatDuplicateMessage,
-  formatGuildTrackedMessage,
-  formatLimitError,
-  formatNotFoundMessage,
-} from '@/features/views/utils.ts';
+import { formatDuplicateMessage, formatNotFoundMessage } from '@/features/views/utils.ts';
 import { NOT_FOUND_HINT } from '@/games/wow/retail/utils.ts';
 import { CreateMode } from '@/games/wow/components/create-mode-toggle.tsx';
 
@@ -18,8 +12,6 @@ const GUILD_EXTRA_ARGUMENTS: ViewExtraArguments = { type: 'wow', isGuild: true }
 export function useCreateViewForm(onClose: () => void, onCreateView: (view: View) => void) {
   const [name, setName] = useState('');
   const [mode, setMode] = useState<CreateMode>('characters');
-  const [submitError, setSubmitError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const {
     rows,
@@ -32,14 +24,21 @@ export function useCreateViewForm(onClose: () => void, onCreateView: (view: View
     duplicate,
     isReady,
     trackedViewId,
-    trackGuild,
+    recheckGuild,
   } = useCharacterRows(mode === 'guild');
+  const { submit, submitError, clearSubmitError, isSubmitting, isAlreadyOwned, submitLabel } =
+    useSubmitLadder({
+      onClose,
+      onCreateView,
+      trackedViewId,
+      recheckGuild,
+    });
 
   const selectMode = (next: CreateMode) => {
     if (next === mode) return;
     setMode(next);
     reset();
-    setSubmitError(null);
+    clearSubmitError();
   };
 
   const guild = mode === 'guild' ? addedRows[0] : undefined;
@@ -51,45 +50,22 @@ export function useCreateViewForm(onClose: () => void, onCreateView: (view: View
       notFoundRows.map((r) => r.name.trim()),
       NOT_FOUND_HINT,
     ) ??
-    (trackedViewId && formatGuildTrackedMessage(ladderName)) ??
     submitError;
 
-  const canSubmit = !isSubmitting && !!ladderName.trim() && isReady && !trackedViewId;
+  const canSubmit = !isSubmitting && !!ladderName.trim() && isReady && !isAlreadyOwned;
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!canSubmit) return;
 
-    setSubmitError(null);
-    setIsSubmitting(true);
-
     const extraArguments = mode === 'guild' ? GUILD_EXTRA_ARGUMENTS : null;
 
-    try {
-      onCreateView(
-        await createLadder({
-          name: ladderName,
-          entities: addedRows.map((row) => ({ type: 'wow', ...toEntity(row) })),
-          game: 'WOW',
-          extraArguments,
-        }),
-      );
-      onClose();
-    } catch (err) {
-      const existingViewId = guild ? existingGuildViewId(err) : null;
-      if (guild && existingViewId) trackGuild(guild, existingViewId);
-      else {
-        const limitError = formatLimitError(err, 'characters');
-        setSubmitError(
-          limitError ??
-            (mode === 'guild'
-              ? 'Failed to create guild ladder. Please try again.'
-              : 'Failed to create ladder. Please try again.'),
-        );
-      }
-    } finally {
-      setIsSubmitting(false);
-    }
+    await submit({
+      name: ladderName,
+      entities: addedRows.map((row) => ({ type: 'wow', ...toEntity(row) })),
+      game: 'WOW',
+      extraArguments,
+    });
   };
 
   return {
@@ -101,7 +77,8 @@ export function useCreateViewForm(onClose: () => void, onCreateView: (view: View
     canSubmit,
     errorMessage,
     trackedViewId,
-    isSubmitting,
+    isAlreadyOwned,
+    submitLabel,
     updateRow,
     verifyRow,
     removeRow,

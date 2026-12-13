@@ -37,7 +37,7 @@ test.describe("WoW Forever character panel's layout", () => {
     await seedAuth(page);
     await mockOwnViews(
       page,
-      [makeSimpleView(VALID_VIEW_ID, 'Fresh Start', 'testuser', 'WOW_FOREVER')],
+      [makeSimpleView(VALID_VIEW_ID, 'Fresh Start', ['testuser'], 'WOW_FOREVER')],
       'wow_forever',
     );
     for (const path of ['data', 'cached-data']) {

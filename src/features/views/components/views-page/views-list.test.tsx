@@ -10,10 +10,10 @@ import { View } from '@/features/views/model/view.ts';
 import { SimpleView } from '@/features/views/api/view-types.ts';
 import { Pagination } from '@/features/views/components/shared/pager.tsx';
 
-const makeSimpleView = (id: string, name: string, owner = 'testuser'): SimpleView => ({
+const makeSimpleView = (id: string, name: string, owners = ['testuser']): SimpleView => ({
   id,
   name,
-  owner,
+  owners,
   published: false,
   entitiesIds: [1, 2],
   game: 'WOW',
@@ -25,10 +25,10 @@ const makeView = (
   id: string,
   name: string,
   status: View['status'] = 'synced',
-  owner = 'testuser',
+  owners = ['testuser'],
 ): View => ({
   operationId: status === 'pending' ? id : null,
-  simpleView: makeSimpleView(id, name, owner),
+  simpleView: makeSimpleView(id, name, owners),
   status,
 });
 
@@ -184,14 +184,14 @@ describe('ViewsList', () => {
 
   describe('delete button', () => {
     it('shows delete button for owned views', () => {
-      renderList([makeView('v1', 'My Ladder', 'synced', 'testuser')], {
+      renderList([makeView('v1', 'My Ladder', 'synced')], {
         username: 'testuser',
       });
       expect(screen.getByTitle('Delete view')).toBeInTheDocument();
     });
 
     it('does not show delete button for views owned by others', () => {
-      renderList([makeView('v1', 'Other Ladder', 'synced', 'otherown')], {
+      renderList([makeView('v1', 'Other Ladder', 'synced', ['otherown'])], {
         username: 'testuser',
       });
       expect(screen.queryByTitle('Delete view')).not.toBeInTheDocument();
@@ -204,11 +204,37 @@ describe('ViewsList', () => {
     });
 
     it('disables delete when another view is syncing', () => {
-      renderList([
-        makeView('', 'Pending', 'pending', 'testuser'),
-        makeView('v2', 'My Ladder', 'synced', 'testuser'),
-      ]);
+      renderList([makeView('', 'Pending', 'pending'), makeView('v2', 'My Ladder', 'synced')]);
       expect(screen.getByTitle('Cannot delete while syncing')).toBeDisabled();
+    });
+  });
+
+  describe('a guild ladder', () => {
+    const guildView = (
+      status: View['status'] = 'synced',
+      owners = ['sanxei', 'testuser'],
+    ): View => {
+      const view = makeView('v1', 'Method', status, owners);
+      view.simpleView.extraArguments = { type: 'wow', isGuild: true };
+      return view;
+    };
+
+    it('names who created it and counts the other owners', () => {
+      renderList([guildView('synced', ['sanxei', 'eric', 'testuser'])]);
+      expect(screen.getByTitle('sanxei, eric, testuser')).toHaveTextContent('sanxei +2');
+    });
+
+    it('is left rather than deleted, by any of its owners', async () => {
+      const { onDeleteView } = renderList([guildView()]);
+      expect(screen.queryByTitle('Delete view')).not.toBeInTheDocument();
+
+      await userEvent.click(screen.getByTitle('Leave ladder'));
+      expect(onDeleteView).toHaveBeenCalledWith('v1');
+    });
+
+    it('says it is leaving while the operation runs', () => {
+      renderList([guildView('deleting')]);
+      expect(screen.getByText('Leaving...')).toBeInTheDocument();
     });
   });
 

@@ -68,7 +68,7 @@ export const MockCreateView = ({
 export const makeSimpleView = (id: string, name: string): SimpleView => ({
   id,
   name,
-  owner: 'testuser',
+  owners: ['testuser'],
   published: false,
   entitiesIds: [],
   game: 'WOW',
