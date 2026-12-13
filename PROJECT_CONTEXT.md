@@ -88,8 +88,7 @@ that Blizzard no longer has.
 Its talents open in Wowhead's calculator from `model/talent-trees.json`, which
 `scripts/classic-talent-trees.mjs` regenerates. Two of its characters can be compared
 (`components/view-detail/compare/`), which no other game has.
-Guild ladders are checked with the mode, which the backend takes since its PR #184; until that is
-deployed it answers 400, so a Classic guild shows as unverified, and can still be created.
+Guild ladders are checked with the mode, and each mode of a guild has its own ladder.
 A game must not import another game (ESLint enforces it); a Warcraft game may import
 `src/games/wow/`, and that code must not import any one Warcraft game.
 A game's URL slug and the name the backend expects in `?game=` can differ
@@ -138,7 +137,7 @@ A game's URL slug and the name the backend expects in `?game=` can differ
 | Key | Notes |
 | --- | --- |
 | `["views", "own"]` | User JWT, only when authenticated, cleared on logout |
-| `["view", id]` | User JWT, owner-only. The landing seeds it with the clicked `SimpleView`; fetched only when the detail is entered by URL. Read through `useView` for `owner` / `isGuild` |
+| `["view", id]` | User JWT, owner-only. The landing seeds it with the clicked `SimpleView`; fetched only when the detail is entered by URL. Read through `useView` for `owners` / `isGuild` |
 | `["viewData", id]` | Live data; polls every 2s while any character has `score === null` |
 | `["viewCachedData", id]` | Previous snapshot, `staleTime: Infinity` |
 | `["wowStatic"]` | Season + dungeon list, `staleTime: Infinity` |
@@ -327,9 +326,13 @@ this.
 
 ### Ownership
 
-- **own** — the user's ladders, user JWT; editing requires `username === view.owner`. The landing
+- **own** — the user's ladders, user JWT; editing requires `username` in `view.owners`. The landing
   lists only these; logged out it shows a sign-in invitation. (Featured ladders were removed until
   the backend supports them.)
+- **shared** — a guild has a single ladder, with every user who added it as an owner. Creating it
+  again joins it (`src/games/wow/hooks/useSubmitLadder.ts`: same `POST /views`, told apart by the
+  operation's `type`), and deleting it only takes the user out; the last owner to leave deletes
+  it. Nobody can edit one, the backend keeps it in step with the roster.
 
 ## Mythic+ jargon appearing in types
 

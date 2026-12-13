@@ -41,10 +41,10 @@ describe('verifyGuild', () => {
   beforeEach(() => vi.clearAllMocks());
 
   it('asks by name and region in WoW Forever, with no realm or surname', async () => {
-    mockServiceRequest.mockResolvedValue({ guild: null, viewId: null });
+    mockServiceRequest.mockResolvedValue({ group: null, viewId: null });
     await verifyGuild(TSALAB);
 
-    expect(mockServiceRequest).toHaveBeenCalledWith('POST', '/entities/exists/guild', {
+    expect(mockServiceRequest).toHaveBeenCalledWith('POST', '/entities/groups/exists', {
       game: 'WOW_FOREVER',
       name: 'TSALAB',
       region: 'eu',
@@ -53,7 +53,7 @@ describe('verifyGuild', () => {
 
   it('is valid when the backend found the guild', async () => {
     mockServiceRequest.mockResolvedValue({
-      guild: { type: 'wow_forever', name: 'tsalab', region: 'eu', blizzardId: 104078 },
+      group: { type: 'wow_forever', name: 'tsalab', region: 'eu', blizzardId: 104078 },
       viewId: null,
     });
     expect(await verifyGuild(TSALAB)).toEqual({ result: 'valid', viewId: null });
@@ -61,14 +61,14 @@ describe('verifyGuild', () => {
 
   it('passes on the view that already tracks the guild', async () => {
     mockServiceRequest.mockResolvedValue({
-      guild: { type: 'wow_forever', name: 'tsalab', region: 'eu', blizzardId: 104078 },
+      group: { type: 'wow_forever', name: 'tsalab', region: 'eu', blizzardId: 104078 },
       viewId: 'view-tsalab',
     });
     expect(await verifyGuild(TSALAB)).toEqual({ result: 'valid', viewId: 'view-tsalab' });
   });
 
   it('is invalid when Blizzard does not know the guild', async () => {
-    mockServiceRequest.mockResolvedValue({ guild: null, viewId: null });
+    mockServiceRequest.mockResolvedValue({ group: null, viewId: null });
     expect(await verifyGuild(TSALAB)).toEqual({ result: 'invalid', viewId: null });
   });
 

@@ -13,6 +13,7 @@ export const VIEWS_PAGE_SIZE = 10;
 
 export const viewKeys = {
   ownList: () => ['views', 'own'] as const,
+  ownListOf: (game: GameSlug) => ['views', 'own', game] as const,
   ownListPage: (game: GameSlug, page: number) => ['views', 'own', game, page] as const,
   detail: (viewId: string) => ['view', viewId] as const,
   data: (viewId: string) => ['viewData', viewId] as const,

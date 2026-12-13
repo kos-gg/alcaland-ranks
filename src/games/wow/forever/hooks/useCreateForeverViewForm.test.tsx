@@ -1,6 +1,10 @@
 import { renderHook, act } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { FormEvent } from 'react';
+import { FormEvent, ReactNode } from 'react';
+import { MemoryRouter } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ToastProvider } from '@/shared/components/toaster/ToastProvider.tsx';
+import { GameContext } from '@/shared/game/game.ts';
 import { ApiError } from '@/shared/api/ApiError.ts';
 import { CharacterRef } from '@/games/wow/forever/model/character.ts';
 import { useCreateForeverViewForm } from './useCreateForeverViewForm.ts';
@@ -13,10 +17,21 @@ vi.mock('@/shared/api/httpClient.ts', () => ({
   serviceRequest: (...args: unknown[]) => mockServiceRequest(...args),
 }));
 
+const wrapper = ({ children }: { children: ReactNode }) => (
+  <QueryClientProvider client={new QueryClient()}>
+    <MemoryRouter>
+      <GameContext.Provider value="wow-forever">
+        <ToastProvider>{children}</ToastProvider>
+      </GameContext.Provider>
+    </MemoryRouter>
+  </QueryClientProvider>
+);
+
 const onClose = vi.fn();
 const onCreateView = vi.fn();
 
-const renderForm = () => renderHook(() => useCreateForeverViewForm(onClose, onCreateView));
+const renderForm = () =>
+  renderHook(() => useCreateForeverViewForm(onClose, onCreateView), { wrapper });
 
 async function addCharacter(
   result: { current: ReturnType<typeof useCreateForeverViewForm> },
@@ -117,13 +132,13 @@ describe('useCreateForeverViewForm', () => {
       await addCharacter(result, { name });
     };
 
-    beforeEach(() => mockServiceRequest.mockResolvedValue({ guild: TSALAB, viewId: null }));
+    beforeEach(() => mockServiceRequest.mockResolvedValue({ group: TSALAB, viewId: null }));
 
     it('verifies the guild by name and region alone', async () => {
       const { result } = renderForm();
       await addGuild(result, ' TSALAB ');
 
-      expect(mockServiceRequest).toHaveBeenCalledWith('POST', '/entities/exists/guild', {
+      expect(mockServiceRequest).toHaveBeenCalledWith('POST', '/entities/groups/exists', {
         game: 'WOW_FOREVER',
         name: 'TSALAB',
         region: 'eu',
@@ -133,7 +148,7 @@ describe('useCreateForeverViewForm', () => {
     });
 
     it('blocks submitting a guild Blizzard does not know', async () => {
-      mockServiceRequest.mockResolvedValue({ guild: null, viewId: null });
+      mockServiceRequest.mockResolvedValue({ group: null, viewId: null });
       const { result } = renderForm();
       await addGuild(result, 'Nope');
 
@@ -164,30 +179,14 @@ describe('useCreateForeverViewForm', () => {
       );
     });
 
-    it('points to the ladder that already tracks the guild instead of creating another', async () => {
-      mockServiceRequest.mockResolvedValue({ guild: TSALAB, viewId: 'view-tsalab' });
+    it('offers to join the ladder that already tracks the guild', async () => {
+      mockServiceRequest.mockResolvedValue({ group: TSALAB, viewId: 'view-tsalab' });
       const { result } = renderForm();
       await addGuild(result);
-      await submit(result);
 
-      expect(result.current.errorMessage).toBe('TSALAB already has a ladder.');
       expect(result.current.trackedViewId).toBe('view-tsalab');
-      expect(result.current.canSubmit).toBe(false);
-      expect(mockUserRequest).not.toHaveBeenCalled();
-    });
-
-    it('points to the existing ladder when the backend says the guild is already tracked', async () => {
-      mockUserRequest.mockRejectedValue(
-        new ApiError(409, 'Conflict', 'GUILD_ALREADY_TRACKED', 'view-tsalab'),
-      );
-      const { result } = renderForm();
-      await addGuild(result);
-      await submit(result);
-
-      expect(result.current.errorMessage).toBe('TSALAB already has a ladder.');
-      expect(result.current.trackedViewId).toBe('view-tsalab');
-      expect(result.current.canSubmit).toBe(false);
-      expect(onClose).not.toHaveBeenCalled();
+      expect(result.current.submitLabel).toBe('Join');
+      expect(result.current.canSubmit).toBe(true);
     });
 
     it('clears the guild row when switching back to characters', async () => {

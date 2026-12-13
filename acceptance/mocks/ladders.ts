@@ -42,6 +42,8 @@ interface Options<M> {
   /** Who owns the ladder; null answers 403, as for someone else's ladder. */
   owner?: string | null;
   isGuild?: boolean;
+  /** The guild being added already has a ladder, VALID_VIEW_ID, that `sanxei` owns. */
+  isGuildTracked?: boolean;
   /** The ladder's settings, for a game that has its own; by default, only whether it is a guild's. */
   extraArguments?: ViewExtraArguments;
 }
@@ -67,13 +69,13 @@ export interface LadderBackend<M, E> {
 
 /** A ladder of the owner's list. */
 export const ladder = (game: Game, id = VALID_VIEW_ID, name = 'My Ladder'): SimpleView =>
-  makeSimpleView(id, name, 'testuser', game);
+  makeSimpleView(id, name, ['testuser'], game);
 
 const CREATED_ID = 'created-ladder';
 
 export async function mockLadderBackend<M, E>(
   page: Page,
-  { game, ladders, members = [], membersBefore = [], owner = 'testuser', isGuild = false, extraArguments }: Options<M>,
+  { game, ladders, members = [], membersBefore = [], owner = 'testuser', isGuild = false, isGuildTracked = false, extraArguments }: Options<M>,
 ): Promise<LadderBackend<M, E>> {
   const sent: { method: string; path: string; body: unknown }[] = [];
   const bodyOf = <T>(method: string, path: string) =>
@@ -112,13 +114,17 @@ export async function mockLadderBackend<M, E>(
     }
     if (path === '/views' && method === 'POST') {
       const { name, extraArguments } = body as LadderRequest<E>;
+      if (isGuildTracked) {
+        backend.ladders.push({ ...ladder(game, VALID_VIEW_ID, name), owners: ['sanxei', 'testuser'], extraArguments });
+        return reply(route, { id: 'op-join', type: 'VIEW_OWNER_TO_BE_JOINED', resourceId: VALID_VIEW_ID });
+      }
       backend.ladders.push({ ...ladder(game, CREATED_ID, name), extraArguments });
-      return reply(route, { id: 'op-create', resourceId: CREATED_ID });
+      return reply(route, { id: 'op-create', type: 'VIEW_TO_BE_CREATED', resourceId: CREATED_ID });
     }
     if (path === `/views/${VALID_VIEW_ID}` && method === 'GET') {
       if (owner === null) return route.fulfill({ status: 403 });
       return reply<ViewResponse>(route, {
-        owner,
+        owners: [owner],
         extraArguments: extraArguments ?? (isGuild ? { type: 'wow', isGuild: true } : null),
       });
     }
@@ -165,8 +171,11 @@ export async function mockLadderBackend<M, E>(
       const { entities } = body as { entities: E[] };
       return reply(route, { exist: entities, nonExisting: [], unchecked: [] });
     }
-    if (path === '/entities/exists/guild') {
-      return reply(route, { guild: { ...(body as object), blizzardId: 1 }, viewId: null });
+    if (path === '/entities/groups/exists') {
+      return reply(route, {
+        group: { ...(body as object), blizzardId: 1 },
+        viewId: isGuildTracked ? VALID_VIEW_ID : null,
+      });
     }
     return route.fallback();
   });

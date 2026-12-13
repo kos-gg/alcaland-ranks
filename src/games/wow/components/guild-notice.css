@@ -1,0 +1,30 @@
+.guild-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--rad-md);
+  background: var(--panel-2);
+  color: var(--ink);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.guild-notice-icon {
+  flex-shrink: 0;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: 0.0625rem;
+  color: var(--beacon);
+}
+
+.guild-notice--owned .guild-notice-icon {
+  color: var(--up);
+}
+
+.guild-notice-detail {
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+}

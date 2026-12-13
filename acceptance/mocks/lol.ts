@@ -68,7 +68,7 @@ export async function mockDataDragon(page: Page) {
 export async function mockLolLadder(page: Page) {
     await mockOwnViews(
       page,
-      [makeSimpleView(VALID_VIEW_ID, 'Flex Squad', 'testuser', 'LOL')],
+      [makeSimpleView(VALID_VIEW_ID, 'Flex Squad', ['testuser'], 'LOL')],
       'lol',
     );
     await mockDataDragon(page);

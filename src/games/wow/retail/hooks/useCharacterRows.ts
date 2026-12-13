@@ -17,14 +17,11 @@ export const toEntity = ({ name, region, realm }: CharacterFields): CharacterFie
 
 /** The characters being added to a ladder, or the one guild it follows. */
 export const useCharacterRows = (isGuild = false) => {
-  const [trackedViewIds, setTrackedViewIds] = useState<Record<string, string>>({});
-
-  const trackGuild = (guild: CharacterFields, viewId: string) =>
-    setTrackedViewIds((prev) => ({ ...prev, [entityKey(guild)]: viewId }));
+  const [trackedViewIds, setTrackedViewIds] = useState<Record<string, string | null>>({});
 
   const verifyGuildRow = async (fields: CharacterFields) => {
     const { result, viewId } = await verifyGuild(toEntity(fields));
-    if (viewId) trackGuild(fields, viewId);
+    setTrackedViewIds((prev) => ({ ...prev, [entityKey(fields)]: viewId }));
     return result;
   };
 
@@ -41,6 +38,6 @@ export const useCharacterRows = (isGuild = false) => {
   return {
     ...entityRows,
     trackedViewId: (guild && trackedViewIds[entityKey(guild)]) ?? null,
-    trackGuild,
+    recheckGuild: async () => guild && verifyGuildRow(guild),
   };
 };

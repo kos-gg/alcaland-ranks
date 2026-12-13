@@ -10,9 +10,9 @@ import { VALID_VIEW_ID } from '../constants';
 const wowLadders = Array.from({ length: 15 }, (_, i) =>
   makeSimpleView(`w${i + 1}`, `WoW Ladder ${i + 1}`),
 );
-const lolLadder = makeSimpleView('l1', 'Flex Squad', 'testuser', 'LOL');
-const classicLadder = makeSimpleView('c1', 'One Life', 'testuser', 'WOW_CLASSIC');
-const foreverLadder = makeSimpleView('f1', 'Fresh Start', 'testuser', 'WOW_FOREVER');
+const lolLadder = makeSimpleView('l1', 'Flex Squad', ['testuser'], 'LOL');
+const classicLadder = makeSimpleView('c1', 'One Life', ['testuser'], 'WOW_CLASSIC');
+const foreverLadder = makeSimpleView('f1', 'Fresh Start', ['testuser'], 'WOW_FOREVER');
 
 test.describe('Game switcher', () => {
   test.beforeEach(async ({ page }) => {

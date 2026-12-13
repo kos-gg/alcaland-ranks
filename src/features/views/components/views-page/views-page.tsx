@@ -19,6 +19,7 @@ import { useViewsData } from '@/features/views/hooks/useViewsData.ts';
 import { useGame } from '@/shared/game/game.ts';
 import { View } from '@/features/views/model/view.ts';
 import { ViewResponse } from '@/features/views/api/view-types.ts';
+import { LeaveLadderDialog } from './leave-ladder-dialog.tsx';
 import { LadderListCopy, ViewsList } from './views-list.tsx';
 import './views-page.css';
 
@@ -44,6 +45,7 @@ export function ViewsPage({ mark, title, subtitle, copy, CreateDialog }: Readonl
 
   const queryClient = useQueryClient();
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  const [viewToLeave, setViewToLeave] = useState<View | null>(null);
 
   const {
     ownViews: views,
@@ -74,7 +76,14 @@ export function ViewsPage({ mark, title, subtitle, copy, CreateDialog }: Readonl
 
   const handleCreateClick = () => requireAuth(() => setIsCreateDialogOpen(true));
 
-  const handleDeleteView = (viewId: string) => requireAuth(() => deleteView(viewId));
+  const handleDeleteView = (viewId: string) =>
+    requireAuth(() => {
+      const view = views.find((v) => v.simpleView.id === viewId);
+      const isLastOwner =
+        view?.simpleView.extraArguments?.isGuild && view.simpleView.owners.length === 1;
+      if (isLastOwner) setViewToLeave(view);
+      else deleteView(viewId);
+    });
 
   const handleLogout = async () => {
     await logout();
@@ -172,6 +181,17 @@ export function ViewsPage({ mark, title, subtitle, copy, CreateDialog }: Readonl
 
       {isCreateDialogOpen && (
         <CreateDialog onClose={() => setIsCreateDialogOpen(false)} onCreateView={createView} />
+      )}
+
+      {viewToLeave && (
+        <LeaveLadderDialog
+          name={viewToLeave.simpleView.name}
+          onConfirm={() => {
+            setViewToLeave(null);
+            deleteView(viewToLeave.simpleView.id);
+          }}
+          onClose={() => setViewToLeave(null)}
+        />
       )}
     </div>
   );

@@ -1,6 +1,10 @@
 import { renderHook, act } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { FormEvent } from 'react';
+import { FormEvent, ReactNode } from 'react';
+import { MemoryRouter } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ToastProvider } from '@/shared/components/toaster/ToastProvider.tsx';
+import { GameContext } from '@/shared/game/game.ts';
 import { ApiError } from '@/shared/api/ApiError.ts';
 import { CharacterRef } from '@/games/wow/classic/model/character.ts';
 import { useCreateClassicViewForm } from './useCreateClassicViewForm.ts';
@@ -13,12 +17,23 @@ vi.mock('@/shared/api/httpClient.ts', () => ({
   serviceRequest: (...args: unknown[]) => mockServiceRequest(...args),
 }));
 
+const wrapper = ({ children }: { children: ReactNode }) => (
+  <QueryClientProvider client={new QueryClient()}>
+    <MemoryRouter>
+      <GameContext.Provider value="wow-classic">
+        <ToastProvider>{children}</ToastProvider>
+      </GameContext.Provider>
+    </MemoryRouter>
+  </QueryClientProvider>
+);
+
 const onClose = vi.fn();
 const onCreateView = vi.fn();
 
 type Form = { current: ReturnType<typeof useCreateClassicViewForm> };
 
-const renderForm = () => renderHook(() => useCreateClassicViewForm(onClose, onCreateView));
+const renderForm = () =>
+  renderHook(() => useCreateClassicViewForm(onClose, onCreateView), { wrapper });
 
 async function addCharacter(result: Form, character: Partial<CharacterRef>) {
   const rowId = result.current.rows[result.current.rows.length - 1].id;
@@ -118,7 +133,7 @@ describe('useCreateClassicViewForm', () => {
     };
 
     it('is named after the guild, its only entity', async () => {
-      mockServiceRequest.mockResolvedValue({ guild: OLYMPUS, viewId: null });
+      mockServiceRequest.mockResolvedValue({ group: OLYMPUS, viewId: null });
       const { result } = renderForm();
       await addGuild(result);
       expect(result.current.rows).toHaveLength(1);
@@ -136,6 +151,19 @@ describe('useCreateClassicViewForm', () => {
       });
     });
 
+    it('looks for the ladder of its mode, since each mode has its own', async () => {
+      mockServiceRequest.mockResolvedValue({ group: OLYMPUS, viewId: null });
+      const { result } = renderForm();
+      act(() => result.current.selectMode('ERA'));
+      await addGuild(result);
+
+      expect(mockServiceRequest).toHaveBeenCalledWith(
+        'POST',
+        '/entities/groups/exists',
+        expect.objectContaining({ game: 'WOW_CLASSIC', mode: 'ERA' }),
+      );
+    });
+
     it('can be created when the guild could not be verified', async () => {
       mockServiceRequest.mockRejectedValue(new Error('400'));
       const { result } = renderForm();
@@ -145,27 +173,14 @@ describe('useCreateClassicViewForm', () => {
       expect(result.current.canSubmit).toBe(true);
     });
 
-    it('points to the ladder that already tracks the guild instead of creating another', async () => {
-      mockServiceRequest.mockResolvedValue({ guild: OLYMPUS, viewId: 'view-olympus' });
+    it('offers to join the ladder that already tracks the guild', async () => {
+      mockServiceRequest.mockResolvedValue({ group: OLYMPUS, viewId: 'view-olympus' });
       const { result } = renderForm();
       await addGuild(result);
 
-      expect(result.current.errorMessage).toBe('Olympus already has a ladder.');
       expect(result.current.trackedViewId).toBe('view-olympus');
-      expect(result.current.canSubmit).toBe(false);
-    });
-
-    it('points to the existing ladder when the backend only says so on creating it', async () => {
-      mockServiceRequest.mockResolvedValue({ guild: OLYMPUS, viewId: null });
-      mockUserRequest.mockRejectedValue(
-        new ApiError(409, 'Conflict', 'GUILD_ALREADY_TRACKED', 'view-olympus'),
-      );
-      const { result } = renderForm();
-      await addGuild(result);
-      await submit(result);
-
-      expect(result.current.trackedViewId).toBe('view-olympus');
-      expect(onClose).not.toHaveBeenCalled();
+      expect(result.current.submitLabel).toBe('Join');
+      expect(result.current.canSubmit).toBe(true);
     });
   });
 });

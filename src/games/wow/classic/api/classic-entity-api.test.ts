@@ -49,10 +49,10 @@ describe('verifyGuild', () => {
   beforeEach(() => vi.clearAllMocks());
 
   it('asks for the guild in the mode of the ladder', async () => {
-    mockServiceRequest.mockResolvedValue({ guild: STORED_GUILD, viewId: null });
+    mockServiceRequest.mockResolvedValue({ group: STORED_GUILD, viewId: null });
 
     expect(await verifyGuild(OLYMPUS, 'ERA_HARDCORE')).toEqual({ result: 'valid', viewId: null });
-    expect(mockServiceRequest).toHaveBeenCalledWith('POST', '/entities/exists/guild', {
+    expect(mockServiceRequest).toHaveBeenCalledWith('POST', '/entities/groups/exists', {
       game: 'WOW_CLASSIC',
       name: 'Olympus',
       region: 'eu',
@@ -62,7 +62,7 @@ describe('verifyGuild', () => {
   });
 
   it('is invalid when Blizzard does not know the guild', async () => {
-    mockServiceRequest.mockResolvedValue({ guild: null, viewId: null });
+    mockServiceRequest.mockResolvedValue({ group: null, viewId: null });
     expect(await verifyGuild(OLYMPUS, 'ERA')).toEqual({ result: 'invalid', viewId: null });
   });
 

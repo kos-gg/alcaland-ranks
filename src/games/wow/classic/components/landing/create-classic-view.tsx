@@ -1,9 +1,10 @@
-import { Link } from 'react-router-dom';
 import { CreateDialogProps } from '@/features/views/components/views-page/views-page.tsx';
 import { FormDialog } from '@/features/views/components/shared/form-dialog.tsx';
 import { EntityRowsList } from '@/features/views/components/shared/entity-rows-list.tsx';
 import { useCreateClassicViewForm } from '@/games/wow/classic/hooks/useCreateClassicViewForm.ts';
 import { CharacterRow } from '@/games/wow/classic/components/shared/character-row.tsx';
+import { GuildLadderLink } from '@/games/wow/components/guild-ladder-link.tsx';
+import { GuildNotice } from '@/games/wow/components/guild-notice.tsx';
 import { CreateModeToggle } from '@/games/wow/components/create-mode-toggle.tsx';
 import { ClassicModeToggle } from './classic-mode-toggle.tsx';
 import './create-classic-view.css';
@@ -20,7 +21,8 @@ export function CreateClassicView({ onClose, onCreateView }: Readonly<CreateDial
     canSubmit,
     errorMessage,
     trackedViewId,
-    isSubmitting,
+    isAlreadyOwned,
+    submitLabel,
     updateRow,
     verifyRow,
     removeRow,
@@ -30,11 +32,12 @@ export function CreateClassicView({ onClose, onCreateView }: Readonly<CreateDial
   return (
     <FormDialog
       title="Create new Classic ladder"
-      submitLabel={isSubmitting ? 'Creating...' : 'Create'}
+      submitLabel={submitLabel}
       canSubmit={canSubmit}
       blockedHint={
         contents === 'guild' ? 'Add a guild' : 'Name the ladder and add at least one character'
       }
+      action={<GuildLadderLink trackedViewId={trackedViewId} isAlreadyOwned={isAlreadyOwned} />}
       onSubmit={handleSubmit}
       onClose={onClose}
     >
@@ -74,19 +77,15 @@ export function CreateClassicView({ onClose, onCreateView }: Readonly<CreateDial
         ))}
       </EntityRowsList>
 
-      {contents === 'guild' && <p className="form-hint">The whole roster is pulled in for you.</p>}
-
-      {errorMessage && (
-        <p className="form-error">
-          {errorMessage}
-          {trackedViewId && (
-            <>
-              {' '}
-              <Link to={`/wow-classic/${trackedViewId}`}>Go to it</Link>
-            </>
-          )}
-        </p>
+      {contents === 'guild' && (
+        <GuildNotice
+          guildName={rows[0].name}
+          trackedViewId={trackedViewId}
+          isAlreadyOwned={isAlreadyOwned}
+        />
       )}
+
+      {errorMessage && <p className="form-error">{errorMessage}</p>}
     </FormDialog>
   );
 }

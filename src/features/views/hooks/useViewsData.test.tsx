@@ -35,7 +35,7 @@ vi.mock('@/features/views/api/viewQueries.ts', async () => {
 const makeSimpleView = (id: string, name: string): SimpleView => ({
   id,
   name,
-  owner: 'testuser',
+  owners: ['testuser'],
   published: true,
   entitiesIds: [],
   game: 'WOW',
@@ -142,6 +142,25 @@ describe('useViewsData', () => {
       expect(signal.aborted).toBe(true);
       expect(screen.queryByText(/Failed to delete/)).not.toBeInTheDocument();
     });
+  });
+
+  it('says the user could not leave when it was the ladder of a guild', async () => {
+    const guildView = {
+      ...makeSimpleView('v1', 'Method'),
+      extraArguments: { type: 'wow', isGuild: true },
+    };
+    mockUserRequest.mockImplementation((method: string) =>
+      method === 'DELETE'
+        ? Promise.reject(new Error('500'))
+        : Promise.resolve({ records: [guildView], metadata: { totalCount: 1 } }),
+    );
+    const { wrapper } = makeWrapper();
+    const { result } = renderHook(() => useViewsData(true, 'wow'), { wrapper });
+    await waitFor(() => expect(result.current.ownViews).toHaveLength(1));
+
+    await act(() => result.current.deleteView('v1'));
+
+    expect(screen.getByText(/Failed to leave ladder/)).toBeInTheDocument();
   });
 
   describe('own views', () => {

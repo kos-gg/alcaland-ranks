@@ -17,6 +17,6 @@ export function useView(viewId: string | undefined) {
 
   return {
     view: view ?? null,
-    isOwner: username !== null && view?.owner === username,
+    isOwner: username !== null && !!view?.owners.includes(username),
   };
 }

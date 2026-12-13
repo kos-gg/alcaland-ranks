@@ -18,4 +18,4 @@ export const verifyEntity = ({ name, region, realm }: EntityRef): Promise<Verify
   );
 
 export const verifyGuild = ({ name, region, realm }: EntityRef): Promise<GuildVerifyResult> =>
-  checkGuild({ name: name.trim(), region, realm });
+  checkGuild({ game: 'WOW', name: name.trim(), region, realm });

@@ -36,7 +36,8 @@ export interface GuildVerifyResult {
 export interface SimpleView {
   id: string;
   name: string;
-  owner: string;
+  /** The first one created it. Only a guild's ladder can have more. */
+  owners: string[];
   published: boolean;
   entitiesIds: number[];
   game: Game;
@@ -46,7 +47,7 @@ export interface SimpleView {
 }
 
 export interface ViewResponse {
-  owner: string;
+  owners: string[];
   extraArguments?: ViewExtraArguments | null;
 }
 

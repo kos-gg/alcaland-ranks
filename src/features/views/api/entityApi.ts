@@ -30,13 +30,15 @@ export async function checkEntity<E>(
 }
 
 /** Whether a guild exists, and the ladder that already follows it. `guild` is the request as is. */
-export async function checkGuild(guild: Record<string, string>): Promise<GuildVerifyResult> {
+export async function checkGuild(
+  guild: { game: Game } & Record<string, string>,
+): Promise<GuildVerifyResult> {
   try {
-    const { guild: found, viewId } = await serviceRequest<{
-      guild: object | null;
+    const { group, viewId } = await serviceRequest<{
+      group: object | null;
       viewId: string | null;
-    }>('POST', '/entities/exists/guild', guild);
-    return { result: found ? 'valid' : 'invalid', viewId };
+    }>('POST', '/entities/groups/exists', guild);
+    return { result: group ? 'valid' : 'invalid', viewId };
   } catch {
     return { result: 'unverified', viewId: null };
   }

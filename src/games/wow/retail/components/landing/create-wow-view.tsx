@@ -1,9 +1,10 @@
-import { Link } from 'react-router-dom';
 import { FormDialog } from '@/features/views/components/shared/form-dialog.tsx';
 import { EntityRowsList } from '@/features/views/components/shared/entity-rows-list.tsx';
 import { View } from '@/features/views/model/view.ts';
 import { CharacterRow } from '@/games/wow/retail/components/shared/character-row.tsx';
 import { useCreateViewForm } from '@/games/wow/retail/hooks/useCreateViewForm.ts';
+import { GuildLadderLink } from '@/games/wow/components/guild-ladder-link.tsx';
+import { GuildNotice } from '@/games/wow/components/guild-notice.tsx';
 import { CreateModeToggle } from '@/games/wow/components/create-mode-toggle.tsx';
 
 interface CreateViewDialogProps {
@@ -21,7 +22,8 @@ export function CreateWowView({ onClose, onCreateView }: Readonly<CreateViewDial
     canSubmit,
     errorMessage,
     trackedViewId,
-    isSubmitting,
+    isAlreadyOwned,
+    submitLabel,
     updateRow,
     verifyRow,
     removeRow,
@@ -31,11 +33,12 @@ export function CreateWowView({ onClose, onCreateView }: Readonly<CreateViewDial
   return (
     <FormDialog
       title="Create new m+ ladder"
-      submitLabel={isSubmitting ? 'Creating...' : 'Create'}
+      submitLabel={submitLabel}
       canSubmit={canSubmit}
       blockedHint={
         mode === 'guild' ? 'Add a guild' : 'Name the ladder and add at least one character'
       }
+      action={<GuildLadderLink trackedViewId={trackedViewId} isAlreadyOwned={isAlreadyOwned} />}
       onSubmit={handleSubmit}
       onClose={onClose}
     >
@@ -68,19 +71,15 @@ export function CreateWowView({ onClose, onCreateView }: Readonly<CreateViewDial
         ))}
       </EntityRowsList>
 
-      {mode === 'guild' && <p className="form-hint">The whole roster is pulled in for you.</p>}
-
-      {errorMessage && (
-        <p className="form-error">
-          {errorMessage}
-          {trackedViewId && (
-            <>
-              {' '}
-              <Link to={`/wow/${trackedViewId}`}>Go to it</Link>
-            </>
-          )}
-        </p>
+      {mode === 'guild' && (
+        <GuildNotice
+          guildName={rows[0].name}
+          trackedViewId={trackedViewId}
+          isAlreadyOwned={isAlreadyOwned}
+        />
       )}
+
+      {errorMessage && <p className="form-error">{errorMessage}</p>}
     </FormDialog>
   );
 }

@@ -62,11 +62,11 @@ describe('serviceGet', () => {
       vi
         .fn()
         .mockResolvedValue(
-          makeResponse(409, { status: 409, code: 'GUILD_ALREADY_TRACKED', detail: 'view-1' }),
+          makeResponse(409, { status: 409, code: 'ALREADY_VIEW_OWNER', detail: 'view-1' }),
         ),
     );
     await expect(serviceGet('/views')).rejects.toMatchObject({
-      code: 'GUILD_ALREADY_TRACKED',
+      code: 'ALREADY_VIEW_OWNER',
       detail: 'view-1',
     });
   });

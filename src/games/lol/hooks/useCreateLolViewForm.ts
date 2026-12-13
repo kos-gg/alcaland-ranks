@@ -36,13 +36,12 @@ export function useCreateLolViewForm(onClose: () => void, onCreateView: (view: V
     setIsSubmitting(true);
 
     try {
-      onCreateView(
-        await createLadder({
-          name: name,
-          entities: addedPlayers.map((p) => ({ type: 'lol', ...p })),
-          game: 'LOL',
-        }),
-      );
+      const { view } = await createLadder({
+        name: name,
+        entities: addedPlayers.map((p) => ({ type: 'lol', ...p })),
+        game: 'LOL',
+      });
+      onCreateView(view);
       onClose();
     } catch (err) {
       setSubmitError(
