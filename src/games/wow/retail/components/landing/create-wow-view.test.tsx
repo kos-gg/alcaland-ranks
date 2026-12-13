@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ToastProvider } from '@/shared/components/toaster/ToastProvider.tsx';
 import { GameContext } from '@/shared/game/game.ts';
 import { CreateWowView } from './create-wow-view.tsx';
 
@@ -17,7 +18,9 @@ describe('CreateWowView with the realm list open', () => {
       <QueryClientProvider client={new QueryClient()}>
         <MemoryRouter>
           <GameContext.Provider value="wow">
-            <CreateWowView onClose={onClose} onCreateView={vi.fn()} />
+            <ToastProvider>
+              <CreateWowView onClose={onClose} onCreateView={vi.fn()} />
+            </ToastProvider>
           </GameContext.Provider>
         </MemoryRouter>
       </QueryClientProvider>,

@@ -128,6 +128,7 @@
     border-color var(--motion-base),
     color var(--motion-base);
   border: 1px solid;
+  text-decoration: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -150,13 +151,29 @@
   cursor: not-allowed;
 }
 
+.btn-quiet {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ink-2);
+}
+
+.btn-quiet:hover {
+  background: var(--panel-2);
+  color: var(--ink);
+}
+
+.btn-danger {
+  background: var(--danger-soft);
+  border-color: var(--danger-edge);
+  color: var(--danger);
+}
+
+.btn-danger:hover {
+  border-color: var(--danger);
+  color: var(--danger-bright);
+}
+
 .form-hint {
   color: var(--ink-3);
   font-size: 0.8125rem;
-}
-
-.form-hint a {
-  color: var(--ink);
-  font-weight: 600;
-  text-decoration: underline;
 }

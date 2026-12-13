@@ -7,10 +7,13 @@ import './form-controls.css';
 
 interface FormDialogProps {
   title: string;
-  submitLabel: string;
+  /** None when there is nothing to send, and `action` takes its place. */
+  submitLabel: string | null;
   canSubmit: boolean;
   /** Why the form can't be sent yet, as the button's tooltip. */
   blockedHint?: string;
+  /** Another way on, before the submit button. */
+  action?: ReactNode;
   onSubmit: (e: FormEvent) => void;
   onClose: () => void;
   /** The fields, and the error if there is one. */
@@ -23,6 +26,7 @@ export function FormDialog({
   submitLabel,
   canSubmit,
   blockedHint,
+  action,
   onSubmit,
   onClose,
   children,
@@ -53,14 +57,17 @@ export function FormDialog({
             <div className="form-content">{children}</div>
 
             <div className="dialog-footer">
-              <button
-                type="submit"
-                className="btn btn-primary"
-                disabled={!canSubmit}
-                title={canSubmit ? undefined : blockedHint}
-              >
-                {submitLabel}
-              </button>
+              {action}
+              {submitLabel !== null && (
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  disabled={!canSubmit}
+                  title={canSubmit ? undefined : blockedHint}
+                >
+                  {submitLabel}
+                </button>
+              )}
             </div>
           </form>
         </Dialog.Content>

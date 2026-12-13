@@ -1,6 +1,0 @@
-.guild-hint-name {
-  color: var(--ink);
-  font-weight: 600;
-  /* The guild is found however it is typed, often all in lower case. */
-  text-transform: capitalize;
-}

@@ -1,8 +1,9 @@
 import { ReactNode } from 'react';
-import { act, renderHook } from '@testing-library/react';
+import { act, renderHook, screen } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ToastProvider } from '@/shared/components/toaster/ToastProvider.tsx';
 import { GameContext } from '@/shared/game/game.ts';
 import { ApiError } from '@/shared/api/ApiError.ts';
 import { NewLadder } from '@/features/views/api/viewApi.ts';
@@ -40,7 +41,9 @@ const renderSubmit = (trackedViewId: string | null = 'view-method', ownViewIds: 
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={['/wow']}>
-        <GameContext.Provider value="wow">{children}</GameContext.Provider>
+        <GameContext.Provider value="wow">
+          <ToastProvider>{children}</ToastProvider>
+        </GameContext.Provider>
       </MemoryRouter>
     </QueryClientProvider>
   );
@@ -81,6 +84,7 @@ describe('useSubmitLadder', () => {
 
     expect(mockServiceGet).toHaveBeenCalledWith('/operations/op-join', undefined);
     expect(result.current.path).toBe('/wow/view-method');
+    expect(screen.getByRole('status')).toHaveTextContent('You joined Method');
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['views', 'own'] });
     expect(onCreateView).not.toHaveBeenCalled();
   });
@@ -88,6 +92,7 @@ describe('useSubmitLadder', () => {
   it('knows a ladder that is already in the list of the user', () => {
     const { result } = renderSubmit('view-method', ['view-method']);
     expect(result.current.form.isAlreadyOwned).toBe(true);
+    expect(result.current.form.submitLabel).toBeNull();
   });
 
   it('takes a ladder that is not in the list of the user for one to join', () => {

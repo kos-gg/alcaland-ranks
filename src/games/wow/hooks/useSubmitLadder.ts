@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { ApiError } from '@/shared/api/ApiError.ts';
+import { useToast } from '@/shared/components/toaster/toast.ts';
 import { useGame } from '@/shared/game/game.ts';
 import { createLadder, NewLadder } from '@/features/views/api/viewApi.ts';
 import { pollOperation, viewKeys, ViewsPage } from '@/features/views/api/viewQueries.ts';
 import { View } from '@/features/views/model/view.ts';
 import { formatLimitError } from '@/features/views/utils.ts';
+import { formatGuildName } from '@/games/wow/model/guild-name.ts';
 
 const JOIN_POLL_INTERVAL_MS = 1000;
 
@@ -35,6 +37,7 @@ export function useSubmitLadder({
   const navigate = useNavigate();
   const game = useGame();
   const queryClient = useQueryClient();
+  const { showInfo } = useToast();
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -66,6 +69,7 @@ export function useSubmitLadder({
     });
     queryClient.invalidateQueries({ queryKey: viewKeys.ownList() });
     if (status === 'COMPLETED') {
+      showInfo(`You joined ${formatGuildName(simpleView.name)}`);
       openLadder(simpleView.id);
     } else if (timedOut) {
       setSubmitError('Joining is taking longer than expected. Please try again.');
@@ -103,6 +107,7 @@ export function useSubmitLadder({
 
   const createLabel = isSubmitting ? 'Creating...' : 'Create';
   const joinLabel = isSubmitting ? 'Joining...' : 'Join';
+  const sendLabel = trackedViewId ? joinLabel : createLabel;
 
   return {
     submit,
@@ -110,6 +115,6 @@ export function useSubmitLadder({
     clearSubmitError: () => setSubmitError(null),
     isSubmitting,
     isAlreadyOwned,
-    submitLabel: trackedViewId ? joinLabel : createLabel,
+    submitLabel: isAlreadyOwned ? null : sendLabel,
   };
 }

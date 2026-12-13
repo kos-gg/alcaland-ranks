@@ -3,7 +3,8 @@ import { EntityRowsList } from '@/features/views/components/shared/entity-rows-l
 import { View } from '@/features/views/model/view.ts';
 import { CharacterRow } from '@/games/wow/retail/components/shared/character-row.tsx';
 import { useCreateViewForm } from '@/games/wow/retail/hooks/useCreateViewForm.ts';
-import { GuildHint } from '@/games/wow/components/guild-hint.tsx';
+import { GuildLadderLink } from '@/games/wow/components/guild-ladder-link.tsx';
+import { GuildNotice } from '@/games/wow/components/guild-notice.tsx';
 import { CreateModeToggle } from '@/games/wow/components/create-mode-toggle.tsx';
 
 interface CreateViewDialogProps {
@@ -35,12 +36,9 @@ export function CreateWowView({ onClose, onCreateView }: Readonly<CreateViewDial
       submitLabel={submitLabel}
       canSubmit={canSubmit}
       blockedHint={
-        isAlreadyOwned
-          ? 'You already have this ladder'
-          : mode === 'guild'
-            ? 'Add a guild'
-            : 'Name the ladder and add at least one character'
+        mode === 'guild' ? 'Add a guild' : 'Name the ladder and add at least one character'
       }
+      action={<GuildLadderLink trackedViewId={trackedViewId} isAlreadyOwned={isAlreadyOwned} />}
       onSubmit={handleSubmit}
       onClose={onClose}
     >
@@ -74,7 +72,7 @@ export function CreateWowView({ onClose, onCreateView }: Readonly<CreateViewDial
       </EntityRowsList>
 
       {mode === 'guild' && (
-        <GuildHint
+        <GuildNotice
           guildName={rows[0].name}
           trackedViewId={trackedViewId}
           isAlreadyOwned={isAlreadyOwned}

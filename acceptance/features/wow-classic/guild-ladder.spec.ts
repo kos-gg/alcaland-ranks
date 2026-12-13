@@ -53,10 +53,11 @@ test.describe('WoW Classic: a guild ladder', () => {
     await page.getByPlaceholder('Realm').fill('sti');
     await page.getByText('Stitches').click();
     await page.getByRole('button', { name: 'Add', exact: true }).click();
-    await expect(page.getByText('Olympus already has a ladder.')).toBeVisible();
+    await expect(page.getByText('Olympus already has a ladder')).toBeVisible();
     await page.getByRole('button', { name: 'Join', exact: true }).click();
 
     await expect(page).toHaveURL(`/wow-classic/${VALID_VIEW_ID}`);
+    await expect(page.getByText('You joined Olympus')).toBeVisible();
     await expect(page.getByText('Yolo')).toBeVisible();
     await page.goto('/wow-classic');
     await expect(page.getByText('sanxei +1')).toBeVisible();
@@ -78,9 +79,9 @@ test.describe('WoW Classic: a guild ladder', () => {
     await page.getByText('Stitches').click();
     await page.getByRole('button', { name: 'Add', exact: true }).click();
 
-    await expect(page.getByText('You already have the ladder of Olympus.')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Join', exact: true })).toBeDisabled();
-    await page.getByRole('link', { name: 'Go to it' }).click();
+    await expect(page.getByText('Olympus is already in your list')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Join', exact: true })).toHaveCount(0);
+    await page.getByRole('link', { name: 'Open ladder' }).click();
     await expect(page).toHaveURL(`/wow-classic/${VALID_VIEW_ID}`);
   });
 
@@ -99,6 +100,23 @@ test.describe('WoW Classic: a guild ladder', () => {
     await page.goto('/wow-classic');
     await page.getByTitle('Leave ladder').click();
 
+    await expect(page.getByRole('heading', { name: 'Olympus' })).toBeHidden();
+    expect(backend.deleted()).toBe(true);
+  });
+
+  test('the last owner of the ladder of a guild is asked before leaving, since that deletes it', async ({ page }) => {
+    const backend = await mockLadderBackend(page, {
+      game: 'WOW_CLASSIC',
+      ladders: [{ ...ladder('WOW_CLASSIC', VALID_VIEW_ID, 'Olympus'), extraArguments: { type: 'wow_classic', mode: 'ERA_HARDCORE', isGuild: true } }],
+    });
+
+    await page.goto('/wow-classic');
+    await page.getByTitle('Leave ladder').click();
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    expect(backend.deleted()).toBe(false);
+
+    await page.getByTitle('Leave ladder').click();
+    await page.getByRole('button', { name: 'Leave and delete' }).click();
     await expect(page.getByRole('heading', { name: 'Olympus' })).toBeHidden();
     expect(backend.deleted()).toBe(true);
   });

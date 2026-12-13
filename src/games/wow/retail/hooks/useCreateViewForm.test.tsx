@@ -4,6 +4,7 @@ import { FormEvent, ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useCreateViewForm } from './useCreateViewForm.ts';
+import { ToastProvider } from '@/shared/components/toaster/ToastProvider.tsx';
 import { GameContext } from '@/shared/game/game.ts';
 import { ApiError } from '@/shared/api/ApiError.ts';
 
@@ -22,7 +23,9 @@ vi.mock('@/shared/api/httpClient.ts', () => ({
 const wrapper = ({ children }: { children: ReactNode }) => (
   <QueryClientProvider client={new QueryClient()}>
     <MemoryRouter>
-      <GameContext.Provider value="wow">{children}</GameContext.Provider>
+      <GameContext.Provider value="wow">
+        <ToastProvider>{children}</ToastProvider>
+      </GameContext.Provider>
     </MemoryRouter>
   </QueryClientProvider>
 );
