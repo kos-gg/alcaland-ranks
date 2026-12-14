@@ -1,10 +1,10 @@
 import {
   ChevronRight,
   CircleAlert,
+  CircleMinus,
   LogIn,
   LogOut,
   Plus,
-  StarOff,
   User,
   Loader2,
   Trash2,
@@ -203,7 +203,7 @@ export function ViewsList({
                   disabled={isUnfollowing}
                   onClick={() => onUnfollow(view.simpleView.id)}
                 >
-                  <StarOff className="view-row-menu-icon" />
+                  <CircleMinus className="view-row-menu-icon" />
                 </button>
               )}
 

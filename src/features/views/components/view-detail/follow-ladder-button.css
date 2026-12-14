@@ -1,15 +1,47 @@
+/* A filled disc with the check cut out of it. */
 .header-icon--followed {
-  color: var(--beacon);
-  fill: currentColor;
+  color: var(--panel-2);
+  fill: var(--beacon);
+}
+
+.header-icon--followed circle {
+  stroke: var(--beacon);
+}
+
+.header-follow-button {
+  position: relative;
 }
 
 .header-follow-button:disabled {
   cursor: progress;
 }
 
-/* Room for one icon only: the spinner takes the star's place. */
-@media (max-width: 640px) {
-  .header-follow-button[aria-busy='true'] .lucide-star {
-    display: none;
+/* The button's name: read out always, seen when pointed at or focused. */
+.header-follow-tooltip {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + 0.375rem);
+  right: 0;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--rad-sm);
+  background: var(--panel-2);
+  color: var(--ink);
+  font-size: 0.75rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-fast);
+}
+
+.header-follow-button:focus-visible .header-follow-tooltip {
+  opacity: 1;
+}
+
+/* Not on touch, where the hover stays after a tap. */
+@media (hover: hover) {
+  .header-follow-button:hover .header-follow-tooltip {
+    opacity: 1;
   }
 }

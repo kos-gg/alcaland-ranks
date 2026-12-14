@@ -14,7 +14,7 @@ import { formatFollowError } from '@/features/views/utils.ts';
 /** The ladders of other users that the signed-in one follows in a game. */
 export function useFollowedViews(game: GameSlug) {
   const queryClient = useQueryClient();
-  const { showError } = useToast();
+  const { showError, showInfo } = useToast();
   const isAuthenticated = useAppSelector(selectIsAuthenticated);
 
   const { data, isLoading } = useQuery({
@@ -31,6 +31,7 @@ export function useFollowedViews(game: GameSlug) {
 
   const follow = useMutation({
     mutationFn: followView,
+    onSuccess: () => showInfo('Added to your ladders'),
     onError: (err) => showError(formatFollowError(err)),
     onSettled: refreshList,
   });

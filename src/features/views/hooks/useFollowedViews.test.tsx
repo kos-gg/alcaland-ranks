@@ -75,6 +75,7 @@ describe('useFollowedViews', () => {
 
     await waitFor(() => expect(result.current.followedViews).toEqual([ladder]));
     expect(mockUserRequestVoid).toHaveBeenCalledWith('PUT', '/views/ladder-1/follow');
+    expect(screen.getByText('Added to your ladders')).toBeInTheDocument();
   });
 
   it('explains why a ladder could not be followed', async () => {

@@ -1,4 +1,4 @@
-import { Loader2, Star } from 'lucide-react';
+import { CircleCheck, CirclePlus, Loader2 } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAppSelector } from '@/app/hooks.ts';
 import { selectIsAuthenticated } from '@/app/authSlice.ts';
@@ -28,10 +28,9 @@ export function FollowLadderButton({ viewId }: Readonly<FollowLadderButtonProps>
       <button
         className="header-follow-button"
         onClick={() => navigate('/login', { state: { from } })}
-        title="Sign in to follow this ladder"
       >
-        <Star className="header-icon" />
-        <span className="header-button-text">Follow</span>
+        <CirclePlus className="header-icon" />
+        <span className="header-follow-tooltip">Follow</span>
       </button>
     );
   }
@@ -49,11 +48,15 @@ export function FollowLadderButton({ viewId }: Readonly<FollowLadderButtonProps>
       onClick={() => (isFollowed ? unfollow(viewId) : follow(viewId))}
       disabled={isSaving}
       aria-busy={isSaving}
-      title={isFollowed ? 'Unfollow this ladder' : 'Keep this ladder in your list'}
     >
-      <Star className={`header-icon${isFollowed ? ' header-icon--followed' : ''}`} />
-      <span className="header-button-text">{isFollowed ? 'Following' : 'Follow'}</span>
-      {isSaving && <Loader2 className="header-icon spin" aria-hidden={true} />}
+      {isSaving ? (
+        <Loader2 className="header-icon spin" />
+      ) : isFollowed ? (
+        <CircleCheck className="header-icon header-icon--followed" />
+      ) : (
+        <CirclePlus className="header-icon" />
+      )}
+      <span className="header-follow-tooltip">{isFollowed ? 'Following' : 'Follow'}</span>
     </button>
   );
 }
