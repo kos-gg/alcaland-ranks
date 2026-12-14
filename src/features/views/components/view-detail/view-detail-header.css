@@ -66,6 +66,7 @@
 
 .header-sync-button,
 .header-edit-button,
+.header-join-button,
 .header-follow-button {
   padding: 0.5rem 0.875rem;
   background: transparent;
@@ -84,6 +85,7 @@
 
 .header-sync-button:hover:not(:disabled),
 .header-edit-button:hover:not(:disabled),
+.header-join-button:hover:not(:disabled),
 .header-follow-button:hover:not(:disabled) {
   color: var(--ink);
   background: var(--panel-2);
@@ -94,6 +96,10 @@
 .header-edit-button:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+}
+
+.header-join-button:disabled {
+  cursor: progress;
 }
 
 .spin {
@@ -143,6 +149,7 @@
 
   .header-back-button,
   .header-edit-button,
+  .header-join-button,
   .header-follow-button,
   .header-sync-button {
     padding: 0.5rem;

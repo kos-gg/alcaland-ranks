@@ -6,7 +6,7 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { ApiError } from '@/shared/api/ApiError.ts';
 import { ToastProvider } from '@/shared/components/toaster/ToastProvider.tsx';
 import { GameContext } from '@/shared/game/game.ts';
-import { FollowLadderButton } from './follow-ladder-button.tsx';
+import { LadderAction } from './ladder-action.tsx';
 
 const VIEW_ID = '4aec2617-403e-46dd-9456-ee2350ca5df9';
 const forbidden = () => Promise.reject(new ApiError(403, 'x', 'FORBIDDEN'));
@@ -14,12 +14,20 @@ const never = () => new Promise(() => {});
 
 const mockDetail = vi.fn();
 const mockFollowed = vi.fn();
+const mockData = vi.fn();
+const mockCreate = vi.fn();
 const mockUserRequestVoid = vi.fn();
 let auth: { accessToken: string | null; username: string | null };
 
 vi.mock('@/shared/api/httpClient.ts', () => ({
-  userRequest: (_method: string, path: string) =>
-    path.startsWith('/views?') ? mockFollowed() : mockDetail(),
+  serviceGet: (path: string) =>
+    path.startsWith('/operations/')
+      ? Promise.resolve({ id: 'op-join', status: 'COMPLETED' })
+      : mockData(),
+  userRequest: (method: string, path: string, body?: object) => {
+    if (method === 'POST') return mockCreate(body);
+    return path.startsWith('/views?') ? mockFollowed() : mockDetail();
+  },
   userRequestVoid: (...args: unknown[]) => mockUserRequestVoid(...args),
 }));
 
@@ -40,7 +48,7 @@ const renderButton = () =>
         <GameContext.Provider value="lol">
           <MemoryRouter initialEntries={[`/lol/${VIEW_ID}?queue=flex`]}>
             <Routes>
-              <Route path="/lol/:id" element={<FollowLadderButton viewId={VIEW_ID} />} />
+              <Route path="/lol/:id" element={<LadderAction viewId={VIEW_ID} />} />
               <Route path="/login" element={<Login />} />
             </Routes>
           </MemoryRouter>
@@ -49,11 +57,14 @@ const renderButton = () =>
     </QueryClientProvider>,
   );
 
-describe('FollowLadderButton', () => {
+const GUILD = { type: 'wow_forever', name: 'tsalab', region: 'eu', blizzardId: 1 };
+
+describe('LadderAction', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     auth = { accessToken: 'token', username: 'eric' };
     mockDetail.mockImplementation(forbidden);
+    mockData.mockResolvedValue({ viewName: 'Tsalab', group: null, data: [] });
     mockFollowed.mockResolvedValue({ records: [] });
     mockUserRequestVoid.mockResolvedValue(undefined);
   });
@@ -105,7 +116,7 @@ describe('FollowLadderButton', () => {
     auth = { accessToken: null, username: null };
     renderButton();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Follow' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Follow' }));
 
     expect(screen.getByText(`Login, then /lol/${VIEW_ID}?queue=flex`)).toBeInTheDocument();
   });
@@ -114,7 +125,7 @@ describe('FollowLadderButton', () => {
     mockDetail.mockImplementation(never);
     renderButton();
 
-    await waitFor(() => expect(mockFollowed).toHaveBeenCalled());
+    await waitFor(() => expect(mockData).toHaveBeenCalled());
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
@@ -126,15 +137,58 @@ describe('FollowLadderButton', () => {
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
-  it.each([
-    ["the user's own ladder", { owners: ['eric'] }],
-    ["a guild's ladder", { owners: ['kakoshi'], extraArguments: { type: 'wow', isGuild: true } }],
-  ])('shows nothing in %s', async (_, detail) => {
-    mockDetail.mockResolvedValue(detail);
+  it('shows nothing until it knows whether it is of a guild', async () => {
+    mockData.mockImplementation(never);
     renderButton();
 
     await waitFor(() => expect(mockDetail).toHaveBeenCalled());
-    await waitFor(() => expect(mockFollowed).toHaveBeenCalled());
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['ladder', null],
+    ['guild ladder', GUILD],
+  ])("shows nothing in the user's own %s", async (_, group) => {
+    mockData.mockResolvedValue({ viewName: 'Tsalab', group, data: [] });
+    mockDetail.mockResolvedValue({ owners: ['eric'] });
+    renderButton();
+
+    await waitFor(() => expect(mockDetail).toHaveBeenCalled());
+    await waitFor(() => expect(mockData).toHaveBeenCalled());
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it("joins a guild's ladder, and then offers nothing else", async () => {
+    mockData.mockResolvedValue({ viewName: 'Tsalab', group: GUILD, data: [] });
+    mockDetail.mockImplementationOnce(forbidden).mockResolvedValue({ owners: ['kakoshi', 'eric'] });
+    mockCreate.mockResolvedValue({
+      id: 'op-join',
+      type: 'VIEW_OWNER_TO_BE_JOINED',
+      resourceId: VIEW_ID,
+    });
+    renderButton();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Join' }));
+
+    expect(await screen.findByText('You joined Tsalab')).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Join' })).toBeNull());
+    expect(screen.queryByRole('button', { name: 'Follow' })).not.toBeInTheDocument();
+    expect(mockCreate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: 'Tsalab',
+        entities: [{ type: 'wow_forever', name: 'tsalab', region: 'eu' }],
+      }),
+    );
+  });
+
+  it("sends a signed-out visitor to the login before joining a guild's ladder", async () => {
+    auth = { accessToken: null, username: null };
+    mockData.mockResolvedValue({ viewName: 'Tsalab', group: GUILD, data: [] });
+    renderButton();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Join' }));
+
+    expect(screen.getByText(/Login, then/)).toBeInTheDocument();
+    expect(mockCreate).not.toHaveBeenCalled();
   });
 });

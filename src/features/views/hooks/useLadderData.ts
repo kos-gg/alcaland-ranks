@@ -24,6 +24,8 @@ export function useLadderData<T>(viewId: string | undefined) {
     isValid,
     isLoading,
     viewName: data?.viewName ?? '',
+    /** The guild the ladder follows; undefined until it is known. */
+    group: data?.group,
     rows: data?.data ?? [],
     cachedRows: cachedData?.data ?? [],
   };

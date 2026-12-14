@@ -3,7 +3,7 @@ import { ArrowLeft, Edit, RefreshCw } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useGame } from '@/shared/game/game.ts';
 import { SyncViewResult } from '@/features/views/hooks/useSyncView.ts';
-import { FollowLadderButton } from './follow-ladder-button.tsx';
+import { LadderAction } from './ladder-action.tsx';
 import './view-detail-header.css';
 
 interface ViewDetailHeaderProps {
@@ -58,7 +58,7 @@ export function ViewDetailHeader({
               <span className="header-button-text">Edit</span>
             </button>
           )}
-          <FollowLadderButton viewId={viewId} />
+          <LadderAction viewId={viewId} />
         </div>
         {lastSyncedAt && (
           <p className="header-last-synced">
