@@ -83,6 +83,7 @@ const renderList = (
   const onViewClick = vi.fn();
   const onCreateView = vi.fn();
   const onDeleteView = vi.fn();
+  const onUnfollow = vi.fn();
 
   const result = render(
     <Provider store={makeStore(username)}>
@@ -96,13 +97,14 @@ const renderList = (
           onViewClick={onViewClick}
           onCreateView={onCreateView}
           onDeleteView={onDeleteView}
+          onUnfollow={onUnfollow}
           pagination={pagination}
         />
       </ToastProvider>
     </Provider>,
   );
 
-  return { ...result, onViewClick, onCreateView, onDeleteView, pagination };
+  return { ...result, onViewClick, onCreateView, onDeleteView, onUnfollow, pagination };
 };
 
 describe('ViewsList', () => {
@@ -179,6 +181,36 @@ describe('ViewsList', () => {
     it('shows no warning on a synced view', () => {
       renderList([makeView('v1', 'My Ladder')]);
       expect(screen.queryByRole('button', { name: 'Still syncing' })).not.toBeInTheDocument();
+    });
+  });
+
+  describe('followed views', () => {
+    const followed = (id: string, name: string, status: View['status'] = 'synced'): View => ({
+      ...makeView(id, name, status, ['kakoshi']),
+      isFollowed: true,
+    });
+
+    it('tags only the ladders that are followed', () => {
+      renderList([makeView('v1', 'My Ladder'), followed('v2', '12p')]);
+
+      expect(screen.getByRole('button', { name: '12p Following kakoshi 2' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'My Ladder testuser 2' })).toBeInTheDocument();
+    });
+
+    it('unfollows a ladder without opening it', async () => {
+      const { onUnfollow, onViewClick } = renderList([followed('v2', '12p')]);
+
+      await userEvent.click(screen.getByRole('button', { name: 'Unfollow ladder' }));
+
+      expect(onUnfollow).toHaveBeenCalledWith('v2');
+      expect(onViewClick).not.toHaveBeenCalled();
+    });
+
+    it('says which ladder is being unfollowed, and no other can be meanwhile', () => {
+      renderList([followed('v2', '12p', 'unfollowing'), followed('v3', 'Rivals')]);
+
+      expect(screen.getByRole('button', { name: /12p.*Unfollowing/ })).toBeDisabled();
+      expect(screen.getByRole('button', { name: 'Unfollow ladder' })).toBeDisabled();
     });
   });
 

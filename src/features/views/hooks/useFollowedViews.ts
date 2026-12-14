@@ -17,7 +17,7 @@ export function useFollowedViews(game: GameSlug) {
   const { showError } = useToast();
   const isAuthenticated = useAppSelector(selectIsAuthenticated);
 
-  const { data } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: viewKeys.followedOf(game),
     queryFn: () => fetchFollowedViews(game),
     enabled: isAuthenticated,
@@ -44,9 +44,10 @@ export function useFollowedViews(game: GameSlug) {
   return {
     /** Null until they are known. */
     followedViews: (isAuthenticated && data) || null,
+    isLoading,
     follow: (viewId: string) => follow.mutate(viewId),
     unfollow: (viewId: string) => unfollow.mutate(viewId),
     isFollowing: follow.isPending,
-    isUnfollowing: unfollow.isPending,
+    unfollowingId: unfollow.isPending ? unfollow.variables : null,
   };
 }

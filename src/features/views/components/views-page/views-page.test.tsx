@@ -67,7 +67,7 @@ vi.mock('@/features/views/components/views-page/views-list.tsx', () => ({
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
-const createStore = (authenticated = true) =>
+const createStore = (authenticated = true, username: string | null = null) =>
   configureStore({
     reducer: { auth: authReducer },
     preloadedState: {
@@ -75,7 +75,7 @@ const createStore = (authenticated = true) =>
         ? {
             accessToken: 'test-token',
             refreshToken: 'test-refresh',
-            username: null,
+            username,
           }
         : { accessToken: null, refreshToken: null, username: null },
     },
@@ -88,8 +88,8 @@ const createTestQueryClient = () =>
     },
   });
 
-const renderViewsPage = (authenticated = true) => {
-  const store = createStore(authenticated);
+const renderViewsPage = (authenticated = true, username: string | null = null) => {
+  const store = createStore(authenticated, username);
   const testQueryClient = createTestQueryClient();
 
   function Wrapper() {
@@ -171,6 +171,17 @@ describe('ViewsPage', () => {
 
       expect(navState.path).toBe('/login');
     });
+  });
+
+  it("signing out forgets the user's ladders, own and followed", async () => {
+    const queryClient = renderViewsPage(true, 'eric');
+    const removeQueries = vi.spyOn(queryClient, 'removeQueries');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Account: eric' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Sign out' }));
+
+    expect(removeQueries).toHaveBeenCalledWith({ queryKey: viewKeys.ownList() });
+    expect(removeQueries).toHaveBeenCalledWith({ queryKey: viewKeys.followed() });
   });
 
   describe('handleViewClick', () => {

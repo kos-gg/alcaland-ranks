@@ -4,6 +4,7 @@ import {
   LogIn,
   LogOut,
   Plus,
+  StarOff,
   User,
   Loader2,
   Trash2,
@@ -32,6 +33,7 @@ interface ViewsListProps {
   onViewClick: (viewId: string) => void;
   onCreateView: () => void;
   onDeleteView: (viewId: string) => void;
+  onUnfollow: (viewId: string) => void;
   pagination: Pagination;
 }
 
@@ -44,11 +46,13 @@ export function ViewsList({
   onViewClick,
   onCreateView,
   onDeleteView,
+  onUnfollow,
   pagination,
 }: Readonly<ViewsListProps>) {
   const username = useAppSelector(selectUsername);
   const { showInfo } = useToast();
   const pendingViews = views.some((v) => v.status === 'pending');
+  const isUnfollowing = views.some((v) => v.status === 'unfollowing');
 
   if (isLoadingViews && views.length === 0) return null;
 
@@ -98,7 +102,7 @@ export function ViewsList({
       {views.map((view, index) => {
         const isPending = view.status === 'pending';
         const isDeleting = view.status === 'deleting';
-        const isDisabled = isPending || isDeleting;
+        const isDisabled = isPending || isDeleting || view.status === 'unfollowing';
         const isLast = index === views.length - 1;
         const isGuild = view.simpleView.extraArguments?.isGuild ?? false;
         const { owners } = view.simpleView;
@@ -119,11 +123,18 @@ export function ViewsList({
               onClick={() => onViewClick(view.simpleView.id)}
             >
               <div className="view-row-content">
-                <h3 className="view-row-title">{view.simpleView.name}</h3>
+                <div className="view-row-heading">
+                  <h3 className="view-row-title">{view.simpleView.name}</h3>
+                  {view.isFollowed && <span className="view-row-tag">Following</span>}
+                </div>
 
                 {isPending && <p className="view-row-description">Synchronizing with server...</p>}
                 {isDeleting && (
                   <p className="view-row-description">{isGuild ? 'Leaving...' : 'Deleting...'}</p>
+                )}
+
+                {view.status === 'unfollowing' && (
+                  <p className="view-row-description">Unfollowing...</p>
                 )}
 
                 {!isDisabled && (
@@ -182,6 +193,17 @@ export function ViewsList({
                   ) : (
                     <Trash2 className="view-row-menu-icon" />
                   )}
+                </button>
+              )}
+
+              {!isDisabled && view.isFollowed && (
+                <button
+                  className="view-row-delete-btn"
+                  title="Unfollow ladder"
+                  disabled={isUnfollowing}
+                  onClick={() => onUnfollow(view.simpleView.id)}
+                >
+                  <StarOff className="view-row-menu-icon" />
                 </button>
               )}
 

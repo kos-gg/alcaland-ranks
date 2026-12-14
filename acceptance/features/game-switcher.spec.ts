@@ -30,9 +30,8 @@ test.describe('Game switcher', () => {
     const lolPagesRequested: string[] = [];
     page.on('request', (request) => {
       const url = new URL(request.url());
-      if (url.pathname.endsWith('/views') && url.searchParams.get('game') === 'lol') {
-        lolPagesRequested.push(url.searchParams.get('page')!);
-      }
+      const pageNumber = url.searchParams.get('page');
+      if (pageNumber && url.searchParams.get('game') === 'lol') lolPagesRequested.push(pageNumber);
     });
 
     await page.goto('/wow');

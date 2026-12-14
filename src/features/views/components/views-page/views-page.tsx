@@ -17,7 +17,8 @@ import { selectIsAuthenticated, selectUsername } from '@/app/authSlice.ts';
 import { logout } from '@/features/auth/authApi.ts';
 import { useViewsData } from '@/features/views/hooks/useViewsData.ts';
 import { useGame } from '@/shared/game/game.ts';
-import { View } from '@/features/views/model/view.ts';
+import { useFollowedViews } from '@/features/views/hooks/useFollowedViews.ts';
+import { View, withFollowed } from '@/features/views/model/view.ts';
 import { ViewResponse } from '@/features/views/api/view-types.ts';
 import { LeaveLadderDialog } from './leave-ladder-dialog.tsx';
 import { LadderListCopy, ViewsList } from './views-list.tsx';
@@ -48,8 +49,8 @@ export function ViewsPage({ mark, title, subtitle, copy, CreateDialog }: Readonl
   const [viewToLeave, setViewToLeave] = useState<View | null>(null);
 
   const {
-    ownViews: views,
-    isLoadingOwn: isLoadingViews,
+    ownViews,
+    isLoadingOwn,
     ownPagination: pagination,
     createView,
     deleteView,
@@ -57,6 +58,19 @@ export function ViewsPage({ mark, title, subtitle, copy, CreateDialog }: Readonl
     createError,
     clearCreateError,
   } = useViewsData(isAuthenticated, game);
+
+  const {
+    followedViews,
+    isLoading: isLoadingFollowed,
+    unfollow,
+    unfollowingId,
+  } = useFollowedViews(game);
+
+  // Both or nothing, so the rows don't move once they are in sight.
+  const isLoadingViews = isLoadingOwn || isLoadingFollowed;
+  const views = isLoadingViews
+    ? []
+    : withFollowed(ownViews, followedViews ?? [], unfollowingId, pagination.pageCount);
 
   const isSyncing = views.some((v) => v.status === 'pending');
 
@@ -176,6 +190,7 @@ export function ViewsPage({ mark, title, subtitle, copy, CreateDialog }: Readonl
           onViewClick={handleViewClick}
           onCreateView={handleCreateClick}
           onDeleteView={handleDeleteView}
+          onUnfollow={unfollow}
           pagination={pagination}
         />
       </div>

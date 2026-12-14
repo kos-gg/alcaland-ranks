@@ -17,7 +17,7 @@ export function FollowLadderButton({ viewId }: Readonly<FollowLadderButtonProps>
   const location = useLocation();
   const isAuthenticated = useAppSelector(selectIsAuthenticated);
   const { view, isSomeoneElses } = useView(viewId);
-  const { followedViews, follow, unfollow, isFollowing, isUnfollowing } =
+  const { followedViews, follow, unfollow, isFollowing, unfollowingId } =
     useFollowedViews(useGame());
 
   if (!viewId) return null;
@@ -38,6 +38,7 @@ export function FollowLadderButton({ viewId }: Readonly<FollowLadderButtonProps>
 
   if (!isSomeoneElses || !followedViews || view?.extraArguments?.isGuild) return null;
 
+  const isUnfollowing = unfollowingId !== null;
   const isSaving = isFollowing || isUnfollowing;
   // Already as the user left it while it is being saved.
   const isFollowed = isFollowing || (!isUnfollowing && followedViews.some((v) => v.id === viewId));

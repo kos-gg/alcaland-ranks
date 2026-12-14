@@ -218,6 +218,26 @@
   min-width: 0;
 }
 
+.view-row-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.1875rem;
+}
+
+/* Like the gains in the ladders, in the colour of the Following button. */
+.view-row-tag {
+  flex-shrink: 0;
+  padding: 0.0625rem 0.3125rem;
+  border-radius: var(--rad-sm);
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  color: var(--beacon);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
 .view-row-title {
   font-family: var(--font-display);
   font-size: 1.3125rem;
@@ -225,7 +245,6 @@
   color: var(--ink);
   letter-spacing: 0.015em;
   line-height: 1.2;
-  margin-bottom: 0.1875rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -405,7 +424,25 @@
     padding: 0.875rem var(--row-pad-x);
   }
 
+  /* The tag goes down beside the owner, leaving the name the whole width. */
+  .view-row-content {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 0.5rem;
+  }
+
+  .view-row-heading {
+    display: contents;
+  }
+
+  .view-row-tag {
+    order: 1;
+  }
+
   .view-row-title {
+    width: 100%;
+    margin-bottom: 0.1875rem;
     font-size: 1.0625rem;
   }
 
