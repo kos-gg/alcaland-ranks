@@ -147,10 +147,10 @@ export async function mockLadderBackend<M, E>(
       return route.fulfill({ status: 204 });
     }
     if (path === `/views/${VALID_VIEW_ID}/data`) {
-      return reply<ViewDataResponse<M>>(route, { viewName: ladderName(), data: backend.members });
+      return reply<ViewDataResponse<M>>(route, { viewName: ladderName(), group: null, data: backend.members });
     }
     if (path === `/views/${VALID_VIEW_ID}/cached-data`) {
-      return reply<ViewDataResponse<M>>(route, { viewName: ladderName(), data: membersBefore });
+      return reply<ViewDataResponse<M>>(route, { viewName: ladderName(), group: null, data: membersBefore });
     }
     const operation = path.match(/^\/operations\/(.+)$/);
     if (operation) {

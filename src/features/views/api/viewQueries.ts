@@ -79,6 +79,8 @@ const fetchOperation = (operationId: string, signal?: AbortSignal): Promise<Oper
 const POLL_INTERVAL_MS = 2000;
 const MAX_POLL_ATTEMPTS = 30;
 
+const JOIN_POLL_INTERVAL_MS = 1000;
+
 export type PolledOperation = OperationResult & { timedOut?: true };
 
 interface PollOperationOptions {
@@ -104,4 +106,18 @@ export async function pollOperation(
       signal,
     )) ?? { id: operationId, status: 'FAILED', timedOut: true }
   );
+}
+
+/**
+ * Waits until the user is an owner of the guild ladder they are joining. It is "deleted" when
+ * its last owner left in the meantime.
+ */
+export async function waitUntilJoined(
+  operationId: string,
+): Promise<'joined' | 'deleted' | 'timedOut'> {
+  const { status, timedOut } = await pollOperation(operationId, {
+    intervalMs: JOIN_POLL_INTERVAL_MS,
+  });
+  if (timedOut) return 'timedOut';
+  return status === 'COMPLETED' ? 'joined' : 'deleted';
 }

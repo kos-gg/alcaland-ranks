@@ -14,8 +14,22 @@ export interface WowClassicExtraArguments {
 
 export type ViewExtraArguments = WowExtraArguments | WowClassicExtraArguments;
 
+/** The guild a ladder follows, named as a new ladder of it would be. */
+export interface ViewGroup {
+  type: 'wow' | 'wow_forever';
+  name: string;
+  region: string;
+  /** Not in WoW Forever, whose guilds have none. */
+  realm?: string;
+  /** Only in WoW Classic. */
+  mode?: ClassicMode;
+  blizzardId: number;
+}
+
 export interface ViewDataResponse<T> {
   viewName: string;
+  /** Null when the ladder isn't a guild's. */
+  group: ViewGroup | null;
   data: T[];
 }
 
