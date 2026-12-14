@@ -142,6 +142,7 @@ export async function mockLadderBackend<M, E>(
       return reply(route, { id: 'op-delete' });
     }
     if (path === `/views/${VALID_VIEW_ID}/follow`) {
+      if (isGuild) return route.fulfill({ status: 400, json: { code: 'GUILD_VIEW_NOT_FOLLOWABLE' } });
       backend.followed = method === 'PUT' ? [{ ...ladder(game), owners: ['sanxei'] }] : [];
       return route.fulfill({ status: 204 });
     }
