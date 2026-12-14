@@ -14,6 +14,7 @@ export function useView(viewId: string | undefined) {
     queryFn: () => fetchView(safeViewId),
     enabled: isViewId(viewId) && username !== null,
     retry: false,
+    meta: { isBackground: true },
   });
 
   const isOwner = username !== null && !!view?.owners.includes(username);

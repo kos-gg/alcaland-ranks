@@ -23,6 +23,7 @@ export function useFollowedViews(game: GameSlug) {
     enabled: isAuthenticated,
     // Their owners can delete or unpublish them at any time.
     staleTime: 0,
+    meta: { isBackground: true },
   });
 
   // Returned by the mutations, so they stay pending until the list shows the change.
@@ -45,6 +46,7 @@ export function useFollowedViews(game: GameSlug) {
     followedViews: (isAuthenticated && data) || null,
     follow: (viewId: string) => follow.mutate(viewId),
     unfollow: (viewId: string) => unfollow.mutate(viewId),
-    isSaving: follow.isPending || unfollow.isPending,
+    isFollowing: follow.isPending,
+    isUnfollowing: unfollow.isPending,
   };
 }

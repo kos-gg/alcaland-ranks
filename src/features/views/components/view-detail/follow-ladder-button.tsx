@@ -1,4 +1,4 @@
-import { Star } from 'lucide-react';
+import { Loader2, Star } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAppSelector } from '@/app/hooks.ts';
 import { selectIsAuthenticated } from '@/app/authSlice.ts';
@@ -17,7 +17,8 @@ export function FollowLadderButton({ viewId }: Readonly<FollowLadderButtonProps>
   const location = useLocation();
   const isAuthenticated = useAppSelector(selectIsAuthenticated);
   const { view, isSomeoneElses } = useView(viewId);
-  const { followedViews, follow, unfollow, isSaving } = useFollowedViews(useGame());
+  const { followedViews, follow, unfollow, isFollowing, isUnfollowing } =
+    useFollowedViews(useGame());
 
   if (!viewId) return null;
 
@@ -37,17 +38,21 @@ export function FollowLadderButton({ viewId }: Readonly<FollowLadderButtonProps>
 
   if (!isSomeoneElses || !followedViews || view?.extraArguments?.isGuild) return null;
 
-  const isFollowed = followedViews.some((v) => v.id === viewId);
+  const isSaving = isFollowing || isUnfollowing;
+  // Already as the user left it while it is being saved.
+  const isFollowed = isFollowing || (!isUnfollowing && followedViews.some((v) => v.id === viewId));
 
   return (
     <button
       className="header-follow-button"
       onClick={() => (isFollowed ? unfollow(viewId) : follow(viewId))}
       disabled={isSaving}
+      aria-busy={isSaving}
       title={isFollowed ? 'Unfollow this ladder' : 'Keep this ladder in your list'}
     >
       <Star className={`header-icon${isFollowed ? ' header-icon--followed' : ''}`} />
       <span className="header-button-text">{isFollowed ? 'Following' : 'Follow'}</span>
+      {isSaving && <Loader2 className="header-icon spin" aria-hidden={true} />}
     </button>
   );
 }

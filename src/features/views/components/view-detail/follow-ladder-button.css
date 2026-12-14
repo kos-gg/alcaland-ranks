@@ -2,3 +2,14 @@
   color: var(--beacon);
   fill: currentColor;
 }
+
+.header-follow-button:disabled {
+  cursor: progress;
+}
+
+/* Room for one icon only: the spinner takes the star's place. */
+@media (max-width: 640px) {
+  .header-follow-button[aria-busy='true'] .lucide-star {
+    display: none;
+  }
+}

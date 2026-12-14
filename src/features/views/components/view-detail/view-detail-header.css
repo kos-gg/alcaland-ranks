@@ -91,8 +91,7 @@
 }
 
 .header-sync-button:disabled,
-.header-edit-button:disabled,
-.header-follow-button:disabled {
+.header-edit-button:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }

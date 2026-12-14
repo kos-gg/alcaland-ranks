@@ -69,6 +69,27 @@ describe('FollowLadderButton', () => {
     expect(mockUserRequestVoid).toHaveBeenCalledWith('PUT', `/views/${VIEW_ID}/follow`);
   });
 
+  it('already says Following, and waits, while it is being saved', async () => {
+    mockUserRequestVoid.mockImplementation(never);
+    renderButton();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Follow' }));
+
+    const button = await screen.findByRole('button', { name: 'Following' });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute('aria-busy', 'true');
+  });
+
+  it('goes back to Follow when it could not be saved', async () => {
+    mockUserRequestVoid.mockRejectedValue(new Error('network'));
+    renderButton();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Follow' }));
+
+    expect(await screen.findByText(/Failed to follow ladder/)).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Follow' })).toBeEnabled();
+  });
+
   it('unfollows a followed ladder', async () => {
     mockFollowed.mockResolvedValueOnce({ records: [{ id: VIEW_ID }] });
     mockFollowed.mockResolvedValueOnce({ records: [] });
