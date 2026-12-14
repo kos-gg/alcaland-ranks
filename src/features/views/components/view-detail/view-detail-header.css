@@ -65,7 +65,8 @@
 }
 
 .header-sync-button,
-.header-edit-button {
+.header-edit-button,
+.header-follow-button {
   padding: 0.5rem 0.875rem;
   background: transparent;
   border: 1px solid var(--rule);
@@ -82,14 +83,16 @@
 }
 
 .header-sync-button:hover:not(:disabled),
-.header-edit-button:hover:not(:disabled) {
+.header-edit-button:hover:not(:disabled),
+.header-follow-button:hover:not(:disabled) {
   color: var(--ink);
   background: var(--panel-2);
   border-color: var(--ink-4);
 }
 
 .header-sync-button:disabled,
-.header-edit-button:disabled {
+.header-edit-button:disabled,
+.header-follow-button:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }
@@ -141,6 +144,7 @@
 
   .header-back-button,
   .header-edit-button,
+  .header-follow-button,
   .header-sync-button {
     padding: 0.5rem;
   }

@@ -133,6 +133,7 @@
   --ink-2: #e5e7eb;
   --ink-3: #d1d5db;
   --ink-4: #9ca3af;
+  --beacon: var(--o7gg-gold);
   min-height: 5rem;
   margin: 0;
   padding: 0.5rem;

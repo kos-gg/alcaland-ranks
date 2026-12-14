@@ -55,6 +55,8 @@ interface Options<M> {
  */
 export interface LadderBackend<M, E> {
   ladders: SimpleView[];
+  /** The ladders of others the user follows. */
+  followed: SimpleView[];
   members: M[];
   /** What every create, edit and delete operation answers when polled. */
   operationStatus: OperationStatus;
@@ -83,6 +85,7 @@ export async function mockLadderBackend<M, E>(
 
   const backend: LadderBackend<M, E> = {
     ladders: ladders ?? [ladder(game)],
+    followed: [],
     members,
     operationStatus: 'COMPLETED',
     membersAfterSync: null,
@@ -104,6 +107,9 @@ export async function mockLadderBackend<M, E>(
 
     if (path === '/views' && method === 'GET') {
       if (url.searchParams.get('game') !== game.toLowerCase()) return route.fallback();
+      if (url.searchParams.get('followed') === 'true') {
+        return reply<GetViewsResponse>(route, { records: backend.followed });
+      }
       const pageNumber = Number(url.searchParams.get('page') ?? 1);
       const limit = Number(url.searchParams.get('limit') ?? backend.ladders.length);
       const start = (pageNumber - 1) * limit;
@@ -134,6 +140,10 @@ export async function mockLadderBackend<M, E>(
     if (path === `/views/${VALID_VIEW_ID}` && method === 'DELETE') {
       backend.ladders = backend.ladders.filter((l) => l.id !== VALID_VIEW_ID);
       return reply(route, { id: 'op-delete' });
+    }
+    if (path === `/views/${VALID_VIEW_ID}/follow`) {
+      backend.followed = method === 'PUT' ? [{ ...ladder(game), owners: ['sanxei'] }] : [];
+      return route.fulfill({ status: 204 });
     }
     if (path === `/views/${VALID_VIEW_ID}/data`) {
       return reply<ViewDataResponse<M>>(route, { viewName: ladderName(), data: backend.members });

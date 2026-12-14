@@ -49,6 +49,7 @@ export function WowViewDetail() {
     <div className="page">
       <div className="page-inner page-inner--wide">
         <ViewDetailHeader
+          viewId={viewId}
           title={viewName}
           sync={sync}
           isSyncBlocked={isSyncing || isEditOpen}
