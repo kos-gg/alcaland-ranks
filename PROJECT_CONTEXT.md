@@ -334,6 +334,8 @@ this.
   again joins it (`src/games/wow/hooks/useSubmitLadder.ts`: same `POST /views`, told apart by the
   operation's `type`), and deleting it only takes the user out; the last owner to leave deletes
   it. Nobody can edit one, the backend keeps it in step with the roster.
+  Both can be done from the ladder itself too: `LadderAction`, in its header, offers Join or
+  Leave when `/data` brings a `group` (the guild), and Follow for anyone else's other ladders.
 
 ## Mythic+ jargon appearing in types
 
