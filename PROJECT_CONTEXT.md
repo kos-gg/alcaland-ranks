@@ -137,6 +137,7 @@ A game's URL slug and the name the backend expects in `?game=` can differ
 | Key | Notes |
 | --- | --- |
 | `["views", "own"]` | User JWT, only when authenticated, cleared on logout |
+| `["views", "followed"]` | The ladders of others the user follows, through `useFollowedViews`. Same rules as the own ones, but never paged and `staleTime: 0`: their owners can delete them at any time |
 | `["view", id]` | User JWT, owner-only. The landing seeds it with the clicked `SimpleView`; fetched only when the detail is entered by URL. Read through `useView` for `owners` / `isGuild` |
 | `["viewData", id]` | Live data; polls every 2s while any character has `score === null` |
 | `["viewCachedData", id]` | Previous snapshot, `staleTime: Infinity` |

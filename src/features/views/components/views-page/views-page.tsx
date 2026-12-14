@@ -88,6 +88,7 @@ export function ViewsPage({ mark, title, subtitle, copy, CreateDialog }: Readonl
   const handleLogout = async () => {
     await logout();
     queryClient.removeQueries({ queryKey: viewKeys.ownList() });
+    queryClient.removeQueries({ queryKey: viewKeys.followed() });
     navigate(`/${game}`);
   };
 

@@ -1,8 +1,10 @@
-import { serviceGet, userRequest } from '@/shared/api/httpClient.ts';
+import { ApiError } from '@/shared/api/ApiError.ts';
+import { serviceGet, userRequest, userRequestVoid } from '@/shared/api/httpClient.ts';
 import { poll } from '@/shared/utils/poll.ts';
 import {
   GetViewsResponse,
   OperationResult,
+  SimpleView,
   ViewDataResponse,
   ViewResponse,
 } from '@/features/views/api/view-types.ts';
@@ -15,6 +17,8 @@ export const viewKeys = {
   ownList: () => ['views', 'own'] as const,
   ownListOf: (game: GameSlug) => ['views', 'own', game] as const,
   ownListPage: (game: GameSlug, page: number) => ['views', 'own', game, page] as const,
+  followed: () => ['views', 'followed'] as const,
+  followedOf: (game: GameSlug) => ['views', 'followed', game] as const,
   detail: (viewId: string) => ['view', viewId] as const,
   data: (viewId: string) => ['viewData', viewId] as const,
   cachedData: (viewId: string) => ['viewCachedData', viewId] as const,
@@ -40,6 +44,25 @@ const toViewsPage = (res: GetViewsResponse): ViewsPage => ({
 
 export const fetchOwnViews = async (game: GameSlug, page: number): Promise<ViewsPage> =>
   toViewsPage(await userRequest<GetViewsResponse>('GET', viewsPath(game, page)));
+
+/** Every ladder the user follows in a game: the backend allows so few that they need no pages. */
+export const fetchFollowedViews = async (game: GameSlug): Promise<SimpleView[]> => {
+  const params = new URLSearchParams({ followed: 'true', game: gameQuery(game) });
+  return (await userRequest<GetViewsResponse>('GET', `/views?${params}`)).records;
+};
+
+export const followView = (viewId: string): Promise<void> =>
+  userRequestVoid('PUT', `/views/${viewId}/follow`);
+
+/** A ladder that is no longer followed, or no longer exists, counts as unfollowed. */
+export const unfollowView = async (viewId: string): Promise<void> => {
+  try {
+    await userRequestVoid('DELETE', `/views/${viewId}/follow`);
+  } catch (err) {
+    if (err instanceof ApiError && err.code === 'VIEW_NOT_FOLLOWED') return;
+    throw err;
+  }
+};
 
 export const fetchView = (viewId: string): Promise<ViewResponse> =>
   userRequest<ViewResponse>('GET', `/views/${viewId}`);
