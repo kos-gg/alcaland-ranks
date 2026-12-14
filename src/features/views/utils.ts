@@ -23,8 +23,6 @@ export const formatLimitError = (err: unknown, noun: string): string | null => {
 
 const FOLLOW_ERRORS: Record<string, string> = {
   NOT_FOUND: 'This ladder no longer exists.',
-  GUILD_VIEW_NOT_FOLLOWABLE:
-    "Guild ladders can't be followed. To join one, create a ladder for your guild.",
   VIEW_NOT_PUBLISHED: "This ladder is private, so it can't be followed.",
   TOO_MANY_FOLLOWED_VIEWS:
     'You follow the maximum number of ladders for this game. Unfollow one first.',

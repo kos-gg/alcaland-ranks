@@ -24,10 +24,6 @@ describe('formatLimitError', () => {
 describe('formatFollowError', () => {
   it.each([
     ['NOT_FOUND', 'This ladder no longer exists.'],
-    [
-      'GUILD_VIEW_NOT_FOLLOWABLE',
-      "Guild ladders can't be followed. To join one, create a ladder for your guild.",
-    ],
     ['VIEW_NOT_PUBLISHED', "This ladder is private, so it can't be followed."],
     [
       'TOO_MANY_FOLLOWED_VIEWS',

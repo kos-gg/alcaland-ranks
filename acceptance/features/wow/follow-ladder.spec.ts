@@ -49,24 +49,4 @@ test.describe('WoW Retail: following a ladder', () => {
     await expect(page.getByRole('button', { name: 'Follow', exact: true })).toBeEnabled();
     expect(backend.followed).toEqual([]);
   });
-
-  test('a user who tries to follow the ladder of a guild is told how to join it', async ({
-    page,
-  }) => {
-    await seedAuth(page);
-    await mockStaticData(page);
-    await mockLadderBackend<WowProfile, WowEntity>(page, {
-      game: 'WOW',
-      ladders: [],
-      members: [mockCharacter],
-      owner: null,
-      isGuild: true,
-    });
-
-    await page.goto(`/wow/${VALID_VIEW_ID}`);
-    await page.getByRole('button', { name: 'Follow', exact: true }).click();
-
-    await expect(page.getByText("Guild ladders can't be followed.")).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Follow', exact: true })).toBeEnabled();
-  });
 });
