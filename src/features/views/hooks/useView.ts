@@ -17,14 +17,15 @@ export function useView(viewId: string | undefined) {
     meta: { isBackground: true },
   });
 
-  const isOwner = username !== null && !!view?.owners.includes(username);
-  // The backend only shows this to the ladder's owners, and to admins.
+  // The backend only shows this to the ladder's owners, and to admins. Whoever stops being an
+  // owner still has the last answer in the cache.
   const isForbidden = error instanceof ApiError && error.statusCode === 403;
+  const isOwner = username !== null && !isForbidden && !!view?.owners.includes(username);
 
   return {
-    view: view ?? null,
+    view: isForbidden ? null : (view ?? null),
     isOwner,
     /** False too while it isn't known, unlike `!isOwner`. */
-    isSomeoneElses: view ? !isOwner : isForbidden,
+    isSomeoneElses: isForbidden || (!!view && !isOwner),
   };
 }

@@ -16,16 +16,16 @@ const mockDetail = vi.fn();
 const mockFollowed = vi.fn();
 const mockData = vi.fn();
 const mockCreate = vi.fn();
+const mockLeave = vi.fn();
+const mockOperation = vi.fn();
 const mockUserRequestVoid = vi.fn();
 let auth: { accessToken: string | null; username: string | null };
 
 vi.mock('@/shared/api/httpClient.ts', () => ({
-  serviceGet: (path: string) =>
-    path.startsWith('/operations/')
-      ? Promise.resolve({ id: 'op-join', status: 'COMPLETED' })
-      : mockData(),
+  serviceGet: (path: string) => (path.startsWith('/operations/') ? mockOperation() : mockData()),
   userRequest: (method: string, path: string, body?: object) => {
     if (method === 'POST') return mockCreate(body);
+    if (method === 'DELETE') return mockLeave(path);
     return path.startsWith('/views?') ? mockFollowed() : mockDetail();
   },
   userRequestVoid: (...args: unknown[]) => mockUserRequestVoid(...args),
@@ -49,6 +49,7 @@ const renderButton = () =>
           <MemoryRouter initialEntries={[`/lol/${VIEW_ID}?queue=flex`]}>
             <Routes>
               <Route path="/lol/:id" element={<LadderAction viewId={VIEW_ID} />} />
+              <Route path="/lol" element={<p>Your ladders</p>} />
               <Route path="/login" element={<Login />} />
             </Routes>
           </MemoryRouter>
@@ -67,6 +68,8 @@ describe('LadderAction', () => {
     mockData.mockResolvedValue({ viewName: 'Tsalab', group: null, data: [] });
     mockFollowed.mockResolvedValue({ records: [] });
     mockUserRequestVoid.mockResolvedValue(undefined);
+    mockOperation.mockResolvedValue({ id: 'op', status: 'COMPLETED' });
+    mockLeave.mockResolvedValue({ id: 'op-leave' });
   });
 
   it("follows someone else's ladder", async () => {
@@ -145,11 +148,7 @@ describe('LadderAction', () => {
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
-  it.each([
-    ['ladder', null],
-    ['guild ladder', GUILD],
-  ])("shows nothing in the user's own %s", async (_, group) => {
-    mockData.mockResolvedValue({ viewName: 'Tsalab', group, data: [] });
+  it("shows nothing in the user's own ladder", async () => {
     mockDetail.mockResolvedValue({ owners: ['eric'] });
     renderButton();
 
@@ -158,7 +157,7 @@ describe('LadderAction', () => {
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
-  it("joins a guild's ladder, and then offers nothing else", async () => {
+  it("joins a guild's ladder, and then offers to leave it", async () => {
     mockData.mockResolvedValue({ viewName: 'Tsalab', group: GUILD, data: [] });
     mockDetail.mockImplementationOnce(forbidden).mockResolvedValue({ owners: ['kakoshi', 'eric'] });
     mockCreate.mockResolvedValue({
@@ -171,8 +170,8 @@ describe('LadderAction', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Join' }));
 
     expect(await screen.findByText('You joined Tsalab')).toBeInTheDocument();
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'Join' })).toBeNull());
-    expect(screen.queryByRole('button', { name: 'Follow' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Leave' })).toBeEnabled();
+    expect(screen.getAllByRole('button')).toHaveLength(1);
     expect(mockCreate).toHaveBeenCalledWith(
       expect.objectContaining({
         name: 'Tsalab',
@@ -190,5 +189,73 @@ describe('LadderAction', () => {
 
     expect(screen.getByText(/Login, then/)).toBeInTheDocument();
     expect(mockCreate).not.toHaveBeenCalled();
+  });
+
+  it('leaves a guild ladder that has other owners, and then offers to join it', async () => {
+    mockData.mockResolvedValue({ viewName: 'Tsalab', group: GUILD, data: [] });
+    mockDetail.mockResolvedValue({ owners: ['kakoshi', 'eric'] });
+    mockLeave.mockImplementation(() => {
+      mockDetail.mockImplementation(forbidden);
+      return Promise.resolve({ id: 'op-leave' });
+    });
+    renderButton();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Leave' }));
+
+    expect(await screen.findByText('You left Tsalab')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Join' })).toBeEnabled();
+    expect(mockLeave).toHaveBeenCalledWith(`/views/${VIEW_ID}`);
+  });
+
+  it('asks the last owner to confirm, even if they became it after opening the page', async () => {
+    mockData.mockResolvedValue({ viewName: 'Tsalab', group: GUILD, data: [] });
+    mockDetail.mockResolvedValueOnce({ owners: ['kakoshi', 'eric'] });
+    mockDetail.mockResolvedValue({ owners: ['eric'] });
+    renderButton();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Leave' }));
+
+    const confirm = await screen.findByRole('button', { name: 'Leave and delete' });
+    expect(mockLeave).not.toHaveBeenCalled();
+    await userEvent.click(confirm);
+
+    expect(await screen.findByText('Your ladders')).toBeInTheDocument();
+    expect(mockLeave).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the ladder when its last owner cancels', async () => {
+    mockData.mockResolvedValue({ viewName: 'Tsalab', group: GUILD, data: [] });
+    mockDetail.mockResolvedValue({ owners: ['eric'] });
+    renderButton();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Leave' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
+
+    expect(await screen.findByRole('button', { name: 'Leave' })).toBeEnabled();
+    expect(mockLeave).not.toHaveBeenCalled();
+  });
+
+  it('deletes nothing when an admin had already left the ladder elsewhere', async () => {
+    mockData.mockResolvedValue({ viewName: 'Tsalab', group: GUILD, data: [] });
+    mockDetail.mockResolvedValueOnce({ owners: ['kakoshi', 'eric'] });
+    mockDetail.mockResolvedValue({ owners: ['kakoshi'] });
+    renderButton();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Leave' }));
+
+    expect(await screen.findByRole('button', { name: 'Join' })).toBeEnabled();
+    expect(mockLeave).not.toHaveBeenCalled();
+  });
+
+  it('still offers to leave when it failed', async () => {
+    mockData.mockResolvedValue({ viewName: 'Tsalab', group: GUILD, data: [] });
+    mockDetail.mockResolvedValue({ owners: ['kakoshi', 'eric'] });
+    mockOperation.mockResolvedValue({ id: 'op-leave', status: 'FAILED' });
+    renderButton();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Leave' }));
+
+    expect(await screen.findByText(/Failed to leave ladder/)).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Leave' })).toBeEnabled();
   });
 });

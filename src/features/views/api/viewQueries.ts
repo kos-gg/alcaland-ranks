@@ -79,7 +79,8 @@ const fetchOperation = (operationId: string, signal?: AbortSignal): Promise<Oper
 const POLL_INTERVAL_MS = 2000;
 const MAX_POLL_ATTEMPTS = 30;
 
-const JOIN_POLL_INTERVAL_MS = 1000;
+/** Joining and leaving a guild ladder are quick: nothing has to be synced. */
+export const OWNER_POLL_INTERVAL_MS = 1000;
 
 export type PolledOperation = OperationResult & { timedOut?: true };
 
@@ -116,7 +117,7 @@ export async function waitUntilJoined(
   operationId: string,
 ): Promise<'joined' | 'deleted' | 'timedOut'> {
   const { status, timedOut } = await pollOperation(operationId, {
-    intervalMs: JOIN_POLL_INTERVAL_MS,
+    intervalMs: OWNER_POLL_INTERVAL_MS,
   });
   if (timedOut) return 'timedOut';
   return status === 'COMPLETED' ? 'joined' : 'deleted';

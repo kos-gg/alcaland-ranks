@@ -20,7 +20,7 @@ import { useGame } from '@/shared/game/game.ts';
 import { useFollowedViews } from '@/features/views/hooks/useFollowedViews.ts';
 import { View, withFollowed } from '@/features/views/model/view.ts';
 import { ViewResponse } from '@/features/views/api/view-types.ts';
-import { LeaveLadderDialog } from './leave-ladder-dialog.tsx';
+import { LeaveLadderDialog } from '@/features/views/components/shared/leave-ladder-dialog.tsx';
 import { LadderListCopy, ViewsList } from './views-list.tsx';
 import './views-page.css';
 

@@ -1,12 +1,10 @@
-import { useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ApiError } from '@/shared/api/ApiError.ts';
 import { useToast } from '@/shared/components/toaster/toast.ts';
-import { useGame } from '@/shared/game/game.ts';
 import { ViewGroup } from '@/features/views/api/view-types.ts';
 import { createLadder, toGuildLadder } from '@/features/views/api/viewApi.ts';
 import { pollOperation, viewKeys, waitUntilJoined } from '@/features/views/api/viewQueries.ts';
+import { useGoToOwnLadders } from './useGoToOwnLadders.ts';
 
 const CREATE_POLL_INTERVAL_MS = 5000;
 
@@ -17,18 +15,9 @@ const hasCode = (err: unknown, code: string) => err instanceof ApiError && err.c
  * they are taken to their list, where the backend may be creating a new one for the guild.
  */
 export function useJoinLadder(viewId: string) {
-  const navigate = useNavigate();
-  const game = useGame();
+  const goToOwnLadders = useGoToOwnLadders();
   const queryClient = useQueryClient();
   const { showError, showInfo } = useToast();
-
-  const isOpen = useRef(true);
-  useEffect(() => {
-    isOpen.current = true;
-    return () => {
-      isOpen.current = false;
-    };
-  }, []);
 
   const refreshOwnLadders = () => queryClient.invalidateQueries({ queryKey: viewKeys.ownList() });
 
@@ -37,11 +26,6 @@ export function useJoinLadder(viewId: string) {
       refreshOwnLadders(),
       queryClient.invalidateQueries({ queryKey: viewKeys.detail(viewId) }),
     ]);
-
-  const goToOwnLadders = () => {
-    // Whoever has already left the ladder stays where they are.
-    if (isOpen.current) navigate(`/${game}`);
-  };
 
   const { mutate, isPending } = useMutation({
     mutationFn: async ({ group, name }: { group: ViewGroup; name: string }) => {
