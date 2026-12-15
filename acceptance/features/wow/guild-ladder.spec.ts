@@ -62,6 +62,34 @@ test.describe('WoW Retail: a guild ladder', () => {
     await expect(page.getByText('sanxei +1')).toBeVisible();
   });
 
+  test('a user joins the ladder of a guild from its link, and leaves it there', async ({ page }) => {
+    const backend = await mockLadderBackend<WowProfile, WowEntity>(page, {
+      game: 'WOW',
+      ladders: [],
+      members: [mockCharacter],
+      owner: null,
+      group: { type: 'wow', name: 'tsalab', realm: 'tarren-mill', region: 'eu', blizzardId: 1 },
+    });
+
+    await page.goto(`/wow/${VALID_VIEW_ID}`);
+    await page.getByRole('button', { name: 'Join', exact: true }).click();
+
+    await expect(page.getByText('You joined My Ladder')).toBeVisible();
+    await expect(page).toHaveURL(`/wow/${VALID_VIEW_ID}`);
+    expect(backend.created()).toEqual({
+      name: 'My Ladder',
+      entities: [{ type: 'wow', name: 'tsalab', realm: 'tarren-mill', region: 'eu' }],
+      published: true,
+      featured: false,
+      game: 'WOW',
+      extraArguments: { type: 'wow', isGuild: true },
+    } satisfies LadderRequest<WowEntity>);
+
+    await page.getByRole('button', { name: 'Leave', exact: true }).click();
+    await expect(page.getByText('You left My Ladder')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Join', exact: true })).toBeEnabled();
+  });
+
   test('an owner is sent to the ladder of their guild instead of joining it again', async ({ page }) => {
     await mockLadderBackend<WowProfile, WowEntity>(page, {
       game: 'WOW',

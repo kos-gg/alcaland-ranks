@@ -62,6 +62,7 @@ export function ClassicViewDetail() {
   return (
     <div>
       <ViewDetailHeader
+        viewId={viewId}
         title={viewName}
         sync={sync}
         isSyncBlocked={isSaving || isEditOpen}

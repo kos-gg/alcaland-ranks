@@ -5,12 +5,10 @@ import { ApiError } from '@/shared/api/ApiError.ts';
 import { useToast } from '@/shared/components/toaster/toast.ts';
 import { useGame } from '@/shared/game/game.ts';
 import { createLadder, NewLadder } from '@/features/views/api/viewApi.ts';
-import { pollOperation, viewKeys, ViewsPage } from '@/features/views/api/viewQueries.ts';
+import { viewKeys, ViewsPage, waitUntilJoined } from '@/features/views/api/viewQueries.ts';
 import { View } from '@/features/views/model/view.ts';
 import { formatLimitError } from '@/features/views/utils.ts';
 import { formatGuildName } from '@/games/wow/model/guild-name.ts';
-
-const JOIN_POLL_INTERVAL_MS = 1000;
 
 const alreadyOwnedViewId = (err: unknown): string | null =>
   err instanceof ApiError && err.code === 'ALREADY_VIEW_OWNER' ? (err.detail ?? null) : null;
@@ -64,17 +62,14 @@ export function useSubmitLadder({
   };
 
   const join = async ({ operationId, simpleView }: View) => {
-    const { status, timedOut } = await pollOperation(operationId!, {
-      intervalMs: JOIN_POLL_INTERVAL_MS,
-    });
+    const outcome = await waitUntilJoined(operationId!);
     queryClient.invalidateQueries({ queryKey: viewKeys.ownList() });
-    if (status === 'COMPLETED') {
+    if (outcome === 'joined') {
       showInfo(`You joined ${formatGuildName(simpleView.name)}`);
       openLadder(simpleView.id);
-    } else if (timedOut) {
+    } else if (outcome === 'timedOut') {
       setSubmitError('Joining is taking longer than expected. Please try again.');
     } else {
-      // Its last owner left in the meantime, which deletes it.
       await recheckGuild();
       setSubmitError('That ladder no longer exists. You can create it again.');
     }

@@ -3,9 +3,11 @@ import { ArrowLeft, Edit, RefreshCw } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useGame } from '@/shared/game/game.ts';
 import { SyncViewResult } from '@/features/views/hooks/useSyncView.ts';
+import { LadderAction } from './ladder-action.tsx';
 import './view-detail-header.css';
 
 interface ViewDetailHeaderProps {
+  viewId: string | undefined;
   title: string;
   sync: SyncViewResult;
   isSyncBlocked?: boolean;
@@ -15,6 +17,7 @@ interface ViewDetailHeaderProps {
 }
 
 export function ViewDetailHeader({
+  viewId,
   title,
   sync,
   isSyncBlocked = false,
@@ -55,6 +58,7 @@ export function ViewDetailHeader({
               <span className="header-button-text">Edit</span>
             </button>
           )}
+          <LadderAction viewId={viewId} />
         </div>
         {lastSyncedAt && (
           <p className="header-last-synced">

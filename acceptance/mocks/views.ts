@@ -35,4 +35,5 @@ function fulfillPage(route: Route, views: SimpleView[]) {
 
 export async function mockOwnViews(page: Page, views: SimpleView[] = [], game = 'wow') {
   await page.route(`${API}/views?game=${game}&page=*`, (route) => fulfillPage(route, views));
+  await page.route(`${API}/views?followed=true&game=${game}`, (route) => fulfillPage(route, []));
 }

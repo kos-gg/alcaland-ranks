@@ -20,3 +20,15 @@ export const formatLimitError = (err: unknown, noun: string): string | null => {
   if (err.code === 'TOO_MANY_ENTITIES') return `This ladder has more ${noun} than allowed.`;
   return null;
 };
+
+const FOLLOW_ERRORS: Record<string, string> = {
+  NOT_FOUND: 'This ladder no longer exists.',
+  VIEW_NOT_PUBLISHED: "This ladder is private, so it can't be followed.",
+  TOO_MANY_FOLLOWED_VIEWS:
+    'You follow the maximum number of ladders for this game. Unfollow one first.',
+};
+
+/** Why a ladder could not be followed. */
+export const formatFollowError = (err: unknown): string =>
+  (err instanceof ApiError && err.code && FOLLOW_ERRORS[err.code]) ||
+  'Failed to follow ladder — please try again';

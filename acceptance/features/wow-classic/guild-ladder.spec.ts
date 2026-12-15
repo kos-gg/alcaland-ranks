@@ -63,6 +63,34 @@ test.describe('WoW Classic: a guild ladder', () => {
     await expect(page.getByText('sanxei +1')).toBeVisible();
   });
 
+  test('a user joins the ladder of a guild from its link, and leaves it there', async ({ page }) => {
+    const backend = await mockLadderBackend<ClassicCharacter, ClassicEntity>(page, {
+      game: 'WOW_CLASSIC',
+      ladders: [],
+      members: [classicCharacter('Yolo', 22)],
+      owner: null,
+      group: { type: 'wow', name: 'olympus', realm: 'stitches', region: 'eu', mode: 'ERA_HARDCORE', blizzardId: 1 },
+    });
+
+    await page.goto(`/wow-classic/${VALID_VIEW_ID}`);
+    await page.getByRole('button', { name: 'Join', exact: true }).click();
+
+    await expect(page.getByText('You joined My Ladder')).toBeVisible();
+    await expect(page).toHaveURL(`/wow-classic/${VALID_VIEW_ID}`);
+    expect(backend.created()).toEqual({
+      name: 'My Ladder',
+      entities: [{ type: 'wow', name: 'olympus', realm: 'stitches', region: 'eu', mode: 'ERA_HARDCORE' }],
+      published: true,
+      featured: false,
+      game: 'WOW_CLASSIC',
+      extraArguments: { type: 'wow_classic', mode: 'ERA_HARDCORE', isGuild: true },
+    } satisfies LadderRequest<ClassicEntity>);
+
+    await page.getByRole('button', { name: 'Leave', exact: true }).click();
+    await expect(page.getByText('You left My Ladder')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Join', exact: true })).toBeEnabled();
+  });
+
   test('an owner is sent to the ladder of their guild instead of joining it again', async ({ page }) => {
     await mockLadderBackend<ClassicCharacter, ClassicEntity>(page, {
       game: 'WOW_CLASSIC',

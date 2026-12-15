@@ -137,6 +137,7 @@ A game's URL slug and the name the backend expects in `?game=` can differ
 | Key | Notes |
 | --- | --- |
 | `["views", "own"]` | User JWT, only when authenticated, cleared on logout |
+| `["views", "followed"]` | The ladders of others the user follows, through `useFollowedViews`. Same rules as the own ones, but never paged and `staleTime: 0`: their owners can delete them at any time |
 | `["view", id]` | User JWT, owner-only. The landing seeds it with the clicked `SimpleView`; fetched only when the detail is entered by URL. Read through `useView` for `owners` / `isGuild` |
 | `["viewData", id]` | Live data; polls every 2s while any character has `score === null` |
 | `["viewCachedData", id]` | Previous snapshot, `staleTime: Infinity` |
@@ -333,6 +334,8 @@ this.
   again joins it (`src/games/wow/hooks/useSubmitLadder.ts`: same `POST /views`, told apart by the
   operation's `type`), and deleting it only takes the user out; the last owner to leave deletes
   it. Nobody can edit one, the backend keeps it in step with the roster.
+  Both can be done from the ladder itself too: `LadderAction`, in its header, offers Join or
+  Leave when `/data` brings a `group` (the guild), and Follow for anyone else's other ladders.
 
 ## Mythic+ jargon appearing in types
 

@@ -60,6 +60,34 @@ test.describe('WoW Forever: a guild ladder', () => {
     await expect(page.getByText('sanxei +1')).toBeVisible();
   });
 
+  test('a user joins the ladder of a guild from its link, and leaves it there', async ({ page }) => {
+    const backend = await mockLadderBackend<ForeverCharacter, ForeverGuildEntity>(page, {
+      game: 'WOW_FOREVER',
+      ladders: [],
+      members: [foreverCharacter('Daxan', 'Windfury', 22)],
+      owner: null,
+      group: { type: 'wow_forever', name: 'tsalab', region: 'eu', blizzardId: 1 },
+    });
+
+    await page.goto(`/wow-forever/${VALID_VIEW_ID}`);
+    await page.getByRole('button', { name: 'Join', exact: true }).click();
+
+    await expect(page.getByText('You joined My Ladder')).toBeVisible();
+    await expect(page).toHaveURL(`/wow-forever/${VALID_VIEW_ID}`);
+    expect(backend.created()).toEqual({
+      name: 'My Ladder',
+      entities: [{ type: 'wow_forever', name: 'tsalab', region: 'eu' }],
+      published: true,
+      featured: false,
+      game: 'WOW_FOREVER',
+      extraArguments: { type: 'wow', isGuild: true },
+    } satisfies LadderRequest<ForeverGuildEntity>);
+
+    await page.getByRole('button', { name: 'Leave', exact: true }).click();
+    await expect(page.getByText('You left My Ladder')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Join', exact: true })).toBeEnabled();
+  });
+
   test('an owner is sent to the ladder of their guild instead of joining it again', async ({ page }) => {
     await mockLadderBackend<ForeverCharacter, ForeverGuildEntity>(page, {
       game: 'WOW_FOREVER',

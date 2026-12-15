@@ -60,6 +60,7 @@ export function ForeverViewDetail() {
     <div className="page">
       <div className="page-inner page-inner--wide">
         <ViewDetailHeader
+          viewId={viewId}
           title={viewName}
           sync={sync}
           isSyncBlocked={isSaving || isEditOpen}

@@ -65,7 +65,9 @@
 }
 
 .header-sync-button,
-.header-edit-button {
+.header-edit-button,
+.header-join-button,
+.header-icon-button {
   padding: 0.5rem 0.875rem;
   background: transparent;
   border: 1px solid var(--rule);
@@ -82,7 +84,9 @@
 }
 
 .header-sync-button:hover:not(:disabled),
-.header-edit-button:hover:not(:disabled) {
+.header-edit-button:hover:not(:disabled),
+.header-join-button:hover:not(:disabled),
+.header-icon-button:hover:not(:disabled) {
   color: var(--ink);
   background: var(--panel-2);
   border-color: var(--ink-4);
@@ -92,6 +96,10 @@
 .header-edit-button:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+}
+
+.header-join-button:disabled {
+  cursor: progress;
 }
 
 .spin {
@@ -141,6 +149,8 @@
 
   .header-back-button,
   .header-edit-button,
+  .header-join-button,
+  .header-icon-button,
   .header-sync-button {
     padding: 0.5rem;
   }

@@ -1,0 +1,9 @@
+/* A filled disc with the check cut out of it. */
+.header-icon--followed {
+  color: var(--panel-2);
+  fill: var(--beacon);
+}
+
+.header-icon--followed circle {
+  stroke: var(--beacon);
+}

@@ -67,8 +67,8 @@ export async function mockEntitiesExist(page: Page) {
   });
 }
 
-export const viewData: ViewData = { data: [mockCharacter], viewName: 'My Ladder' };
-export const emptyViewData: ViewData = { data: [], viewName: 'My Ladder' };
+export const viewData: ViewData = { data: [mockCharacter], viewName: 'My Ladder', group: null };
+export const emptyViewData: ViewData = { data: [], viewName: 'My Ladder', group: null };
 
 export const makeLadder = (count: number): {
     viewName: string;
