@@ -9,6 +9,7 @@ const LADDER_JOURNEYS = [
   'delete-ladder',
   'edit-ladder',
   'follow-ladder',
+  'invite-ladder',
   'ladder-detail',
   'paging',
   'share-ladder',

@@ -1,0 +1,64 @@
+import { test, expect } from '@playwright/test';
+import { WowProfile } from '@/games/wow/retail/api/wow-types';
+import { seedAuth } from '../../mocks/account';
+import { mockLadderBackend } from '../../mocks/ladders';
+import { mockCharacter, mockStaticData, WowEntity } from '../../mocks/wow';
+import { VALID_VIEW_ID } from '../../constants';
+
+test.describe('WoW Retail: inviting to a ladder', () => {
+  test.beforeEach(async ({ page }) => {
+    await seedAuth(page);
+    await mockStaticData(page);
+  });
+
+  test('an owner gets a link that invites someone to own the ladder with them', async ({ page }) => {
+    await mockLadderBackend<WowProfile, WowEntity>(page, { game: 'WOW', members: [mockCharacter] });
+
+    await page.goto(`/wow/${VALID_VIEW_ID}`);
+    await page.getByRole('button', { name: 'Invite' }).click();
+
+    await expect(page.getByRole('textbox', { name: 'Invitation link' })).toHaveValue(
+      new URL(`/wow/${VALID_VIEW_ID}?invite=invite-token`, page.url()).href,
+    );
+    await page.getByRole('button', { name: 'Done' }).click();
+    await expect(page.getByRole('dialog')).toBeHidden();
+  });
+
+  test('a user opens an invitation link, accepts it and finds the ladder in their list', async ({ page }) => {
+    const backend = await mockLadderBackend<WowProfile, WowEntity>(page, {
+      game: 'WOW',
+      ladders: [],
+      members: [mockCharacter],
+      owner: null,
+    });
+    backend.invitation = 'invite-token';
+
+    await page.goto(`/wow/${VALID_VIEW_ID}?invite=invite-token`);
+    await expect(page.getByRole('dialog', { name: 'Own My Ladder?' })).toBeVisible();
+    await page.getByRole('button', { name: 'Accept' }).click();
+
+    await expect(page.getByText("You're now an owner of My Ladder")).toBeVisible();
+    await expect(page).toHaveURL(`/wow/${VALID_VIEW_ID}`);
+    await expect(page.getByRole('button', { name: 'Invite' })).toBeVisible();
+    expect(backend.accepted()).toEqual({ token: 'invite-token' });
+
+    await page.goto('/wow');
+    await expect(page.getByRole('heading', { name: 'My Ladder' })).toBeVisible();
+  });
+
+  test('a used invitation link says so, and leaves the ladder to follow', async ({ page }) => {
+    await mockLadderBackend<WowProfile, WowEntity>(page, {
+      game: 'WOW',
+      ladders: [],
+      members: [mockCharacter],
+      owner: null,
+    });
+
+    await page.goto(`/wow/${VALID_VIEW_ID}?invite=invite-token`);
+    await page.getByRole('button', { name: 'Accept' }).click();
+
+    await expect(page.getByText('This invitation has expired or was already used. Ask for a new one.')).toBeVisible();
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Follow', exact: true })).toBeEnabled();
+  });
+});
