@@ -1,0 +1,27 @@
+.invite-ladder-header {
+  margin-bottom: 0;
+}
+
+.invite-ladder-text {
+  margin-top: 0.625rem;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.invite-ladder-link {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+/* As tall as the field beside it. */
+.invite-ladder-copy {
+  width: 2.375rem;
+  height: auto;
+}
+
+.invite-ladder-copy-icon {
+  width: 1rem;
+  height: 1rem;
+}

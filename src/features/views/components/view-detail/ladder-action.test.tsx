@@ -148,13 +148,47 @@ describe('LadderAction', () => {
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
-  it("shows nothing in the user's own ladder", async () => {
+  it("invites someone to the user's own ladder with a new link each time", async () => {
     mockDetail.mockResolvedValue({ owners: ['eric'] });
+    mockCreate.mockResolvedValueOnce({ token: 'tok/1', expiresAt: '2026-12-15T11:00:00Z' });
+    mockCreate.mockResolvedValueOnce({ token: 'tok2', expiresAt: '2026-12-15T11:00:00Z' });
     renderButton();
 
-    await waitFor(() => expect(mockDetail).toHaveBeenCalled());
-    await waitFor(() => expect(mockData).toHaveBeenCalled());
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    await userEvent.click(await screen.findByRole('button', { name: 'Invite' }));
+    const link = await screen.findByRole('textbox', { name: 'Invitation link' });
+    expect(link).toHaveValue(`${window.location.origin}/lol/${VIEW_ID}?invite=tok%2F1`);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Done' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Invite' }));
+    expect(await screen.findByRole('textbox', { name: 'Invitation link' })).toHaveValue(
+      `${window.location.origin}/lol/${VIEW_ID}?invite=tok2`,
+    );
+  });
+
+  it('copies the invitation link', async () => {
+    const user = userEvent.setup();
+    mockDetail.mockResolvedValue({ owners: ['eric'] });
+    mockCreate.mockResolvedValue({ token: 'tok', expiresAt: '2026-12-15T11:00:00Z' });
+    renderButton();
+
+    await user.click(await screen.findByRole('button', { name: 'Invite' }));
+    await user.click(await screen.findByRole('button', { name: 'Copy link' }));
+
+    expect(await screen.findByRole('button', { name: 'Copied' })).toBeInTheDocument();
+    expect(await navigator.clipboard.readText()).toBe(
+      `${window.location.origin}/lol/${VIEW_ID}?invite=tok`,
+    );
+  });
+
+  it('asks to publish the ladder before inviting to it', async () => {
+    mockDetail.mockResolvedValue({ owners: ['eric'] });
+    mockCreate.mockRejectedValue(new ApiError(400, 'x', 'VIEW_NOT_PUBLISHED'));
+    renderButton();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Invite' }));
+
+    expect(await screen.findByText('Publish the ladder to invite someone.')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it("joins a guild's ladder, and then offers to leave it", async () => {

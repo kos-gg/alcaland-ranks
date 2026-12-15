@@ -1,6 +1,7 @@
 import { userRequest } from '@/shared/api/httpClient.ts';
 import { Game, ViewExtraArguments, ViewGroup } from '@/features/views/api/view-types.ts';
 import { View } from '@/features/views/model/view.ts';
+import { GameSlug } from '@/shared/game/game.ts';
 
 export interface NewLadder {
   name: string;
@@ -72,3 +73,16 @@ export async function createLadder({
 
   return { view, isJoining: type === 'VIEW_OWNER_TO_BE_JOINED' };
 }
+
+/** A link to become one more owner of a ladder: for one person, within the hour. */
+export interface LadderInvitation {
+  token: string;
+  expiresAt: string;
+}
+
+export const inviteToLadder = (viewId: string): Promise<LadderInvitation> =>
+  userRequest<LadderInvitation>('POST', `/views/${viewId}/invitations`);
+
+/** The ladder's page, which offers whoever opens it to accept the invitation. */
+export const invitationUrl = (game: GameSlug, viewId: string, token: string): string =>
+  `${window.location.origin}/${game}/${viewId}?invite=${encodeURIComponent(token)}`;
