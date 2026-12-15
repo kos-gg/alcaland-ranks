@@ -64,9 +64,6 @@
   line-height: 1;
 }
 
-.header-sync-button,
-.header-edit-button,
-.header-join-button,
 .header-icon-button {
   padding: 0.5rem 0.875rem;
   background: transparent;
@@ -83,23 +80,10 @@
     border-color var(--motion-base);
 }
 
-.header-sync-button:hover:not(:disabled),
-.header-edit-button:hover:not(:disabled),
-.header-join-button:hover:not(:disabled),
 .header-icon-button:hover:not(:disabled) {
   color: var(--ink);
   background: var(--panel-2);
   border-color: var(--ink-4);
-}
-
-.header-sync-button:disabled,
-.header-edit-button:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.header-join-button:disabled {
-  cursor: progress;
 }
 
 .spin {
@@ -115,20 +99,15 @@
   }
 }
 
-.header-edit-button.active {
-  background: rgba(74, 222, 128, 0.1);
-  border-color: rgba(74, 222, 128, 0.35);
-  color: var(--up);
-}
-
-/* line-height 1 keeps the label no taller than the icon, so a button with text
-   (Edit, Sync's countdown) matches the icon-only ones beside it. */
-.header-button-text {
+/* Sync's countdown in place of its icon. line-height 1 keeps it no taller than an icon, and
+   tabular figures keep the button from twitching as the seconds go down. */
+.header-countdown {
   font-family: var(--font-display);
   font-size: 1rem;
   font-weight: 600;
   letter-spacing: 0.03em;
   line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
 .header-icon {
@@ -147,31 +126,12 @@
     font-size: 1.25rem;
   }
 
-  .header-back-button,
-  .header-edit-button,
-  .header-join-button,
-  .header-icon-button,
-  .header-sync-button {
+  .header-icon-button {
     padding: 0.5rem;
   }
 
   .header-last-synced {
     display: none;
-  }
-
-  /* Hidden from the eye, kept for the ear. `display: none` here left Sync and Edit with
-     no accessible name at all on a phone — they are icon-only, and neither carries an
-     aria-label. Clipping instead keeps each button's name tied to its own label, which
-     for Sync is a moving target: "Syncing..." or the countdown. */
-  .header-button-text {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
 
   .header-icon {

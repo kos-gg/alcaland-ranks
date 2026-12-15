@@ -30,6 +30,6 @@ test.describe('WoW Classic: syncing a ladder', () => {
     await expect(yolo).toContainText('Level 23', { timeout: 10_000 });
     await expect(yolo.getByRole('img', { name: 'Dead' })).toBeVisible();
     // The button counts down to the next sync, and waits for it.
-    await expect(page.getByTitle(/^Next sync in/)).toBeDisabled();
+    await expect(page.getByRole('button', { name: /^Next sync in/ })).toBeDisabled();
   });
 });

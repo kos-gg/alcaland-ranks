@@ -32,6 +32,6 @@ test.describe('League of Legends: syncing a ladder', () => {
     // The task is polled every 2s.
     await expect(page.getByText('1350 LP', { exact: true })).toBeVisible({ timeout: 10_000 });
     // The button counts down to the next sync, and waits for it.
-    await expect(page.getByTitle(/^Next sync in/)).toBeDisabled();
+    await expect(page.getByRole('button', { name: /^Next sync in/ })).toBeDisabled();
   });
 });

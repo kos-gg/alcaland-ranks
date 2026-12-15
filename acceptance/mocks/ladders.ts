@@ -11,6 +11,7 @@ import {
   ViewResponse,
 } from '@/features/views/api/view-types';
 import { TaskResponse } from '@/features/views/api/taskApi';
+import { LadderInvitation } from '@/features/views/api/viewApi';
 import { makeSimpleView } from './views';
 import { API, VALID_VIEW_ID } from '../constants';
 
@@ -67,11 +68,14 @@ export interface LadderBackend<M, E> {
   operationStatus: OperationStatus;
   /** The members a sync brings, once it starts. */
   membersAfterSync: M[] | null;
+  /** The token of the invitation to VALID_VIEW_ID that can still be accepted: once. */
+  invitation: string | null;
 
   created(): LadderRequest<E> | undefined;
   edited(): LadderRequest<E> | undefined;
   syncRequested(): SyncRequest | undefined;
   deleted(): boolean;
+  accepted(): { token: string } | undefined;
 }
 
 /** A ladder of the owner's list. */
@@ -98,10 +102,12 @@ export async function mockLadderBackend<M, E>(
     members,
     operationStatus: 'COMPLETED',
     membersAfterSync: null,
+    invitation: null,
     created: () => bodyOf('POST', '/views'),
     edited: () => bodyOf('PUT', `/views/${VALID_VIEW_ID}`),
     syncRequested: () => bodyOf('POST', '/tasks'),
     deleted: () => sent.some((r) => r.method === 'DELETE' && r.path === `/views/${VALID_VIEW_ID}`),
+    accepted: () => bodyOf('POST', `/views/${VALID_VIEW_ID}/invitations/accept`),
   };
   const ladderName = () => backend.ladders.find((l) => l.id === VALID_VIEW_ID)?.name ?? 'My Ladder';
   const reply = <T>(route: Route, body: T) => route.fulfill({ json: body });
@@ -151,6 +157,23 @@ export async function mockLadderBackend<M, E>(
       backend.ladders = backend.ladders.filter((l) => l.id !== VALID_VIEW_ID);
       backend.owners = backend.owners.filter((o) => o !== 'testuser');
       return reply(route, { id: 'op-delete' });
+    }
+    if (path === `/views/${VALID_VIEW_ID}/invitations` && method === 'POST') {
+      backend.invitation = 'invite-token';
+      return reply<LadderInvitation>(route, {
+        token: backend.invitation,
+        expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+      });
+    }
+    if (path === `/views/${VALID_VIEW_ID}/invitations/accept` && method === 'POST') {
+      if ((body as { token: string }).token !== backend.invitation) {
+        return route.fulfill({ status: 404, json: { code: 'INVITATION_NOT_VALID' } });
+      }
+      const name = ladderName();
+      backend.invitation = null;
+      backend.owners = [...backend.owners, 'testuser'];
+      backend.ladders.push({ ...ladder(game, VALID_VIEW_ID, name), owners: backend.owners });
+      return reply(route, { id: 'op-accept', type: 'VIEW_OWNER_TO_BE_JOINED', resourceId: VALID_VIEW_ID });
     }
     if (path === `/views/${VALID_VIEW_ID}/follow`) {
       backend.followed = method === 'PUT' ? [{ ...ladder(game), owners: ['sanxei'] }] : [];

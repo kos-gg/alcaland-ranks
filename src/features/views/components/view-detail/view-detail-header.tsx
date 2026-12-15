@@ -3,6 +3,7 @@ import { ArrowLeft, Edit, RefreshCw } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useGame } from '@/shared/game/game.ts';
 import { SyncViewResult } from '@/features/views/hooks/useSyncView.ts';
+import { HeaderIconButton } from './header-icon-button.tsx';
 import { LadderAction } from './ladder-action.tsx';
 import './view-detail-header.css';
 
@@ -27,36 +28,42 @@ export function ViewDetailHeader({
   const navigate = useNavigate();
   const game = useGame();
   const { isRunning, isDisabled, countdownLabel, statusMessage, lastSyncedAt, triggerSync } = sync;
-  const syncLabel = isRunning ? 'Syncing...' : countdownLabel;
+  const nextSync = countdownLabel && `Next sync in ${countdownLabel}`;
+  const syncLabel = isRunning
+    ? 'Syncing...'
+    : (nextSync && (statusMessage ? `${statusMessage}. ${nextSync}` : nextSync)) ||
+      (statusMessage ?? 'Sync');
+  const isEditWaiting = isEditBlocked || isRunning;
 
   return (
     <div className="view-detail-header">
-      <button onClick={() => navigate(`/${game}`)} className="header-back-button">
+      <button onClick={() => navigate(`/${game}`)} className="header-back-button" aria-label="Back">
         <ArrowLeft className="header-icon" />
       </button>
       <h1 className="header-view-title">{title}</h1>
       <div className="header-actions">
         <div className="header-actions-buttons">
-          <button
-            className="header-sync-button"
+          <HeaderIconButton
+            label={syncLabel}
             onClick={triggerSync}
             disabled={isDisabled || isSyncBlocked}
-            title={statusMessage ?? (countdownLabel ? `Next sync in ${countdownLabel}` : undefined)}
-            aria-label={syncLabel ? undefined : 'Sync'}
           >
-            <RefreshCw className={`header-icon${isRunning ? ' spin' : ''}`} />
-            {syncLabel && <span className="header-button-text">{syncLabel}</span>}
-          </button>
+            {countdownLabel && !isRunning ? (
+              <span className="header-countdown" aria-hidden={true}>
+                {countdownLabel}
+              </span>
+            ) : (
+              <RefreshCw className={`header-icon${isRunning ? ' spin' : ''}`} />
+            )}
+          </HeaderIconButton>
           {onEdit && (
-            <button
-              className="header-edit-button"
+            <HeaderIconButton
+              label={isEditWaiting ? 'Edit when the sync completes' : 'Edit'}
               onClick={onEdit}
-              disabled={isEditBlocked || isRunning}
-              title={isEditBlocked || isRunning ? 'Wait for sync to complete' : undefined}
+              disabled={isEditWaiting}
             >
               <Edit className="header-icon" />
-              <span className="header-button-text">Edit</span>
-            </button>
+            </HeaderIconButton>
           )}
           <LadderAction viewId={viewId} />
         </div>

@@ -30,6 +30,6 @@ test.describe('WoW Retail: syncing a ladder', () => {
     // The task is polled every 2s.
     await expect(arthas).toContainText('3,100', { timeout: 10_000 });
     // The button counts down to the next sync, and waits for it.
-    await expect(page.getByTitle(/^Next sync in/)).toBeDisabled();
+    await expect(page.getByRole('button', { name: /^Next sync in/ })).toBeDisabled();
   });
 });

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/shared/components/toaster/toast.ts';
 import { userRequest } from '@/shared/api/httpClient.ts';
-import { View } from '@/features/views/model/view.ts';
+import { isShared, View } from '@/features/views/model/view.ts';
 import { Pagination } from '@/features/views/components/shared/pager.tsx';
 import { GameSlug } from '@/shared/game/game.ts';
 import {
@@ -178,10 +178,10 @@ export function useViewsData(isAuthenticated: boolean, game: GameSlug) {
       });
   };
 
-  /** Deletes a ladder. For a guild's it only takes the user out, unless they are its last owner. */
+  /** Deletes a ladder. One with other owners, or a guild's, only takes the user out. */
   const deleteView = async (viewId: string) => {
-    const isGuild = ownViews.find((v) => v.simpleView.id === viewId)?.simpleView.extraArguments
-      ?.isGuild;
+    const view = ownViews.find((v) => v.simpleView.id === viewId);
+    const onlyLeaves = !!view && isShared(view.simpleView);
     const { signal } = sessionAbortController.current;
     setDeletingViewId(viewId);
     try {
@@ -189,7 +189,7 @@ export function useViewsData(isAuthenticated: boolean, game: GameSlug) {
       await pollOperation(operationId, { signal });
     } catch {
       if (!signal.aborted)
-        showError(`Failed to ${isGuild ? 'leave' : 'delete'} ladder — please try again`);
+        showError(`Failed to ${onlyLeaves ? 'leave' : 'delete'} ladder — please try again`);
     } finally {
       setDeletingViewId(null);
       queryClient.invalidateQueries({ queryKey: viewKeys.ownList() });

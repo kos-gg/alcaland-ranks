@@ -235,6 +235,35 @@ describe('ViewsPage', () => {
     });
   });
 
+  it('asks first when the other owners of a ladder have left since the list was loaded', async () => {
+    const squad = { ...makeSimpleView('v1', 'Squad'), owners: ['kakoshi', 'eric'] };
+    fetchMocks.userRequest.mockImplementation((_method: string, path: string) =>
+      path === '/views/v1'
+        ? Promise.resolve({ ...squad, owners: ['eric'] })
+        : Promise.resolve({ records: [squad] }),
+    );
+    renderViewsPage(true, 'eric');
+
+    await userEvent.click(await screen.findByText('Delete Squad'));
+
+    expect(await screen.findByRole('alertdialog')).toHaveTextContent('Leave Squad?');
+  });
+
+  it('deletes a ladder of one owner without asking', async () => {
+    fetchMocks.userRequest.mockImplementation((method: string) =>
+      method === 'DELETE'
+        ? Promise.resolve({ id: 'op-delete' })
+        : Promise.resolve({ records: [makeSimpleView('v1', 'Mine')] }),
+    );
+    fetchMocks.serviceGet.mockResolvedValue({ id: 'op-delete', status: 'COMPLETED' });
+    renderViewsPage(true, 'testuser');
+
+    await userEvent.click(await screen.findByText('Delete Mine'));
+
+    await waitFor(() => expect(fetchMocks.userRequest).toHaveBeenCalledWith('DELETE', '/views/v1'));
+    expect(fetchMocks.userRequest).not.toHaveBeenCalledWith('GET', '/views/v1');
+  });
+
   describe('handleViewClick', () => {
     it('navigates to the view detail screen', async () => {
       await renderWithViews();

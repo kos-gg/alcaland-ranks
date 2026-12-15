@@ -1,7 +1,8 @@
-import { Loader2, UserPlus } from 'lucide-react';
+import { UserPlus } from 'lucide-react';
 import { useRequireLogin } from '@/features/auth/useRequireLogin.ts';
 import { ViewGroup } from '@/features/views/api/view-types.ts';
 import { useJoinLadder } from '@/features/views/hooks/useJoinLadder.ts';
+import { HeaderIconButton } from './header-icon-button.tsx';
 
 interface JoinLadderButtonProps {
   viewId: string;
@@ -15,15 +16,12 @@ export function JoinLadderButton({ viewId, viewName, group }: Readonly<JoinLadde
   const { join, isJoining } = useJoinLadder(viewId);
 
   return (
-    <button
-      className="header-join-button"
+    <HeaderIconButton
+      label="Join"
       onClick={() => requireLogin(() => join(group, viewName))}
-      disabled={isJoining}
-      aria-busy={isJoining}
-      title="Join this guild's ladder"
+      isBusy={isJoining}
     >
-      {isJoining ? <Loader2 className="header-icon spin" /> : <UserPlus className="header-icon" />}
-      <span className="header-button-text">Join</span>
-    </button>
+      <UserPlus className="header-icon" />
+    </HeaderIconButton>
   );
 }
