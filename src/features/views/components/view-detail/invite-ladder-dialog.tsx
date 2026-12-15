@@ -33,13 +33,13 @@ export function InviteLadderDialog({ name, url, onClose }: Readonly<InviteLadder
       <Dialog.Portal>
         <Dialog.Overlay className="dialog-overlay" />
         <Dialog.Content className="dialog-panel dialog-panel--form">
-          <div className="dialog-header invite-ladder-header">
+          <div className="dialog-header">
             <Dialog.Title className="dialog-title">Invite to {name}</Dialog.Title>
             <Dialog.Close className="dialog-close-btn" aria-label="Close">
               <X size={20} />
             </Dialog.Close>
           </div>
-          <Dialog.Description className="invite-ladder-text">
+          <Dialog.Description className="dialog-text">
             Whoever opens this link can become an owner of the ladder, as you are. It expires in 1
             hour and works for one person.
           </Dialog.Description>

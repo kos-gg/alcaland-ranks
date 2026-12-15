@@ -11,17 +11,17 @@ export interface View {
 }
 
 /**
- * A page of the user's ladders with the ones they follow: marked if they are already there, as
- * an admin's list has everyone's, and added after the rest otherwise. Only an admin can have
- * more than one page, so there the followed ones are in another page and none is added.
- */
-/**
  * Whether deleting the ladder only takes the user out of its owners: a guild's always, any
  * other while it has more than one. The last owner to leave deletes it.
  */
 export const isShared = ({ owners, extraArguments }: SimpleView): boolean =>
   !!extraArguments?.isGuild || owners.length > 1;
 
+/**
+ * A page of the user's ladders with the ones they follow: marked if they are already there, as
+ * an admin's list has everyone's, and added after the rest otherwise. Only an admin can have
+ * more than one page, so there the followed ones are in another page and none is added.
+ */
 export function withFollowed(
   views: View[],
   followed: SimpleView[],

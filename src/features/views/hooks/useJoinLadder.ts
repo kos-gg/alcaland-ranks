@@ -3,7 +3,8 @@ import { hasErrorCode } from '@/shared/api/ApiError.ts';
 import { useToast } from '@/shared/components/toaster/toast.ts';
 import { ViewGroup } from '@/features/views/api/view-types.ts';
 import { createLadder, toGuildLadder } from '@/features/views/api/viewApi.ts';
-import { pollOperation, viewKeys, waitUntilJoined } from '@/features/views/api/viewQueries.ts';
+import { pollOperation, viewKeys } from '@/features/views/api/viewQueries.ts';
+import { TOO_MANY_LADDERS_MESSAGE, useBecomeOwner } from './useBecomeOwner.ts';
 import { useGoToOwnLadders } from './useGoToOwnLadders.ts';
 
 const CREATE_POLL_INTERVAL_MS = 5000;
@@ -16,14 +17,9 @@ export function useJoinLadder(viewId: string) {
   const goToOwnLadders = useGoToOwnLadders();
   const queryClient = useQueryClient();
   const { showError, showInfo } = useToast();
+  const { waitUntilOwner, refreshOwnership } = useBecomeOwner(viewId);
 
   const refreshOwnLadders = () => queryClient.invalidateQueries({ queryKey: viewKeys.ownList() });
-
-  const refreshOwnership = () =>
-    Promise.all([
-      refreshOwnLadders(),
-      queryClient.invalidateQueries({ queryKey: viewKeys.detail(viewId) }),
-    ]);
 
   const { mutate, isPending } = useMutation({
     mutationFn: async ({ group, name }: { group: ViewGroup; name: string }) => {
@@ -42,23 +38,14 @@ export function useJoinLadder(viewId: string) {
         return;
       }
 
-      const outcome = await waitUntilJoined(view.operationId!);
-      if (outcome === 'joined') {
-        showInfo(`You joined ${name}`);
-        await refreshOwnership();
-      } else if (outcome === 'timedOut') {
-        showError('Joining is taking longer than expected. Please try again.');
-      } else {
-        showError('That ladder no longer exists.');
-        goToOwnLadders();
-      }
+      await waitUntilOwner(view.operationId!, `You joined ${name}`);
     },
     onError: (err) => {
       // They joined it somewhere else, such as another tab.
       if (hasErrorCode(err, 'ALREADY_VIEW_OWNER')) return refreshOwnership();
       showError(
         hasErrorCode(err, 'TOO_MANY_VIEWS')
-          ? "You've reached the maximum number of ladders. Delete or leave one first."
+          ? TOO_MANY_LADDERS_MESSAGE
           : 'Failed to join ladder — please try again',
       );
     },

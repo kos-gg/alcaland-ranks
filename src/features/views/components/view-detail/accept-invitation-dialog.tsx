@@ -40,13 +40,13 @@ export function AcceptInvitationDialog({
             acceptRef.current?.focus();
           }}
         >
-          <div className="dialog-header accept-invitation-header">
+          <div className="dialog-header">
             <Dialog.Title className="dialog-title">Own {viewName}?</Dialog.Title>
             <Dialog.Close className="dialog-close-btn" aria-label="Close">
               <X size={20} />
             </Dialog.Close>
           </div>
-          <Dialog.Description className="accept-invitation-text">
+          <Dialog.Description className="dialog-text">
             You've been invited to be an owner of {viewName}. You'll be able to edit its characters
             and invite others.
           </Dialog.Description>

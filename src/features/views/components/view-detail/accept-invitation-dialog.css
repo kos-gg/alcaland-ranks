@@ -1,14 +1,3 @@
-.accept-invitation-header {
-  margin-bottom: 0;
-}
-
-.accept-invitation-text {
-  margin-top: 0.625rem;
-  color: var(--ink-2);
-  font-size: 0.875rem;
-  line-height: 1.5;
-}
-
 .accept-invitation-btn {
   gap: 0.4375rem;
 }

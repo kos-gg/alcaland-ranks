@@ -104,7 +104,7 @@ export function ViewsList({
         const isDeleting = view.status === 'deleting';
         const isDisabled = isPending || isDeleting || view.status === 'unfollowing';
         const isLast = index === views.length - 1;
-        const isLeft = isShared(view.simpleView);
+        const onlyLeaves = isShared(view.simpleView);
         const { owners } = view.simpleView;
         const characterCount = view.simpleView.entitiesIds.length;
 
@@ -130,7 +130,9 @@ export function ViewsList({
 
                 {isPending && <p className="view-row-description">Synchronizing with server...</p>}
                 {isDeleting && (
-                  <p className="view-row-description">{isLeft ? 'Leaving...' : 'Deleting...'}</p>
+                  <p className="view-row-description">
+                    {onlyLeaves ? 'Leaving...' : 'Deleting...'}
+                  </p>
                 )}
 
                 {view.status === 'unfollowing' && (
@@ -180,15 +182,15 @@ export function ViewsList({
                   className="view-row-delete-btn"
                   title={
                     pendingViews || !!deletingViewId
-                      ? `Cannot ${isLeft ? 'leave' : 'delete'} while syncing`
-                      : isLeft
+                      ? `Cannot ${onlyLeaves ? 'leave' : 'delete'} while syncing`
+                      : onlyLeaves
                         ? 'Leave ladder'
                         : 'Delete view'
                   }
                   disabled={pendingViews || !!deletingViewId}
                   onClick={() => onDeleteView(view.simpleView.id)}
                 >
-                  {isLeft ? (
+                  {onlyLeaves ? (
                     <LogOut className="view-row-menu-icon" />
                   ) : (
                     <Trash2 className="view-row-menu-icon" />
