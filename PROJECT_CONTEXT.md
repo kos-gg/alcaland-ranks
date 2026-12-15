@@ -338,7 +338,7 @@ this.
   Leave when `/data` brings a `group` (the guild), and Follow for anyone else's other ladders.
 - **invited** — any other published ladder gets more owners by invitation: Invite, in its header,
   gives a link `/{game}/{viewId}?invite={token}`, good for one person within the hour. Opening it
-  shows `AcceptInvitationDialog` (`POST /views/{id}/owners`, the same join operation as a guild's).
+  shows `AcceptInvitationDialog` (`POST /views/{id}/invitations/accept`, the same join operation as a guild's).
   Not now only takes the token off the link. From the list, an owner of a ladder others own too
   leaves it instead of deleting it (`isShared`).
 

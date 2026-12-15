@@ -89,6 +89,8 @@ export const invitationUrl = (game: GameSlug, viewId: string, token: string): st
 
 /** Makes the user one more owner of a ladder they were invited to: gives the operation to wait on. */
 export const acceptLadderInvitation = async (viewId: string, token: string): Promise<string> => {
-  const { id } = await userRequest<{ id: string }>('POST', `/views/${viewId}/owners`, { token });
+  const { id } = await userRequest<{ id: string }>('POST', `/views/${viewId}/invitations/accept`, {
+    token,
+  });
   return id;
 };

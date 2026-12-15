@@ -107,7 +107,7 @@ export async function mockLadderBackend<M, E>(
     edited: () => bodyOf('PUT', `/views/${VALID_VIEW_ID}`),
     syncRequested: () => bodyOf('POST', '/tasks'),
     deleted: () => sent.some((r) => r.method === 'DELETE' && r.path === `/views/${VALID_VIEW_ID}`),
-    accepted: () => bodyOf('POST', `/views/${VALID_VIEW_ID}/owners`),
+    accepted: () => bodyOf('POST', `/views/${VALID_VIEW_ID}/invitations/accept`),
   };
   const ladderName = () => backend.ladders.find((l) => l.id === VALID_VIEW_ID)?.name ?? 'My Ladder';
   const reply = <T>(route: Route, body: T) => route.fulfill({ json: body });
@@ -165,7 +165,7 @@ export async function mockLadderBackend<M, E>(
         expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
       });
     }
-    if (path === `/views/${VALID_VIEW_ID}/owners` && method === 'POST') {
+    if (path === `/views/${VALID_VIEW_ID}/invitations/accept` && method === 'POST') {
       if ((body as { token: string }).token !== backend.invitation) {
         return route.fulfill({ status: 404, json: { code: 'INVITATION_NOT_VALID' } });
       }
