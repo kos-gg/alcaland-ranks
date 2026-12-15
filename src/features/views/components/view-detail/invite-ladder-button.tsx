@@ -1,7 +1,7 @@
-import { Link, Loader2 } from 'lucide-react';
+import { Link } from 'lucide-react';
 import { useInviteToLadder } from '@/features/views/hooks/useInviteToLadder.ts';
+import { HeaderIconButton } from './header-icon-button.tsx';
 import { InviteLadderDialog } from './invite-ladder-dialog.tsx';
-import './header-icon-button.css';
 
 interface InviteLadderButtonProps {
   viewId: string;
@@ -14,15 +14,9 @@ export function InviteLadderButton({ viewId, viewName }: Readonly<InviteLadderBu
 
   return (
     <>
-      <button
-        className="header-icon-button"
-        onClick={invite}
-        disabled={isInviting}
-        aria-busy={isInviting}
-      >
-        {isInviting ? <Loader2 className="header-icon spin" /> : <Link className="header-icon" />}
-        <span className="header-icon-button-tooltip">Invite</span>
-      </button>
+      <HeaderIconButton label="Invite" onClick={invite} isBusy={isInviting}>
+        <Link className="header-icon" />
+      </HeaderIconButton>
       {url && <InviteLadderDialog name={viewName} url={url} onClose={close} />}
     </>
   );

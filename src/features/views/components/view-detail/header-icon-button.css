@@ -1,9 +1,19 @@
-/* A header button that is only an icon, like Follow and Leave. */
+/* A header button that is only an icon. */
 .header-icon-button {
   position: relative;
 }
 
-.header-icon-button:disabled {
+/* Can't be used yet, like Edit during a sync. The tooltip stays readable to say why. */
+.header-icon-button:disabled:not([aria-busy='true']) {
+  cursor: not-allowed;
+}
+
+.header-icon-button:disabled:not([aria-busy='true']) > :not(.header-icon-button-tooltip) {
+  opacity: 0.4;
+}
+
+/* Working on what it was asked: the spinner stays bright. */
+.header-icon-button[aria-busy='true'] {
   cursor: progress;
 }
 
