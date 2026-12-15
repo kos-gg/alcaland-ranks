@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { ApiError } from '@/shared/api/ApiError.ts';
+import { hasErrorCode } from '@/shared/api/ApiError.ts';
 import { useToast } from '@/shared/components/toaster/toast.ts';
 import { ViewGroup } from '@/features/views/api/view-types.ts';
 import { createLadder, toGuildLadder } from '@/features/views/api/viewApi.ts';
@@ -7,8 +7,6 @@ import { pollOperation, viewKeys, waitUntilJoined } from '@/features/views/api/v
 import { useGoToOwnLadders } from './useGoToOwnLadders.ts';
 
 const CREATE_POLL_INTERVAL_MS = 5000;
-
-const hasCode = (err: unknown, code: string) => err instanceof ApiError && err.code === code;
 
 /**
  * Makes the user one more owner of the guild ladder they have open. When it has been deleted
@@ -57,9 +55,9 @@ export function useJoinLadder(viewId: string) {
     },
     onError: (err) => {
       // They joined it somewhere else, such as another tab.
-      if (hasCode(err, 'ALREADY_VIEW_OWNER')) return refreshOwnership();
+      if (hasErrorCode(err, 'ALREADY_VIEW_OWNER')) return refreshOwnership();
       showError(
-        hasCode(err, 'TOO_MANY_VIEWS')
+        hasErrorCode(err, 'TOO_MANY_VIEWS')
           ? "You've reached the maximum number of ladders. Delete or leave one first."
           : 'Failed to join ladder — please try again',
       );

@@ -18,3 +18,6 @@ export class ApiError extends Error {
     };
   }
 }
+
+export const hasErrorCode = (err: unknown, code: string): boolean =>
+  err instanceof ApiError && err.code === code;

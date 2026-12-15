@@ -39,16 +39,29 @@ function Login() {
   return <p>Login, then {useLocation().state.from}</p>;
 }
 
-const renderButton = () =>
+function Address() {
+  const { pathname, search } = useLocation();
+  return <p>At {pathname + search}</p>;
+}
+
+const renderButton = (search = '?queue=flex') =>
   render(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
       <ToastProvider>
         <GameContext.Provider value="lol">
-          <MemoryRouter initialEntries={[`/lol/${VIEW_ID}?queue=flex`]}>
+          <MemoryRouter initialEntries={[`/lol/${VIEW_ID}${search}`]}>
             <Routes>
-              <Route path="/lol/:id" element={<LadderAction viewId={VIEW_ID} />} />
+              <Route
+                path="/lol/:id"
+                element={
+                  <>
+                    <LadderAction viewId={VIEW_ID} />
+                    <Address />
+                  </>
+                }
+              />
               <Route path="/lol" element={<p>Your ladders</p>} />
               <Route path="/login" element={<Login />} />
             </Routes>
@@ -188,6 +201,115 @@ describe('LadderAction', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Invite' }));
 
     expect(await screen.findByText('Publish the ladder to invite someone.')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it("accepts an invitation to someone else's ladder, and then offers to invite others", async () => {
+    mockDetail.mockImplementationOnce(forbidden).mockResolvedValue({ owners: ['kakoshi', 'eric'] });
+    mockCreate.mockResolvedValue({ id: 'op-accept' });
+    renderButton('?queue=flex&invite=tok');
+
+    const dialog = await screen.findByRole('dialog', { name: 'Own Tsalab?' });
+    expect(dialog).toHaveTextContent("You've been invited to be an owner of Tsalab.");
+    await userEvent.click(screen.getByRole('button', { name: 'Accept' }));
+
+    expect(await screen.findByText("You're now an owner of Tsalab")).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Invite' })).toBeEnabled();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByText(`At /lol/${VIEW_ID}?queue=flex`)).toBeInTheDocument();
+    expect(mockCreate).toHaveBeenCalledWith({ token: 'tok' });
+  });
+
+  it('waits on Accept while the invitation is being accepted', async () => {
+    mockCreate.mockImplementation(never);
+    renderButton('?invite=tok');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Accept' }));
+
+    const accept = screen.getByRole('button', { name: 'Accept' });
+    expect(accept).toHaveAttribute('aria-disabled', 'true');
+    expect(accept).toHaveAttribute('aria-busy', 'true');
+    await userEvent.click(accept);
+    expect(mockCreate).toHaveBeenCalledTimes(1);
+  });
+
+  it('takes the invitation off the link when it is put off, and offers to follow', async () => {
+    renderButton('?queue=flex&invite=tok');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Not now' }));
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Follow' })).toBeEnabled();
+    expect(screen.getByText(`At /lol/${VIEW_ID}?queue=flex`)).toBeInTheDocument();
+    expect(mockCreate).not.toHaveBeenCalled();
+  });
+
+  it('sends a signed-out visitor to the login, and back to the invitation', async () => {
+    auth = { accessToken: null, username: null };
+    renderButton('?invite=tok');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Accept' }));
+
+    expect(screen.getByText(`Login, then /lol/${VIEW_ID}?invite=tok`)).toBeInTheDocument();
+    expect(mockCreate).not.toHaveBeenCalled();
+  });
+
+  it('says when the invitation is no longer valid, and offers to follow instead', async () => {
+    mockCreate.mockRejectedValue(new ApiError(404, 'x', 'INVITATION_NOT_VALID'));
+    renderButton('?invite=tok');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Accept' }));
+
+    expect(
+      await screen.findByText(
+        'This invitation has expired or was already used. Ask for a new one.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Follow' })).toBeEnabled();
+    expect(screen.getByText(`At /lol/${VIEW_ID}`)).toBeInTheDocument();
+  });
+
+  it('keeps the invitation open when the user has to leave a ladder first', async () => {
+    mockCreate.mockRejectedValue(new ApiError(400, 'x', 'TOO_MANY_VIEWS'));
+    renderButton('?invite=tok');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Accept' }));
+
+    expect(await screen.findByText(/maximum number of ladders/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Accept' })).toHaveAttribute(
+      'aria-disabled',
+      'false',
+    );
+    expect(screen.getByText(`At /lol/${VIEW_ID}?invite=tok`)).toBeInTheDocument();
+  });
+
+  it('takes the user to their ladders when the ladder was deleted as they accepted', async () => {
+    mockCreate.mockResolvedValue({ id: 'op-accept' });
+    mockOperation.mockResolvedValue({ id: 'op-accept', status: 'FAILED' });
+    renderButton('?invite=tok');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Accept' }));
+
+    expect(await screen.findByText('That ladder no longer exists.')).toBeInTheDocument();
+    expect(screen.getByText('Your ladders')).toBeInTheDocument();
+  });
+
+  it('takes the invitation off the link of one of its own owners', async () => {
+    mockDetail.mockResolvedValue({ owners: ['eric'] });
+    renderButton('?queue=flex&invite=tok');
+
+    expect(await screen.findByRole('button', { name: 'Invite' })).toBeEnabled();
+    expect(await screen.findByText(`At /lol/${VIEW_ID}?queue=flex`)).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(mockCreate).not.toHaveBeenCalled();
+  });
+
+  it("offers to join a guild's ladder, not to accept an invitation to it", async () => {
+    mockData.mockResolvedValue({ viewName: 'Tsalab', group: GUILD, data: [] });
+    renderButton('?invite=tok');
+
+    expect(await screen.findByRole('button', { name: 'Join' })).toBeEnabled();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 

@@ -1,12 +1,10 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { ApiError } from '@/shared/api/ApiError.ts';
+import { hasErrorCode } from '@/shared/api/ApiError.ts';
 import { useToast } from '@/shared/components/toaster/toast.ts';
 import { useGame } from '@/shared/game/game.ts';
 import { invitationUrl, inviteToLadder } from '@/features/views/api/viewApi.ts';
 import { viewKeys } from '@/features/views/api/viewQueries.ts';
-
-const hasCode = (err: unknown, code: string) => err instanceof ApiError && err.code === code;
 
 /** Asks for a new invitation link to a ladder of the user's each time. */
 export function useInviteToLadder(viewId: string) {
@@ -19,7 +17,7 @@ export function useInviteToLadder(viewId: string) {
     mutationFn: () => inviteToLadder(viewId),
     onSuccess: ({ token }) => setUrl(invitationUrl(game, viewId, token)),
     onError: (err) => {
-      if (hasCode(err, 'VIEW_NOT_PUBLISHED')) {
+      if (hasErrorCode(err, 'VIEW_NOT_PUBLISHED')) {
         showError('Publish the ladder to invite someone.');
         return;
       }
