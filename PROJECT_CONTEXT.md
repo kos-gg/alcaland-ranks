@@ -336,6 +336,11 @@ this.
   it. Nobody can edit one, the backend keeps it in step with the roster.
   Both can be done from the ladder itself too: `LadderAction`, in its header, offers Join or
   Leave when `/data` brings a `group` (the guild), and Follow for anyone else's other ladders.
+- **invited** — any other published ladder gets more owners by invitation: Invite, in its header,
+  gives a link `/{game}/{viewId}?invite={token}`, good for one person within the hour. Opening it
+  shows `AcceptInvitationDialog` (`POST /views/{id}/owners`, the same join operation as a guild's).
+  Not now only takes the token off the link. From the list, an owner of a ladder others own too
+  leaves it instead of deleting it (`isShared`).
 
 ## Mythic+ jargon appearing in types
 
