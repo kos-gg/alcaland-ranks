@@ -1,3 +1,4 @@
+import { QueryClient } from '@tanstack/react-query';
 import { ApiError } from '@/shared/api/ApiError.ts';
 import { serviceGet, userRequest, userRequestVoid } from '@/shared/api/httpClient.ts';
 import { poll } from '@/shared/utils/poll.ts';
@@ -66,6 +67,23 @@ export const unfollowView = async (viewId: string): Promise<void> => {
 
 export const fetchView = (viewId: string): Promise<ViewResponse> =>
   userRequest<ViewResponse>('GET', `/views/${viewId}`);
+
+/**
+ * Who owns a ladder now, rather than when the page was loaded: before leaving a guild ladder,
+ * which deletes it when the user is its last owner. It fails with 403 when the user is no
+ * longer one of them.
+ */
+export const fetchCurrentOwners = async (
+  queryClient: QueryClient,
+  viewId: string,
+): Promise<string[]> =>
+  (
+    await queryClient.fetchQuery({
+      queryKey: viewKeys.detail(viewId),
+      queryFn: () => fetchView(viewId),
+      staleTime: 0,
+    })
+  ).owners;
 
 export const fetchViewData = <T>(viewId: string): Promise<ViewDataResponse<T>> =>
   serviceGet<ViewDataResponse<T>>(`/views/${viewId}/data`);

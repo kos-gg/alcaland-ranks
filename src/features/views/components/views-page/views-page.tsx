@@ -1,7 +1,7 @@
 import { ComponentType, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { viewKeys } from '@/features/views/api/viewQueries.ts';
+import { fetchCurrentOwners, viewKeys } from '@/features/views/api/viewQueries.ts';
 import { Plus, User, LogOut, X, ChevronDown } from 'lucide-react';
 import {
   DropdownMenu,
@@ -17,6 +17,8 @@ import { selectIsAuthenticated, selectUsername } from '@/app/authSlice.ts';
 import { logout } from '@/features/auth/authApi.ts';
 import { useViewsData } from '@/features/views/hooks/useViewsData.ts';
 import { useGame } from '@/shared/game/game.ts';
+import { ApiError } from '@/shared/api/ApiError.ts';
+import { useToast } from '@/shared/components/toaster/toast.ts';
 import { useFollowedViews } from '@/features/views/hooks/useFollowedViews.ts';
 import { View, withFollowed } from '@/features/views/model/view.ts';
 import { ViewResponse } from '@/features/views/api/view-types.ts';
@@ -45,6 +47,7 @@ export function ViewsPage({ mark, title, subtitle, copy, CreateDialog }: Readonl
   const username = useAppSelector(selectUsername);
 
   const queryClient = useQueryClient();
+  const { showError } = useToast();
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [viewToLeave, setViewToLeave] = useState<View | null>(null);
 
@@ -90,12 +93,28 @@ export function ViewsPage({ mark, title, subtitle, copy, CreateDialog }: Readonl
 
   const handleCreateClick = () => requireAuth(() => setIsCreateDialogOpen(true));
 
+  /** Leaving a guild ladder goes by its owners now: the list may be older than that. */
+  const leaveView = async (view: View) => {
+    const { id } = view.simpleView;
+    let owners: string[];
+    try {
+      owners = await fetchCurrentOwners(queryClient, id);
+    } catch (err) {
+      const isNoLongerOwner = err instanceof ApiError && err.statusCode === 403;
+      if (!isNoLongerOwner) showError('Failed to leave ladder — please try again');
+      owners = [];
+    }
+    // An admin who is no longer an owner must not go on: for them it deletes the ladder.
+    if (!username || !owners.includes(username)) {
+      queryClient.invalidateQueries({ queryKey: viewKeys.ownList() });
+    } else if (owners.length === 1) setViewToLeave(view);
+    else deleteView(id);
+  };
+
   const handleDeleteView = (viewId: string) =>
     requireAuth(() => {
       const view = views.find((v) => v.simpleView.id === viewId);
-      const isLastOwner =
-        view?.simpleView.extraArguments?.isGuild && view.simpleView.owners.length === 1;
-      if (isLastOwner) setViewToLeave(view);
+      if (view?.simpleView.extraArguments?.isGuild) leaveView(view);
       else deleteView(viewId);
     });
 

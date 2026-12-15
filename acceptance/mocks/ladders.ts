@@ -91,7 +91,10 @@ export async function mockLadderBackend<M, E>(
   const backend: LadderBackend<M, E> = {
     ladders: ladders ?? [ladder(game)],
     followed: [],
-    owners: owner === null ? ['sanxei'] : [owner],
+    owners:
+      owner === null
+        ? ['sanxei']
+        : (ladders?.find((l) => l.id === VALID_VIEW_ID)?.owners ?? [owner]),
     members,
     operationStatus: 'COMPLETED',
     membersAfterSync: null,

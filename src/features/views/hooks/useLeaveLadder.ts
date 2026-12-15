@@ -5,7 +5,7 @@ import { selectUsername } from '@/app/authSlice.ts';
 import { userRequest } from '@/shared/api/httpClient.ts';
 import { useToast } from '@/shared/components/toaster/toast.ts';
 import {
-  fetchView,
+  fetchCurrentOwners,
   OWNER_POLL_INTERVAL_MS,
   pollOperation,
   viewKeys,
@@ -27,13 +27,8 @@ export function useLeaveLadder(viewId: string, name: string) {
 
   const { mutate, isPending } = useMutation({
     mutationFn: async (isConfirmed: boolean) => {
-      // Asked again, as others may have left since the page was opened. An admin who is no
-      // longer an owner must not go on either: for them it would delete the ladder.
-      const { owners } = await queryClient.fetchQuery({
-        queryKey: detailKey,
-        queryFn: () => fetchView(viewId),
-        staleTime: 0,
-      });
+      // An admin who is no longer an owner must not go on: for them it deletes the ladder.
+      const owners = await fetchCurrentOwners(queryClient, viewId);
       if (!username || !owners.includes(username)) return;
 
       const isLastOwner = owners.length === 1;

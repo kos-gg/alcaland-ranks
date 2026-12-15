@@ -9,6 +9,7 @@ import { ToastProvider } from '@/shared/components/toaster/ToastProvider.tsx';
 import { ViewsPage } from './views-page.tsx';
 import { GameContext } from '@/shared/game/game.ts';
 import { viewKeys } from '@/features/views/api/viewQueries.ts';
+import { ApiError } from '@/shared/api/ApiError.ts';
 import authReducer from '@/app/authSlice.ts';
 import { MockViewsList, MockCreateView, makeSimpleView } from '@/app/App.mocks.tsx';
 
@@ -182,6 +183,56 @@ describe('ViewsPage', () => {
 
     expect(removeQueries).toHaveBeenCalledWith({ queryKey: viewKeys.ownList() });
     expect(removeQueries).toHaveBeenCalledWith({ queryKey: viewKeys.followed() });
+  });
+
+  describe('leaving a guild ladder', () => {
+    const guild = {
+      ...makeSimpleView('v1', 'Tsalab'),
+      owners: ['kakoshi', 'eric'],
+      extraArguments: { type: 'wow' as const, isGuild: true },
+    };
+
+    const renderGuild = async (ownersNow: () => Promise<unknown>) => {
+      fetchMocks.userRequest.mockImplementation((method: string, path: string) => {
+        if (method === 'DELETE') return Promise.resolve({ id: 'op-leave' });
+        if (path === '/views/v1') return ownersNow();
+        return Promise.resolve({ records: [guild] });
+      });
+      fetchMocks.serviceGet.mockResolvedValue({ id: 'op-leave', status: 'COMPLETED' });
+      renderViewsPage(true, 'eric');
+      await userEvent.click(await screen.findByText('Delete Tsalab'));
+    };
+
+    const left = () => fetchMocks.userRequest.mock.calls.some(([method]) => method === 'DELETE');
+
+    it('leaves it when it still has other owners', async () => {
+      await renderGuild(() => Promise.resolve({ ...guild }));
+
+      await waitFor(() => expect(left()).toBe(true));
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    });
+
+    it('asks first when the others have left since the list was loaded', async () => {
+      await renderGuild(() => Promise.resolve({ ...guild, owners: ['eric'] }));
+
+      expect(await screen.findByRole('alertdialog')).toHaveTextContent('Leave Tsalab?');
+      expect(left()).toBe(false);
+    });
+
+    it('deletes nothing when the user had already left it elsewhere', async () => {
+      await renderGuild(() => Promise.reject(new ApiError(403, 'x', 'FORBIDDEN')));
+
+      await waitFor(() => expect(fetchMocks.userRequest).toHaveBeenCalledWith('GET', '/views/v1'));
+      expect(left()).toBe(false);
+      expect(screen.queryByText(/Failed/)).not.toBeInTheDocument();
+    });
+
+    it('deletes nothing for an admin who is no longer one of its owners', async () => {
+      await renderGuild(() => Promise.resolve({ ...guild, owners: ['kakoshi'] }));
+
+      await waitFor(() => expect(fetchMocks.userRequest).toHaveBeenCalledWith('GET', '/views/v1'));
+      expect(left()).toBe(false);
+    });
   });
 
   describe('handleViewClick', () => {
