@@ -8,7 +8,7 @@ interface LeaveLadderButtonProps {
   viewName: string;
 }
 
-/** Takes the user out of the owners of a guild's ladder. */
+/** Takes the user out of the owners of a ladder. */
 export function LeaveLadderButton({ viewId, viewName }: Readonly<LeaveLadderButtonProps>) {
   const { leave, isLeaving, isConfirming, confirm, cancel } = useLeaveLadder(viewId, viewName);
 

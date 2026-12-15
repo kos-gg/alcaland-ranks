@@ -13,7 +13,7 @@ import {
 import { useGoToOwnLadders } from './useGoToOwnLadders.ts';
 
 /**
- * Takes the user out of the owners of the guild ladder they have open. Its last owner has to
+ * Takes the user out of the owners of the ladder they have open. Its last owner has to
  * confirm it, since that deletes the ladder, and is then taken to their list.
  */
 export function useLeaveLadder(viewId: string, name: string) {

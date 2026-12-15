@@ -9,7 +9,7 @@ interface LeaveLadderDialogProps {
   onClose: () => void;
 }
 
-/** Asks before the last owner of a guild's ladder leaves it, since that deletes it. */
+/** Asks before the last owner of a ladder leaves it, since that deletes it. */
 export function LeaveLadderDialog({ name, onConfirm, onClose }: Readonly<LeaveLadderDialogProps>) {
   return (
     <Dialog.Root open onOpenChange={(open) => !open && onClose()}>

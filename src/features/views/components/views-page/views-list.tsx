@@ -12,7 +12,7 @@ import {
 import './views-list.css';
 import { useAppSelector } from '@/app/hooks.ts';
 import { selectUsername } from '@/app/authSlice.ts';
-import { View } from '@/features/views/model/view.ts';
+import { isShared, View } from '@/features/views/model/view.ts';
 import { Pager, Pagination } from '@/features/views/components/shared/pager.tsx';
 import { useToast } from '@/shared/components/toaster/toast.ts';
 
@@ -104,7 +104,7 @@ export function ViewsList({
         const isDeleting = view.status === 'deleting';
         const isDisabled = isPending || isDeleting || view.status === 'unfollowing';
         const isLast = index === views.length - 1;
-        const isGuild = view.simpleView.extraArguments?.isGuild ?? false;
+        const isLeft = isShared(view.simpleView);
         const { owners } = view.simpleView;
         const characterCount = view.simpleView.entitiesIds.length;
 
@@ -130,7 +130,7 @@ export function ViewsList({
 
                 {isPending && <p className="view-row-description">Synchronizing with server...</p>}
                 {isDeleting && (
-                  <p className="view-row-description">{isGuild ? 'Leaving...' : 'Deleting...'}</p>
+                  <p className="view-row-description">{isLeft ? 'Leaving...' : 'Deleting...'}</p>
                 )}
 
                 {view.status === 'unfollowing' && (
@@ -180,15 +180,15 @@ export function ViewsList({
                   className="view-row-delete-btn"
                   title={
                     pendingViews || !!deletingViewId
-                      ? `Cannot ${isGuild ? 'leave' : 'delete'} while syncing`
-                      : isGuild
+                      ? `Cannot ${isLeft ? 'leave' : 'delete'} while syncing`
+                      : isLeft
                         ? 'Leave ladder'
                         : 'Delete view'
                   }
                   disabled={pendingViews || !!deletingViewId}
                   onClick={() => onDeleteView(view.simpleView.id)}
                 >
-                  {isGuild ? (
+                  {isLeft ? (
                     <LogOut className="view-row-menu-icon" />
                   ) : (
                     <Trash2 className="view-row-menu-icon" />

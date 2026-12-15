@@ -270,6 +270,23 @@ describe('ViewsList', () => {
     });
   });
 
+  describe('a ladder of several owners', () => {
+    it('is left rather than deleted, and deleted by its only owner', () => {
+      renderList([
+        makeView('v1', 'Squad', 'synced', ['kakoshi', 'testuser']),
+        makeView('v2', 'Mine'),
+      ]);
+
+      expect(screen.getAllByTitle('Leave ladder')).toHaveLength(1);
+      expect(screen.getAllByTitle('Delete view')).toHaveLength(1);
+    });
+
+    it('says it is leaving while the operation runs', () => {
+      renderList([makeView('v1', 'Squad', 'deleting', ['kakoshi', 'testuser'])]);
+      expect(screen.getByText('Leaving...')).toBeInTheDocument();
+    });
+  });
+
   describe('paging', () => {
     it('shows no pager when the server returned everything on one page', () => {
       renderList([makeView('v1', 'My Ladder')], {

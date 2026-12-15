@@ -20,7 +20,7 @@ import { useGame } from '@/shared/game/game.ts';
 import { ApiError } from '@/shared/api/ApiError.ts';
 import { useToast } from '@/shared/components/toaster/toast.ts';
 import { useFollowedViews } from '@/features/views/hooks/useFollowedViews.ts';
-import { View, withFollowed } from '@/features/views/model/view.ts';
+import { isShared, View, withFollowed } from '@/features/views/model/view.ts';
 import { ViewResponse } from '@/features/views/api/view-types.ts';
 import { LeaveLadderDialog } from '@/features/views/components/shared/leave-ladder-dialog.tsx';
 import { LadderListCopy, ViewsList } from './views-list.tsx';
@@ -93,7 +93,7 @@ export function ViewsPage({ mark, title, subtitle, copy, CreateDialog }: Readonl
 
   const handleCreateClick = () => requireAuth(() => setIsCreateDialogOpen(true));
 
-  /** Leaving a guild ladder goes by its owners now: the list may be older than that. */
+  /** Leaving a ladder goes by its owners now: the list may be older than that. */
   const leaveView = async (view: View) => {
     const { id } = view.simpleView;
     let owners: string[];
@@ -114,7 +114,7 @@ export function ViewsPage({ mark, title, subtitle, copy, CreateDialog }: Readonl
   const handleDeleteView = (viewId: string) =>
     requireAuth(() => {
       const view = views.find((v) => v.simpleView.id === viewId);
-      if (view?.simpleView.extraArguments?.isGuild) leaveView(view);
+      if (view && isShared(view.simpleView)) leaveView(view);
       else deleteView(viewId);
     });
 
