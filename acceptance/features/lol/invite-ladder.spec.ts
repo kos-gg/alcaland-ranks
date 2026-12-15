@@ -34,7 +34,7 @@ test.describe('League of Legends: inviting to a ladder', () => {
     backend.invitation = 'invite-token';
 
     await page.goto(`/lol/${VALID_VIEW_ID}?invite=invite-token`);
-    await expect(page.getByRole('dialog', { name: 'Own My Ladder?' })).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Invited to My Ladder' })).toBeVisible();
     await page.getByRole('button', { name: 'Accept' }).click();
 
     await expect(page.getByText("You're now an owner of My Ladder")).toBeVisible();

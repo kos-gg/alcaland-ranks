@@ -41,7 +41,9 @@ export function AcceptInvitationDialog({
           }}
         >
           <div className="dialog-header">
-            <Dialog.Title className="dialog-title">Own {viewName}?</Dialog.Title>
+            <Dialog.Title className="dialog-title">
+              Invited to {viewName.charAt(0).toUpperCase() + viewName.slice(1)}
+            </Dialog.Title>
             <Dialog.Close className="dialog-close-btn" aria-label="Close">
               <X size={20} />
             </Dialog.Close>

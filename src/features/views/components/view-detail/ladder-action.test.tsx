@@ -209,7 +209,7 @@ describe('LadderAction', () => {
     mockCreate.mockResolvedValue({ id: 'op-accept' });
     renderButton('?queue=flex&invite=tok');
 
-    const dialog = await screen.findByRole('dialog', { name: 'Own Tsalab?' });
+    const dialog = await screen.findByRole('dialog', { name: 'Invited to Tsalab' });
     expect(dialog).toHaveTextContent("You've been invited to be an owner of Tsalab.");
     await userEvent.click(screen.getByRole('button', { name: 'Accept' }));
 
