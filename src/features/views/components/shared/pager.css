@@ -8,8 +8,12 @@
   background: rgba(255, 255, 255, 0.015);
 }
 
-.pager-range {
+.pager-label {
+  font-size: 0.75rem;
   color: var(--ink-3);
+}
+
+.pager-range {
   white-space: nowrap;
 }
 
@@ -75,7 +79,7 @@
   }
 
   /* No room for the word beside the range and the buttons; the select keeps it as its name. */
-  .pager-size .eyebrow {
+  .pager-size .pager-label {
     position: absolute;
     width: 1px;
     height: 1px;

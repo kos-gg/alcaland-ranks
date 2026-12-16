@@ -93,6 +93,7 @@
 /* Shared by Rankings and Best runs. */
 .expanded-section-title {
   margin-bottom: 0.625rem;
+  font-family: var(--font-ui);
   font-size: 0.8125rem;
   font-weight: 600;
   color: var(--ink-2);

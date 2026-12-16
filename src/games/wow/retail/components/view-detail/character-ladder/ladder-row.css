@@ -257,13 +257,10 @@
   margin-left: 0.375rem;
 }
 
+/* A gain reads as the rank changes beside it: a small figure in the colour of going up. */
 .score-improvement {
   font-size: 0.6875rem;
-  font-weight: 500;
   color: var(--up);
-  background: rgba(74, 222, 128, 0.1);
-  padding: 0.0625rem 0.3125rem;
-  border-radius: var(--rad-sm);
   white-space: nowrap;
 }
 
@@ -325,11 +322,11 @@
   }
 
   .rank-number {
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
   }
 
   .ladder-position-change {
-    font-size: 0.5rem;
+    font-size: 0.625rem;
   }
 
   .class-icon {
@@ -379,11 +376,19 @@
     font-size: 0.8125rem;
   }
 
+  /* Under its figure rather than beside it: beside, it only fits at an unreadable size. */
+  .ladder-ilvl,
+  .ladder-score {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .ladder-ilvl .ladder-ilvl-gain,
   .ladder-score .ladder-score-gain {
-    margin-left: 0.125rem;
-    padding: 0 0.125rem;
-    font-size: 0.40625rem;
+    grid-column: 1;
+    justify-self: end;
+    margin-left: 0;
+    font-size: 0.625rem;
+    line-height: 1.1;
   }
 
   /* The row still opens on a tap; the chevron has no room. */
