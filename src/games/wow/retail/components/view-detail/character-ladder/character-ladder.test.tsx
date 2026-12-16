@@ -13,8 +13,6 @@ vi.mock('./ladder-row.tsx', () => ({
   ),
 }));
 
-vi.mock('@/games/wow/retail/assets/keystone.webp', () => ({ default: 'keystone.webp' }));
-
 const makeProfile = (id: number, name: string, score: number): WowProfile => ({
   id,
   name,
@@ -71,10 +69,10 @@ describe('CharacterLadder', () => {
     renderLadder([makeProfile(1, 'Arthas', 3000)]);
     expect(screen.getByTestId('ladder-row-1')).toBeInTheDocument();
 
-    await userEvent.click(screen.getByText('Ladder'));
+    await userEvent.click(screen.getByRole('button', { name: 'Ladder' }));
     expect(screen.queryByTestId('ladder-row-1')).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByText('Ladder'));
+    await userEvent.click(screen.getByRole('button', { name: 'Ladder' }));
     expect(screen.getByTestId('ladder-row-1')).toBeInTheDocument();
   });
 
@@ -146,7 +144,7 @@ describe('CharacterLadder — paging', () => {
     renderLadder(makeLadder(15));
     expect(screen.getByRole('navigation', { name: 'Ladder pages' })).toBeInTheDocument();
 
-    await userEvent.click(screen.getByText('Ladder'));
+    await userEvent.click(screen.getByRole('button', { name: 'Ladder' }));
 
     expect(screen.queryByTestId('ladder-row-1')).not.toBeInTheDocument();
     expect(screen.queryByRole('navigation', { name: 'Ladder pages' })).not.toBeInTheDocument();
@@ -264,10 +262,10 @@ describe('CharacterLadder — sorting', () => {
   it('sorts by item level, highest first, then flips', async () => {
     renderLadder(ladder);
 
-    await userEvent.click(screen.getByRole('button', { name: 'iLvl' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Item level' }));
     expect(rowTexts()).toEqual(['#2 Uther', '#3 Thrall', '#1 Arthas']);
 
-    await userEvent.click(screen.getByRole('button', { name: /^iLvl/ }));
+    await userEvent.click(screen.getByRole('button', { name: /^Item level/ }));
     expect(rowTexts()).toEqual(['#1 Arthas', '#3 Thrall', '#2 Uther']);
   });
 

@@ -4,6 +4,8 @@ import './sort-header.css';
 
 interface SortHeaderProps<K extends string> {
   label: string;
+  /** What it says where there is no room for the label, on a phone. */
+  shortLabel?: string;
   sortKey: K;
   sort: ColumnSort<K>;
   onSort: (key: K) => void;
@@ -13,6 +15,7 @@ interface SortHeaderProps<K extends string> {
 /** A column header that sorts the ladder by its column: ↕ says it can, ↓ or ↑ that it does. */
 export function SortHeader<K extends string>({
   label,
+  shortLabel,
   sortKey,
   sort,
   onSort,
@@ -29,7 +32,16 @@ export function SortHeader<K extends string>({
       onClick={() => onSort(sortKey)}
     >
       <Arrow className="ladder-sort-arrow" aria-hidden={true} />
-      {label}
+      {shortLabel ? (
+        <>
+          <span className="ladder-sort-label">{label}</span>
+          <span className="ladder-sort-label-short" aria-hidden={true}>
+            {shortLabel}
+          </span>
+        </>
+      ) : (
+        label
+      )}
       {/* The ladder is a list, not a table, so aria-sort is not available. */}
       {active && (
         <span className="sr-only">

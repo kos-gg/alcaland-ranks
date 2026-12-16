@@ -17,11 +17,6 @@ vi.mock('@/games/wow/class-images.ts', () => ({
   getClassImageKey: () => 'warrior',
 }));
 
-vi.mock('@/games/wow/race-images.ts', () => ({
-  RACE_IMAGES: { nightelf: 'nightelf.png' } as Record<string, string>,
-  getRaceImageKey: (race: string) => race.toLowerCase().replace(/\s+/g, ''),
-}));
-
 const makeProfile = (overrides: Partial<WowProfile> = {}): WowProfile => ({
   id: 1,
   name: 'Arthas',
@@ -183,7 +178,7 @@ describe('LadderRow', () => {
     expect(screen.getByText('<De Tardes>')).toBeInTheDocument();
   });
 
-  it('says "No guild" when the character has none', () => {
+  it('shows no guild line when the character has none', () => {
     render(
       <LadderRow
         onShowRun={() => {}}
@@ -194,36 +189,7 @@ describe('LadderRow', () => {
         season={null}
       />,
     );
-    expect(screen.getByText('No guild')).toBeInTheDocument();
     expect(screen.queryByText(/^<.*>$/)).not.toBeInTheDocument();
-  });
-
-  it('shows the race icon when an image exists for the race', () => {
-    render(
-      <LadderRow
-        onShowRun={() => {}}
-        gained={0}
-        index={0}
-        character={makeProfile({ race: 'Night Elf' })}
-        cachedCharacters={[]}
-        season={null}
-      />,
-    );
-    expect(screen.getByAltText('Night Elf')).toHaveAttribute('src', 'nightelf.png');
-  });
-
-  it('shows no race icon when there is no image for the race', () => {
-    render(
-      <LadderRow
-        onShowRun={() => {}}
-        gained={0}
-        index={0}
-        character={makeProfile({ race: 'Human' })}
-        cachedCharacters={[]}
-        season={null}
-      />,
-    );
-    expect(screen.queryByAltText('Human')).not.toBeInTheDocument();
   });
 
   it('shows the score gained since the last update in its own column', () => {

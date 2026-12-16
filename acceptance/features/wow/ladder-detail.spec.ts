@@ -29,7 +29,7 @@ test.describe('WoW ladder detail', () => {
   test('renders the character ladder and dungeon grid', async ({ page }) => {
     await page.goto(`/wow/${VALID_VIEW_ID}`);
 
-    await expect(page.getByText('Ladder', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Ladder', exact: true })).toBeVisible();
     await expect(page.getByText('Arthas').first()).toBeVisible();
     await expect(page.getByText('Siege of Boralus')).toBeVisible();
   });

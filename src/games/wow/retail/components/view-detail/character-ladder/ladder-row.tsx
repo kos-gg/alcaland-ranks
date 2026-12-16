@@ -1,5 +1,6 @@
 import './ladder-row.css';
 import { memo, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { WowProfile, Season } from '@/games/wow/retail/api/wow-types.ts';
 import { EntityStatus } from '@/features/views/hooks/useSaveEntities.ts';
 import { PendingStatus } from '@/features/views/components/shared/pending-status.tsx';
@@ -9,7 +10,6 @@ import { LadderRowExpanded } from './ladder-row-expanded.tsx';
 import { getScoreClass, getScoreTier } from '@/games/wow/retail/utils.ts';
 import { CLASS_IMAGES, getClassImageKey } from '@/games/wow/class-images.ts';
 import { getClassSlug } from '@/games/wow/class-colors.ts';
-import { RACE_IMAGES, getRaceImageKey } from '@/games/wow/race-images.ts';
 
 interface LadderRowProps {
   index: number;
@@ -40,7 +40,6 @@ export const LadderRow = memo(function LadderRow({
 
   const showPositionChange =
     !isSyncing && hasHistoricalData && positionChange !== null && positionChange !== 0;
-  const raceImage = RACE_IMAGES[getRaceImageKey(character.race)];
   const cachedCharacter = cachedIndex !== -1 ? cachedCharacters[cachedIndex] : undefined;
   // Compared as shown, whole levels, so 672.4 after 672.0 is no gain. A drop counts as none:
   // it is a swap, not lost gear.
@@ -87,14 +86,6 @@ export const LadderRow = memo(function LadderRow({
                 className={`class-icon ${getClassSlug(character.class)}`}
               />
             )}
-            {!isSyncing && raceImage && (
-              <img
-                src={raceImage}
-                alt={character.race}
-                title={character.race}
-                className="race-icon"
-              />
-            )}
           </div>
 
           <div className="ladder-character-info">
@@ -108,21 +99,17 @@ export const LadderRow = memo(function LadderRow({
                 </span>
               )}
             </div>
-            {/* Name, then guild, then realm: as the Forever ladder reads. Always a guild
-                line, so every row has the same height. */}
-            {!isSyncing &&
-              (character.guild ? (
-                <p className="ladder-character-guild">&lt;{character.guild}&gt;</p>
-              ) : (
-                <p className="ladder-character-guild ladder-character-guild--none">No guild</p>
-              ))}
+            {/* Realm and region under the name, as the design reads, then the guild. */}
             {!isSyncing && (
-              <div className="ladder-character-meta">
-                <span className="ladder-character-realm">{character.realm}</span>
-                <span className={`ladder-region-badge ${character.region}`}>
-                  {character.region === 'us' ? 'NA' : character.region.toUpperCase()}
+              <p className="ladder-character-meta">
+                <span className="ladder-character-realm">
+                  {character.realm} (
+                  {character.region === 'us' ? 'NA' : character.region.toUpperCase()})
                 </span>
-              </div>
+                {character.guild && (
+                  <span className="ladder-character-guild">&lt;{character.guild}&gt;</span>
+                )}
+              </p>
             )}
           </div>
 
@@ -166,10 +153,20 @@ export const LadderRow = memo(function LadderRow({
                 {gained > 0 ? `+${gained}` : '0'}
               </span>
             )}
+            {/* New since the last update: nothing to compare. */}
+            {!isSyncing && hasHistoricalData && !cachedCharacter && (
+              <span className="ladder-gained-value num" title="New on the ladder">
+                –
+              </span>
+            )}
           </div>
         </button>
 
-        {!isSyncing && <CharacterMenu character={character} />}
+        <div className="ladder-row-actions">
+          {!isSyncing && <CharacterMenu character={character} />}
+          {/* Says the row opens; the whole row is the button. */}
+          <ChevronDown className="ladder-row-chevron" aria-hidden={true} />
+        </div>
       </div>
 
       {isExpanded && character.mythicPlusRanks && (

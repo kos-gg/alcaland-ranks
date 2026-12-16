@@ -1,5 +1,4 @@
 import { ChevronDown, ChevronUp } from 'lucide-react';
-import keystone from '@/games/wow/retail/assets/keystone.webp';
 import './character-ladder.css';
 import { memo, ReactNode, useMemo, useState } from 'react';
 import { WowProfile, Season } from '@/games/wow/retail/api/wow-types.ts';
@@ -12,7 +11,7 @@ import { Pager } from '@/features/views/components/shared/pager.tsx';
 import { passesPicks } from '@/features/views/model/picks.ts';
 import { matchesName } from '@/features/views/model/name-search.ts';
 import { NameSearch } from '@/features/views/components/shared/name-search.tsx';
-import { LadderToolbar } from '@/games/wow/components/ladder-toolbar.tsx';
+import { ClearFilters } from '@/features/views/components/shared/clear-filters.tsx';
 import { LadderNoResults } from '@/games/wow/components/ladder-no-results.tsx';
 import { IconFilter } from '@/games/wow/components/icon-filter.tsx';
 import { SortHeader } from '@/games/wow/components/sort-header.tsx';
@@ -98,29 +97,29 @@ export const CharacterLadder = memo(function CharacterLadder({
 
   return (
     <div className="ladder-card">
-      {/* The toggle stretches over the whole header, so a click anywhere on it folds the
-          ladder; the filters and search sit above it and take their own clicks. */}
+      {/* The chevron is the toggle, and it stretches over the whole header, so a click anywhere
+          on it folds the ladder; the filters, search and Sync sit above it and take their own
+          clicks. */}
       <div className="ladder-header">
         <button
           type="button"
           className="ladder-header-toggle"
+          aria-label="Ladder"
           aria-expanded={isLadderOpen}
           onClick={() => setIsLadderOpen((wasOpen) => !wasOpen)}
         >
-          <span className="ladder-title">
-            <img src={keystone} alt="" aria-hidden={true} className="keystone-icon" />
-            Ladder
-          </span>
+          {isLadderOpen ? (
+            <ChevronUp className="chevron-icon ladder-header-chevron" aria-hidden={true} />
+          ) : (
+            <ChevronDown className="chevron-icon ladder-header-chevron" aria-hidden={true} />
+          )}
         </button>
-        {/* The class filters the dungeons too, so it stays when the ladder is folded. */}
-        <LadderToolbar
-          search={
-            isLadderOpen && (
-              <NameSearch label="Search character" value={search} onChange={filterBy(setSearch)} />
-            )
-          }
-          onClear={pickedClasses.length > 0 ? () => filterBy(onPickClasses)([]) : null}
-        >
+        {/* Search, then the class filter, as the design reads. The class filters the dungeons too,
+            so it stays when the ladder is folded. */}
+        <div className="ladder-header-controls">
+          {isLadderOpen && (
+            <NameSearch label="Search character" value={search} onChange={filterBy(setSearch)} />
+          )}
           <IconFilter
             label="Class"
             options={classes}
@@ -128,21 +127,19 @@ export const CharacterLadder = memo(function CharacterLadder({
             picked={pickedClasses}
             onChange={filterBy(onPickClasses)}
           />
-        </LadderToolbar>
+          {pickedClasses.length > 0 && <ClearFilters onClear={() => filterBy(onPickClasses)([])} />}
+        </div>
         {syncControl && <div className="ladder-header-sync">{syncControl}</div>}
-        {isLadderOpen ? (
-          <ChevronUp className="chevron-icon ladder-header-chevron" aria-hidden={true} />
-        ) : (
-          <ChevronDown className="chevron-icon ladder-header-chevron" aria-hidden={true} />
-        )}
       </div>
 
       {isLadderOpen && (
         <>
           <div className="ladder-cols">
-            <span className="eyebrow">Character</span>
+            <span className="eyebrow ladder-col-rank">Rank</span>
+            <span className="eyebrow ladder-col-character">Character</span>
             <SortHeader
-              label="iLvl"
+              label="Item level"
+              shortLabel="iLvl"
               sortKey="ilvl"
               sort={sort}
               onSort={sortBy}
@@ -156,7 +153,8 @@ export const CharacterLadder = memo(function CharacterLadder({
               className="ladder-col-score"
             />
             <SortHeader
-              label="Gained"
+              label="Since last update"
+              shortLabel="Gained"
               sortKey="gained"
               sort={sort}
               onSort={sortBy}
