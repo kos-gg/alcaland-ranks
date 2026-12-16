@@ -99,16 +99,14 @@ export const LadderRow = memo(function LadderRow({
                 </span>
               )}
             </div>
-            {/* Realm and region under the name, as the design reads, then the guild. */}
+            {/* Name, then guild, then realm and region. */}
+            {!isSyncing && character.guild && (
+              <p className="ladder-character-guild">&lt;{character.guild}&gt;</p>
+            )}
             {!isSyncing && (
-              <p className="ladder-character-meta">
-                <span className="ladder-character-realm">
-                  {character.realm} (
-                  {character.region === 'us' ? 'NA' : character.region.toUpperCase()})
-                </span>
-                {character.guild && (
-                  <span className="ladder-character-guild">&lt;{character.guild}&gt;</span>
-                )}
+              <p className="ladder-character-realm">
+                {character.realm} (
+                {character.region === 'us' ? 'NA' : character.region.toUpperCase()})
               </p>
             )}
           </div>

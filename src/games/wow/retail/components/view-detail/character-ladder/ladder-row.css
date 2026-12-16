@@ -147,9 +147,16 @@
   flex-shrink: 0;
 }
 
+/* As tall as a name, a guild and a realm, so a row without a guild is no shorter. */
 .ladder-character-info {
+  --name-line: calc(1.1875rem * 1.2);
+  --meta-line: calc(0.8125rem * 1.35);
   flex: 1;
   min-width: 0;
+  min-height: calc(var(--name-line) + 2 * var(--meta-line));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .ladder-character-name-row {
@@ -186,24 +193,17 @@
   width: 0.5rem;
 }
 
-.ladder-character-meta {
-  display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  min-width: 0;
+.ladder-character-guild,
+.ladder-character-realm {
   font-size: 0.8125rem;
+  line-height: 1.35;
   color: var(--ink-3);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .ladder-character-realm {
-  flex-shrink: 0;
-}
-
-.ladder-character-guild {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
   color: var(--ink-4);
 }
 
@@ -361,20 +361,14 @@
     width: 0.25rem;
   }
 
-  .ladder-character-meta {
-    font-size: 0.625rem;
-    overflow: hidden;
-  }
-
+  .ladder-character-guild,
   .ladder-character-realm {
-    flex-shrink: 1;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    font-size: 0.625rem;
   }
 
-  /* No room for the guild on a phone. */
-  .ladder-character-guild {
-    display: none;
+  .ladder-character-info {
+    --name-line: calc(0.9375rem * 1.2);
+    --meta-line: calc(0.625rem * 1.35);
   }
 
   .ladder-ilvl-value {
