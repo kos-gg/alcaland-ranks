@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { WowProfile } from '@/games/wow/retail/api/wow-types.ts';
 import { CLASS_TEXT_COLORS, getClassSlug } from '@/games/wow/class-colors.ts';
+import { CLASS_IMAGES, getClassImageKey } from '@/games/wow/class-images.ts';
 import { SPEC_IMAGES, getSpecImageKey, getSpecName } from '@/games/wow/spec-images.ts';
 import { RankingRow } from './ranking-row.tsx';
 import './rankings-table.css';
@@ -62,6 +63,7 @@ export function RankingsTable({ character, cachedProfile }: Readonly<RankingsTab
             <RankingRow
               label={character.class}
               color={classColor}
+              icon={CLASS_IMAGES[getClassImageKey(character.class)]}
               ranks={character.mythicPlusRanks.class}
               before={cachedProfile?.mythicPlusRanks.class}
             />
