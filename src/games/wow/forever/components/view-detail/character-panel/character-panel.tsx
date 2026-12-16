@@ -20,7 +20,7 @@ export function CharacterPanel({ id, character }: Readonly<CharacterPanelProps>)
     <div id={id} className="character-panel">
       <div className="character-panel-layout">
         <div>
-          <h3 className="character-panel-title eyebrow">PvP</h3>
+          <h3 className="character-panel-title">PvP</h3>
           {hasPvpToShow(character.pvp) ? (
             <PvpStanding character={character} pvp={character.pvp} />
           ) : (
@@ -30,11 +30,11 @@ export function CharacterPanel({ id, character }: Readonly<CharacterPanelProps>)
           )}
         </div>
         <div>
-          <h3 className="character-panel-title eyebrow">Professions</h3>
+          <h3 className="character-panel-title">Professions</h3>
           <Professions character={character} />
         </div>
         <div className="character-panel-equipment">
-          <h3 className="character-panel-title eyebrow">Equipment</h3>
+          <h3 className="character-panel-title">Equipment</h3>
           {character.items ? (
             <EquipmentSheet
               name={name}
@@ -50,11 +50,11 @@ export function CharacterPanel({ id, character }: Readonly<CharacterPanelProps>)
           )}
         </div>
         <div className="character-panel-stats">
-          <h3 className="character-panel-title eyebrow">Stats</h3>
+          <h3 className="character-panel-title">Stats</h3>
           <CharacterStats character={character} />
         </div>
         <div className="character-panel-talents">
-          <h3 className="character-panel-title eyebrow">Talents</h3>
+          <h3 className="character-panel-title">Talents</h3>
           <TalentTrees character={character} />
         </div>
       </div>

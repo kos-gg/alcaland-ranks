@@ -59,12 +59,16 @@
   }
 }
 
-/* A section's name, and a rule from it to the section's edge. */
+/* A section's name, in gold as the game heads its own panes, a step above the stat
+   groups' names, and a rule from it to the section's edge. */
 .character-panel-title {
   display: flex;
   align-items: center;
   gap: 0.75rem;
   margin-bottom: 0.875rem;
+  font-size: 1.125rem;
+  font-weight: 400;
+  color: var(--gold);
 }
 
 .character-panel-title::after {
