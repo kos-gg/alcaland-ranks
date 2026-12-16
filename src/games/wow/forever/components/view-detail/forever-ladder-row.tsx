@@ -129,31 +129,25 @@ export function ForeverLadderRow({ position, entry }: Readonly<ForeverLadderRowP
               +{levelGain}
             </span>
           )}
-          {/* A glance only: the amounts are in its tooltip, on hover. With no level left to
-            gain, the bar stays full, in gold. */}
-          <span className="forever-level-xp" aria-hidden>
-            <span className="forever-level-xp-track">
-              <span
-                className={`forever-level-xp-fill${progress ? '' : ' forever-level-xp-fill--max'}`}
-                style={{ width: progress ? `${progress.fraction * 100}%` : '100%' }}
-              />
+          {/* A glance only: the amounts are in its tooltip, on hover. */}
+          {progress && (
+            <span className="forever-level-xp" aria-hidden>
+              <span className="forever-level-xp-track">
+                <span
+                  className="forever-level-xp-fill"
+                  style={{ width: `${progress.fraction * 100}%` }}
+                />
+              </span>
+              <span className="forever-level-xp-tooltip game-tooltip">
+                <span className="forever-level-xp-amount">
+                  {formatXp(progress.experience)} / {formatXp(progress.required)} XP
+                </span>
+                <span>
+                  {formatXp(progress.required - progress.experience)} to level {character.level + 1}
+                </span>
+              </span>
             </span>
-            <span className="forever-level-xp-tooltip game-tooltip">
-              {progress ? (
-                <>
-                  <span className="forever-level-xp-amount">
-                    {formatXp(progress.experience)} / {formatXp(progress.required)} XP
-                  </span>
-                  <span>
-                    {formatXp(progress.required - progress.experience)} to level{' '}
-                    {character.level + 1}
-                  </span>
-                </>
-              ) : (
-                <span className="forever-level-xp-amount">Max level</span>
-              )}
-            </span>
-          </span>
+          )}
         </div>
 
         {open ? (

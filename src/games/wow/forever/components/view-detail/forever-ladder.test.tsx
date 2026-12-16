@@ -456,15 +456,12 @@ describe('ForeverLadder', () => {
     expect(screen.getByTitle('Gained last 24h')).toHaveTextContent('+6');
   });
 
-  it('fills the experience bar of a character at max level, in gold', () => {
+  it('shows no experience bar for a character at max level', () => {
     render(
       <ForeverLadder characters={[character('Daxan', 60)]} cachedCharacters={[]} pending={[]} />,
     );
 
-    expect(within(rowOf('Daxan')).getByText('Max level')).toBeInTheDocument();
-    expect(rowOf('Daxan').querySelector('.forever-level-xp-fill--max')).toHaveStyle({
-      width: '100%',
-    });
+    expect(rowOf('Daxan').querySelector('.forever-level-xp')).not.toBeInTheDocument();
   });
 
   it("shows the race art for the character's gender", () => {

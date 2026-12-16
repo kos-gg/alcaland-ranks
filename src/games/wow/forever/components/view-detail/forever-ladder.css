@@ -348,10 +348,6 @@ button.forever-row:hover {
   background: var(--xp);
 }
 
-.forever-level-xp-fill--max {
-  background: var(--beacon);
-}
-
 .forever-level-xp-tooltip {
   display: none;
   position: absolute;
