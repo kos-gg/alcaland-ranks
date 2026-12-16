@@ -1,5 +1,5 @@
 import { CLASS_IMAGES, getClassImageKey } from '@/games/wow/class-images.ts';
-import { getScoreClass } from '@/games/wow/retail/utils.ts';
+import { formatRankChange, getScoreClass } from '@/games/wow/retail/utils.ts';
 import './example-ladder.css';
 
 interface ExampleRow {
@@ -9,6 +9,7 @@ interface ExampleRow {
   score: number;
   /** Places moved since the last update: up is positive. */
   moved: number;
+  /** M+ score gained in the last 24 hours. */
   gained: number;
 }
 
@@ -82,7 +83,7 @@ export function ExampleLadder() {
                 className={`example-ladder-moved example-ladder-moved--${row.moved > 0 ? 'up' : 'down'}`}
                 aria-hidden={true}
               >
-                {row.moved === 0 ? '' : `${row.moved > 0 ? '▲' : '▼'}${Math.abs(row.moved)}`}
+                {row.moved === 0 ? '' : formatRankChange(row.moved)}
               </span>
               <span className="sr-only">{movedLabel(row.moved)}</span>
             </span>
@@ -98,10 +99,9 @@ export function ExampleLadder() {
             <span className={`example-ladder-score num ${getScoreClass(row.score)}`}>
               {row.score.toLocaleString('en')}
             </span>
-            <span
-              className={`example-ladder-gained num${row.gained > 0 ? ' example-ladder-gained--up' : ''}`}
-            >
-              {row.gained > 0 ? `+${row.gained}` : '0'}
+            {/* Beside the score it adds to, as on a real ladder; its slot stays when there is none. */}
+            <span className="example-ladder-gained num" title="Gained last 24h">
+              {row.gained > 0 && `+${row.gained}`}
             </span>
           </li>
         ))}
