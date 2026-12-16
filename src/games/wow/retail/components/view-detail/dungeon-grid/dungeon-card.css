@@ -17,8 +17,8 @@
 
 .dungeon-header-thumb {
   position: relative;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 2.5rem;
+  height: 2.5rem;
   border-radius: var(--rad-sm);
   overflow: hidden;
   flex-shrink: 0;
@@ -34,11 +34,10 @@
 
 .dungeon-title {
   font-family: var(--font-display);
-  font-size: 1.125rem;
+  font-size: 1.1875rem;
   font-weight: 600;
   color: var(--ink);
-  letter-spacing: 0.02em;
-  line-height: 1.15;
+  line-height: 1.1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -47,11 +46,8 @@
 
 .dungeon-header-thumb-name {
   font-family: var(--font-data);
-  font-size: 1rem;
-  font-weight: 500;
-  color: var(--ink-4);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: 0.75rem;
+  color: var(--ink-3);
   margin-left: auto;
   flex-shrink: 0;
 }

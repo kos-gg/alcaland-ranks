@@ -1,5 +1,5 @@
 import './dungeon-grid.css';
-import { memo, useMemo } from 'react';
+import { memo, useId, useMemo } from 'react';
 import { MythicPlusRun, WowProfile, Season } from '@/games/wow/retail/api/wow-types.ts';
 import { passesPicks } from '@/features/views/model/picks.ts';
 import { CharacterDungeonScore, DungeonCard, ShownRun } from './dungeon-card.tsx';
@@ -42,6 +42,7 @@ export const DungeonGrid = memo(function DungeonGrid({
   shownRun,
   onRunShown,
 }: Readonly<DungeonGridProps>) {
+  const titleId = useId();
   const dungeonData = useMemo(
     () =>
       season.dungeons.map((dungeon) => {
@@ -59,19 +60,27 @@ export const DungeonGrid = memo(function DungeonGrid({
   );
 
   return (
-    <div className="dungeon-grid">
-      {dungeonData.map(({ dungeon, characterScores, winningRun }) => (
-        <DungeonCard
-          // A new filter starts from its first page.
-          key={`${dungeon.dungeonId}-${pickedClasses.join()}`}
-          dungeon={dungeon}
-          characterScores={characterScores}
-          winningRun={winningRun}
-          cachedProfiles={cachedProfiles}
-          shownRun={shownRun?.shortName === dungeon.shortName ? shownRun : null}
-          onRunShown={onRunShown}
-        />
-      ))}
-    </div>
+    <section className="dungeon-section" aria-labelledby={titleId}>
+      <div className="dungeon-section-head">
+        <h2 id={titleId} className="dungeon-section-title">
+          Dungeons
+        </h2>
+        <p className="dungeon-section-note">Each character's best run, best first</p>
+      </div>
+      <div className="dungeon-grid">
+        {dungeonData.map(({ dungeon, characterScores, winningRun }) => (
+          <DungeonCard
+            // A new filter starts from its first page.
+            key={`${dungeon.dungeonId}-${pickedClasses.join()}`}
+            dungeon={dungeon}
+            characterScores={characterScores}
+            winningRun={winningRun}
+            cachedProfiles={cachedProfiles}
+            shownRun={shownRun?.shortName === dungeon.shortName ? shownRun : null}
+            onRunShown={onRunShown}
+          />
+        ))}
+      </div>
+    </section>
   );
 });

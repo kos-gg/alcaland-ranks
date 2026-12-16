@@ -10,9 +10,10 @@
 }
 
 .dungeon-cols {
-  padding: 0.5rem 0.875rem;
+  padding: 0.5rem 0.875rem 0.375rem;
   border-bottom: 1px solid var(--rule);
-  background: rgba(255, 255, 255, 0.015);
+  font-size: 0.75rem;
+  color: var(--ink-3);
 }
 
 .dungeon-cols > span:not(:first-child) {
@@ -76,42 +77,55 @@
   min-width: 0;
 }
 
-.crown-icon {
-  width: 0.875rem;
-  height: 0.875rem;
-  color: var(--gold);
+.crown-slot {
+  width: 1rem;
   flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+
+.crown-icon {
+  width: 0.9375rem;
+  height: 0.9375rem;
+  color: var(--gold);
+  fill: var(--gold);
 }
 
 .spec-icon {
-  width: 1.5rem;
-  height: 1.5rem;
-  border-radius: 3px;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 5px;
   object-fit: cover;
   flex-shrink: 0;
   box-shadow: 0 0 0 1px var(--rule);
 }
 
 .character-run-name {
-  font-weight: 500;
+  font-weight: 600;
   font-size: 0.875rem;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.character-run-score-cell {
+/* Score with what it gained under it; time with how far under or over the timer. */
+.character-run-score-cell,
+.character-run-time {
   display: flex;
-  align-items: baseline;
-  justify-content: flex-end;
-  gap: 0.3125rem;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.15;
   min-width: 0;
+}
+
+.character-run-gain {
+  font-size: 0.625rem;
+  color: var(--up);
 }
 
 .character-run-score {
   font-weight: 600;
-  font-size: 1rem;
-  letter-spacing: -0.02em;
+  font-size: 0.875rem;
 }
 
 .character-run-score.normal {
@@ -127,7 +141,7 @@
    loose under the score. */
 .character-run-key {
   font-weight: 600;
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   text-align: right;
 }
 
@@ -145,23 +159,22 @@
 }
 
 .character-run-time {
-  display: flex;
-  align-items: baseline;
-  justify-content: flex-end;
-  gap: 0.3125rem;
   font-size: 0.8125rem;
   color: var(--ink-2);
   white-space: nowrap;
 }
 
+.time-delta-timed,
+.time-delta-depleted {
+  font-size: 0.625rem;
+}
+
 .time-delta-timed {
   color: var(--up);
-  font-size: 0.75rem;
 }
 
 .time-delta-depleted {
   color: var(--down);
-  font-size: 0.75rem;
 }
 
 .character-run-no-data {
@@ -169,16 +182,6 @@
   text-align: right;
   font-size: 0.8125rem;
   color: var(--ink-4);
-}
-
-.score-improvement {
-  font-size: 0.6875rem;
-  font-weight: 500;
-  color: var(--up);
-  background: rgba(74, 222, 128, 0.1);
-  padding: 0.0625rem 0.25rem;
-  border-radius: 3px;
-  white-space: nowrap;
 }
 
 @media (max-width: 640px) {
@@ -195,23 +198,11 @@
   }
 
   .character-run-score {
-    font-size: 0.9375rem;
-  }
-
-  /* Half the score it goes with. */
-  .character-run-score-cell .score-improvement {
-    padding: 0 0.125rem;
-    font-size: 0.46875rem;
+    font-size: 0.8125rem;
   }
 
   .character-run-time {
     font-size: 0.75rem;
-    gap: 0.25rem;
-  }
-
-  .time-delta-timed,
-  .time-delta-depleted {
-    font-size: 0.6875rem;
   }
 }
 
@@ -240,11 +231,7 @@
   }
 
   .character-run-score {
-    font-size: 0.875rem;
-  }
-
-  .character-run-score-cell .score-improvement {
-    font-size: 0.4375rem;
+    font-size: 0.75rem;
   }
 
   .character-run-key {
@@ -255,8 +242,7 @@
     font-size: 0.6875rem;
   }
 
-  .time-delta-timed,
-  .time-delta-depleted {
-    font-size: 0.625rem;
+  .crown-slot {
+    width: 0.875rem;
   }
 }

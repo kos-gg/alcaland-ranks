@@ -162,6 +162,6 @@ describe('CharacterRun', () => {
         cachedProfiles={[cachedProfile]}
       />,
     );
-    expect(screen.getByText('+20')).toBeInTheDocument();
+    expect(screen.getByText('+20')).toHaveAttribute('title', 'Gained last 24h');
   });
 });

@@ -55,7 +55,8 @@ export function CharacterRun({
         onClick={() => run && setIsExpanded((prev) => !prev)}
       >
         <div className="character-run-left">
-          {isHighest && <Crown className="crown-icon" />}
+          {/* The crown's slot stays, so names line up under the best run. */}
+          <span className="crown-slot">{isHighest && <Crown className="crown-icon" />}</span>
           {specImg && <img src={specImg} alt={specName} title={specName} className="spec-icon" />}
           <p
             className={`character-run-name ${isHighest ? 'highest' : 'normal'}`}
@@ -70,12 +71,14 @@ export function CharacterRun({
         {run && keystone ? (
           <>
             <div className="character-run-score-cell">
-              {scoreImprovement > 0 && (
-                <span className="score-improvement num">+{Math.round(scoreImprovement)}</span>
-              )}
               <span className={`character-run-score num ${isHighest ? 'highest' : 'normal'}`}>
                 {Math.round(run.score)}
               </span>
+              {scoreImprovement > 0 && (
+                <span className="character-run-gain num" title="Gained last 24h">
+                  +{Math.round(scoreImprovement)}
+                </span>
+              )}
             </div>
 
             <span className={`character-run-key num ${keystone.className}`}>
@@ -84,7 +87,7 @@ export function CharacterRun({
             </span>
 
             <span className="character-run-time num">
-              {formatClearTime(run.clearTimeMs)}
+              <span className="character-run-clear">{formatClearTime(run.clearTimeMs)}</span>
               {timeDelta && (
                 <span className={timeDelta.timed ? 'time-delta-timed' : 'time-delta-depleted'}>
                   {timeDelta.text}

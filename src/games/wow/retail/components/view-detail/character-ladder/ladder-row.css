@@ -379,7 +379,6 @@
     font-size: 0.8125rem;
   }
 
-  /* Scoped to the row: character-run.css styles .score-improvement too, and loads later. */
   .ladder-ilvl .ladder-ilvl-gain,
   .ladder-score .ladder-score-gain {
     margin-left: 0.125rem;

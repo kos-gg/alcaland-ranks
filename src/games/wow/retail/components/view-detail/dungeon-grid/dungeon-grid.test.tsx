@@ -39,6 +39,14 @@ const renderGrid = (profiles: WowProfile[], pickedClasses?: string[]) =>
   render(gridOf(profiles, pickedClasses));
 
 describe('DungeonGrid', () => {
+  it('heads the dungeons with what each card lists', () => {
+    renderGrid([makeProfile(1, 'Best', makeBestRun(300, 3000))]);
+
+    expect(screen.getByRole('region', { name: 'Dungeons' })).toHaveTextContent(
+      "Each character's best run, best first",
+    );
+  });
+
   it('sorts each dungeon by its own score, then by clear time', () => {
     const slow = makeProfile(1, 'Slow', makeBestRun(200, 2000));
     const fast = makeProfile(2, 'Fast', makeBestRun(200, 1000));

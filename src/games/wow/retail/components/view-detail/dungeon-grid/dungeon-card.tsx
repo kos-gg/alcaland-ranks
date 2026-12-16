@@ -72,10 +72,10 @@ export function DungeonCard({
         <span className="dungeon-header-thumb-name">{dungeon.shortName}</span>
       </div>
       <div className="dungeon-cols">
-        <span className="eyebrow">Character</span>
-        <span className="eyebrow">Score</span>
-        <span className="eyebrow">Key</span>
-        <span className="eyebrow">Time</span>
+        <span>Character</span>
+        <span>Score</span>
+        <span>Key</span>
+        <span>Time</span>
       </div>
       <div className="dungeon-content">
         {pageItems.map(({ character, bestRun }) => {
