@@ -1,6 +1,9 @@
 import logo from '@/games/wow/forever/assets/logo.webp';
+import { useAppSelector } from '@/app/hooks.ts';
+import { selectIsAuthenticated } from '@/app/authSlice.ts';
 import { ViewsPage } from '@/features/views/components/views-page/views-page.tsx';
 import { CreateForeverView } from './create-forever-view.tsx';
+import { ForeverIntro } from './forever-intro.tsx';
 
 const FOREVER_COPY = {
   members: 'Characters',
@@ -13,6 +16,10 @@ const FOREVER_COPY = {
 };
 
 export function ForeverLanding() {
+  const isAuthenticated = useAppSelector(selectIsAuthenticated);
+
+  if (!isAuthenticated) return <ForeverIntro />;
+
   return (
     <ViewsPage
       mark={logo}
