@@ -128,7 +128,10 @@ button.forever-row:hover {
 .forever-row-position {
   width: 1.75rem;
   flex-shrink: 0;
-  text-align: right;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.2;
   color: var(--ink-3);
   font-weight: 500;
 }
@@ -209,7 +212,19 @@ button.forever-row:hover {
   width: 0.5rem;
 }
 
-.forever-standing,
+.forever-standing {
+  font-size: 0.6875rem;
+  white-space: nowrap;
+}
+
+.forever-standing--up {
+  color: var(--up);
+}
+
+.forever-standing--down {
+  color: var(--down);
+}
+
 .forever-level-gain {
   font-family: var(--font-data);
   font-size: 0.6875rem;
@@ -220,15 +235,9 @@ button.forever-row:hover {
   flex-shrink: 0;
 }
 
-.forever-standing--up,
 .forever-level-gain {
   color: var(--up);
   background: color-mix(in srgb, var(--up) 10%, transparent);
-}
-
-.forever-standing--down {
-  color: var(--down);
-  background: color-mix(in srgb, var(--down) 10%, transparent);
 }
 
 /* Name, then guild, then tags: identity reads top-down, as on a WoW nameplate. */
@@ -337,6 +346,10 @@ button.forever-row:hover {
   display: block;
   height: 100%;
   background: var(--xp);
+}
+
+.forever-level-xp-fill--max {
+  background: var(--beacon);
 }
 
 .forever-level-xp-tooltip {
@@ -451,6 +464,10 @@ button.forever-row[aria-expanded='true'] .forever-row-chevron {
   .forever-row-position {
     width: var(--position);
     font-size: 0.6875rem;
+  }
+
+  .forever-standing {
+    font-size: 0.5rem;
   }
 
   /* Smaller than the name, guild and tags beside it: the room goes to the name. */

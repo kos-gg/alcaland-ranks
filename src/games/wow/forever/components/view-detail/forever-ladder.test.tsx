@@ -444,7 +444,7 @@ describe('ForeverLadder', () => {
     expect(raceIcon).toHaveAttribute('src', 'orc_female.webp');
   });
 
-  it('shows the item levels gained since the last snapshot', () => {
+  it('shows the item levels gained in the last 24 hours', () => {
     render(
       <ForeverLadder
         characters={[character('Daxan', 22, { equippedItemLevel: 24 })]}
@@ -453,7 +453,18 @@ describe('ForeverLadder', () => {
       />,
     );
 
-    expect(screen.getByTitle('Item levels gained since the last snapshot')).toHaveTextContent('+6');
+    expect(screen.getByTitle('Gained last 24h')).toHaveTextContent('+6');
+  });
+
+  it('fills the experience bar of a character at max level, in gold', () => {
+    render(
+      <ForeverLadder characters={[character('Daxan', 60)]} cachedCharacters={[]} pending={[]} />,
+    );
+
+    expect(within(rowOf('Daxan')).getByText('Max level')).toBeInTheDocument();
+    expect(rowOf('Daxan').querySelector('.forever-level-xp-fill--max')).toHaveStyle({
+      width: '100%',
+    });
   });
 
   it("shows the race art for the character's gender", () => {

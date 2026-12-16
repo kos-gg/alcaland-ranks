@@ -39,7 +39,17 @@ export function ForeverLadderRow({ position, entry }: Readonly<ForeverLadderRowP
         aria-controls={panelId}
         onClick={() => setOpen((wasOpen) => !wasOpen)}
       >
-        <span className="forever-row-position num">{position}</span>
+        {/* Places moved under the place, as on the Retail ladder. */}
+        <span className="forever-row-position num">
+          {position}
+          {standingChange !== null && standingChange !== 0 && (
+            <span
+              className={`forever-standing ${standingChange > 0 ? 'forever-standing--up' : 'forever-standing--down'}`}
+            >
+              {standingChange > 0 ? `↑ ${standingChange}` : `↓ ${-standingChange}`}
+            </span>
+          )}
+        </span>
 
         <span className="forever-portrait">
           <img
@@ -56,13 +66,6 @@ export function ForeverLadderRow({ position, entry }: Readonly<ForeverLadderRowP
             {character.alias && (
               <span className="forever-row-alias" title="Alias">
                 {character.alias}
-              </span>
-            )}
-            {standingChange !== null && standingChange !== 0 && (
-              <span
-                className={`forever-standing ${standingChange > 0 ? 'forever-standing--up' : 'forever-standing--down'}`}
-              >
-                {standingChange > 0 ? `↑ ${standingChange}` : `↓ ${-standingChange}`}
               </span>
             )}
           </div>
@@ -110,10 +113,7 @@ export function ForeverLadderRow({ position, entry }: Readonly<ForeverLadderRowP
             {character.equippedItemLevel}
           </span>
           {ilvlGain > 0 && (
-            <span
-              className="forever-level-gain forever-ilvl-gain num"
-              title="Item levels gained since the last snapshot"
-            >
+            <span className="forever-level-gain forever-ilvl-gain num" title="Gained last 24h">
               +{ilvlGain}
             </span>
           )}
@@ -125,29 +125,35 @@ export function ForeverLadderRow({ position, entry }: Readonly<ForeverLadderRowP
             {character.level}
           </span>
           {levelGain > 0 && (
-            <span className="forever-level-gain num" title="Levels gained since the last snapshot">
+            <span className="forever-level-gain num" title="Gained last 24h">
               +{levelGain}
             </span>
           )}
-          {/* A glance only: the amounts are in its tooltip, on hover. */}
-          {progress && (
-            <span className="forever-level-xp" aria-hidden>
-              <span className="forever-level-xp-track">
-                <span
-                  className="forever-level-xp-fill"
-                  style={{ width: `${progress.fraction * 100}%` }}
-                />
-              </span>
-              <span className="forever-level-xp-tooltip game-tooltip">
-                <span className="forever-level-xp-amount">
-                  {formatXp(progress.experience)} / {formatXp(progress.required)} XP
-                </span>
-                <span>
-                  {formatXp(progress.required - progress.experience)} to level {character.level + 1}
-                </span>
-              </span>
+          {/* A glance only: the amounts are in its tooltip, on hover. With no level left to
+            gain, the bar stays full, in gold. */}
+          <span className="forever-level-xp" aria-hidden>
+            <span className="forever-level-xp-track">
+              <span
+                className={`forever-level-xp-fill${progress ? '' : ' forever-level-xp-fill--max'}`}
+                style={{ width: progress ? `${progress.fraction * 100}%` : '100%' }}
+              />
             </span>
-          )}
+            <span className="forever-level-xp-tooltip game-tooltip">
+              {progress ? (
+                <>
+                  <span className="forever-level-xp-amount">
+                    {formatXp(progress.experience)} / {formatXp(progress.required)} XP
+                  </span>
+                  <span>
+                    {formatXp(progress.required - progress.experience)} to level{' '}
+                    {character.level + 1}
+                  </span>
+                </>
+              ) : (
+                <span className="forever-level-xp-amount">Max level</span>
+              )}
+            </span>
+          </span>
         </div>
 
         {open ? (
