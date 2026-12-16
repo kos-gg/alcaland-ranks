@@ -149,8 +149,8 @@ export const CharacterLadder = memo(function CharacterLadder({
               className="ladder-col-score"
             />
             <SortHeader
-              label="Since last update"
-              shortLabel="Gained"
+              label="Gained last 24h"
+              shortLabel="24h"
               sortKey="gained"
               sort={sort}
               onSort={sortBy}

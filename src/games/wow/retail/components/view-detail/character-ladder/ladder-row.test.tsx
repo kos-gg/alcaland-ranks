@@ -203,7 +203,7 @@ describe('LadderRow', () => {
         season={null}
       />,
     );
-    expect(screen.getByTitle('Score gained since the last snapshot')).toHaveTextContent('+2');
+    expect(screen.getByTitle('Score gained in the last 24 hours')).toHaveTextContent('+2');
   });
 
   it('shows 0 gained when the score did not climb, and nothing for a character new to the ladder', () => {
@@ -217,7 +217,7 @@ describe('LadderRow', () => {
         season={null}
       />,
     );
-    expect(screen.getByTitle('Score gained since the last snapshot')).toHaveTextContent('0');
+    expect(screen.getByTitle('Score gained in the last 24 hours')).toHaveTextContent('0');
     unmount();
 
     render(
@@ -230,7 +230,7 @@ describe('LadderRow', () => {
         season={null}
       />,
     );
-    expect(screen.queryByTitle('Score gained since the last snapshot')).toBeNull();
+    expect(screen.queryByTitle('Score gained in the last 24 hours')).toBeNull();
   });
 
   const renderIlvl = (now: number, before: number) =>
@@ -248,15 +248,15 @@ describe('LadderRow', () => {
   it('shows the item levels gained since the last snapshot', () => {
     renderIlvl(336.2, 330.9);
 
-    expect(screen.getByTitle('Item levels gained since the last snapshot')).toHaveTextContent('+6');
+    expect(screen.getByTitle('Item levels gained in the last 24 hours')).toHaveTextContent('+6');
   });
 
   it('counts no gain inside the same item level, nor for a drop', () => {
     const { unmount } = renderIlvl(330.9, 330.1);
-    expect(screen.queryByTitle('Item levels gained since the last snapshot')).toBeNull();
+    expect(screen.queryByTitle('Item levels gained in the last 24 hours')).toBeNull();
     unmount();
 
     renderIlvl(325, 330);
-    expect(screen.queryByTitle('Item levels gained since the last snapshot')).toBeNull();
+    expect(screen.queryByTitle('Item levels gained in the last 24 hours')).toBeNull();
   });
 });

@@ -124,7 +124,7 @@ export const LadderRow = memo(function LadderRow({
             {ilvlGain > 0 && (
               <span
                 className="score-improvement ladder-ilvl-gain num"
-                title="Item levels gained since the last snapshot"
+                title="Item levels gained in the last 24 hours"
               >
                 +{ilvlGain}
               </span>
@@ -148,7 +148,7 @@ export const LadderRow = memo(function LadderRow({
             {!isSyncing && cachedCharacter && (
               <span
                 className={`ladder-gained-value num${gained > 0 ? ' ladder-gained-value--up' : ''}`}
-                title="Score gained since the last snapshot"
+                title="Score gained in the last 24 hours"
               >
                 {gained > 0 ? `+${gained}` : '0'}
               </span>
