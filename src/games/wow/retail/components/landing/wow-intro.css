@@ -1,0 +1,162 @@
+.wow-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 6rem;
+  padding: 3rem 0 3rem;
+}
+
+.wow-intro-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3.5rem;
+}
+
+.wow-intro-pitch {
+  flex: 1 1 22rem;
+  max-width: 30rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.wow-intro-hero .example-ladder {
+  flex: 1 1 30rem;
+}
+
+.wow-intro-logo {
+  width: 10.5rem;
+  height: auto;
+}
+
+.wow-intro-title {
+  font-size: 3.75rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.005em;
+}
+
+.wow-intro-text {
+  font-size: 1.125rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.wow-intro-season {
+  color: var(--gold);
+}
+
+.wow-intro-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.wow-intro-cta,
+.wow-intro-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0 1.375rem;
+  border-radius: var(--rad-md);
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  text-decoration: none;
+  transition:
+    background var(--motion-fast),
+    border-color var(--motion-fast);
+}
+
+.wow-intro-cta {
+  background: var(--beacon);
+  color: var(--void);
+  font-weight: 700;
+}
+
+.wow-intro-cta:hover {
+  background: var(--beacon-bright);
+}
+
+.wow-intro-cta-icon {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.wow-intro-more {
+  border: 1px solid var(--rule);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.wow-intro-more:hover {
+  border-color: var(--beacon-edge);
+  background: var(--beacon-soft);
+}
+
+.wow-intro-note {
+  font-size: 0.8125rem;
+  color: var(--ink-3);
+}
+
+.wow-intro-how {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  scroll-margin-top: 1.5rem;
+}
+
+.wow-intro-how-title {
+  font-size: 2rem;
+}
+
+.wow-intro-steps {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1.25rem;
+}
+
+.wow-intro-step {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 1.5rem;
+  border-radius: var(--rad-lg);
+  background: color-mix(in srgb, var(--panel) 70%, transparent);
+  border: 1px solid var(--rule);
+}
+
+.wow-intro-step-number {
+  font-size: 0.875rem;
+  color: var(--beacon);
+}
+
+.wow-intro-step-title {
+  font-size: 1.375rem;
+}
+
+.wow-intro-step-text {
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+@media (max-width: 640px) {
+  .wow-intro {
+    gap: 4rem;
+    padding: 1.5rem 0 1rem;
+  }
+
+  .wow-intro-hero {
+    gap: 2.5rem;
+  }
+
+  .wow-intro-logo {
+    width: 8rem;
+  }
+
+  .wow-intro-title {
+    font-size: 2.75rem;
+  }
+}

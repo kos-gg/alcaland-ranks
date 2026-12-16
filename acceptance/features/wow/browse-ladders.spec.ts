@@ -10,12 +10,11 @@ test.describe('unauthenticated', () => {
     await mockOwnViews(page);
   });
 
-  test('shows the app title and invites the visitor to sign in', async ({ page }) => {
+  test('tells the visitor what the site does, with an example ladder', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByText('Mythic+ ladder tracker')).toBeVisible();
-    await expect(
-      page.getByRole('heading', { name: "Track your group's Mythic+ climb" }),
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Mythic+ ladders for your group' })).toBeVisible();
+    await expect(page.getByRole('figure', { name: 'Alcaland Pushers' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'How it works' })).toBeVisible();
   });
 
   test('shows the current season name from the API', async ({ page }) => {
@@ -23,9 +22,9 @@ test.describe('unauthenticated', () => {
     await expect(page.getByText('Midnight Season 1')).toBeVisible();
   });
 
-  test('sends the visitor to login from the empty state', async ({ page }) => {
+  test('sends the visitor to login to create a ladder', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: 'Sign in to get started' }).click();
+    await page.getByRole('link', { name: 'Create a ladder' }).click();
     await expect(page).toHaveURL('/login');
   });
 });

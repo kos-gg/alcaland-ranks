@@ -1,7 +1,10 @@
 import logo from '@/games/wow/retail/assets/logo.webp';
+import { useAppSelector } from '@/app/hooks.ts';
+import { selectIsAuthenticated } from '@/app/authSlice.ts';
 import { useStaticData } from '@/games/wow/retail/hooks/useStaticData.ts';
 import { ViewsPage } from '@/features/views/components/views-page/views-page.tsx';
 import { CreateWowView } from '@/games/wow/retail/components/landing/create-wow-view.tsx';
+import { WowIntro } from './wow-intro.tsx';
 
 const WOW_COPY = {
   members: 'Characters',
@@ -15,6 +18,9 @@ const WOW_COPY = {
 
 export function WowLanding() {
   const { data: season } = useStaticData();
+  const isAuthenticated = useAppSelector(selectIsAuthenticated);
+
+  if (!isAuthenticated) return <WowIntro season={season?.name} />;
 
   return (
     <ViewsPage

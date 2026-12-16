@@ -333,7 +333,8 @@ this.
 ### Ownership
 
 - **own** — the user's ladders, user JWT; editing requires `username` in `view.owners`. The landing
-  lists only these; logged out it shows a sign-in invitation. (Featured ladders were removed until
+  lists only these; logged out it shows a sign-in invitation (Retail shows instead what the site
+  does, with a made-up example ladder: `wow-intro.tsx`). (Featured ladders were removed until
   the backend supports them.)
 - **shared** — a guild has a single ladder, with every user who added it as an owner. Creating it
   again joins it (`src/games/wow/hooks/useSubmitLadder.ts`: same `POST /views`, told apart by the
