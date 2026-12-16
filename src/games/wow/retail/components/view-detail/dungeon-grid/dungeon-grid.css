@@ -1,11 +1,7 @@
+/* As many cards across as fit at 24rem or more: three on a wide screen, then two, then
+   one. The min() keeps a single card inside a phone narrower than that. */
 .dungeon-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: repeat(auto-fill, minmax(min(24rem, 100%), 1fr));
   gap: 1.25rem;
-}
-
-@media (min-width: 1024px) {
-  .dungeon-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
 }
