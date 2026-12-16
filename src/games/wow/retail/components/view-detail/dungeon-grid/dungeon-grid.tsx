@@ -2,7 +2,7 @@ import './dungeon-grid.css';
 import { memo, useMemo } from 'react';
 import { MythicPlusRun, WowProfile, Season } from '@/games/wow/retail/api/wow-types.ts';
 import { passesPicks } from '@/features/views/model/picks.ts';
-import { CharacterDungeonScore, DungeonCard } from './dungeon-card.tsx';
+import { CharacterDungeonScore, DungeonCard, ShownRun } from './dungeon-card.tsx';
 
 interface DungeonGridProps {
   profiles: WowProfile[];
@@ -10,6 +10,8 @@ interface DungeonGridProps {
   season: Season;
   /** The classes listed; none picked lists them all. */
   pickedClasses: string[];
+  shownRun: ShownRun | null;
+  onRunShown: () => void;
 }
 
 function getCharacterScoresForDungeon(
@@ -37,6 +39,8 @@ export const DungeonGrid = memo(function DungeonGrid({
   cachedProfiles,
   season,
   pickedClasses,
+  shownRun,
+  onRunShown,
 }: Readonly<DungeonGridProps>) {
   const dungeonData = useMemo(
     () =>
@@ -64,6 +68,8 @@ export const DungeonGrid = memo(function DungeonGrid({
           characterScores={characterScores}
           winningRun={winningRun}
           cachedProfiles={cachedProfiles}
+          shownRun={shownRun?.shortName === dungeon.shortName ? shownRun : null}
+          onRunShown={onRunShown}
         />
       ))}
     </div>

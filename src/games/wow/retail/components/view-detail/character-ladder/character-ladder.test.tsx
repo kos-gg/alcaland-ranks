@@ -51,6 +51,7 @@ function Ladder({ characters, cachedCharacters }: Record<string, WowProfile[]>) 
       classes={classes}
       pickedClasses={pickedClasses}
       onPickClasses={setPickedClasses}
+      onShowRun={() => {}}
     />
   );
 }

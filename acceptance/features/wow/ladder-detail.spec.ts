@@ -96,4 +96,20 @@ test.describe('WoW ladder detail', () => {
     ]);
     await expect(ladder.getByText('11–15 of 15')).toBeVisible();
   });
+
+  test("picking one of a character's best runs shows it in its dungeon, on its page", async ({ page }) => {
+    await page.route(`${API}/views/${VALID_VIEW_ID}/data`, (route) =>
+      route.fulfill({ json: makeLadder(15) }),
+    );
+    await page.goto(`/wow/${VALID_VIEW_ID}`);
+    const dungeon = page.locator('.dungeon-card');
+
+    // Char1 leads the ladder but has the lowest key in the dungeon: last, on its second page.
+    await page.getByText('Char1', { exact: true }).click();
+    await page.getByRole('button', { name: /Siege of Boralus.*show in the dungeons/ }).click();
+
+    await expect(dungeon.getByText("Char1's best run")).toBeInViewport();
+    await expect(dungeon.getByText('11–15 of 15')).toBeVisible();
+    await expect(dungeon.locator('.character-run.shown .character-run-name')).toHaveText('Char1');
+  });
 });

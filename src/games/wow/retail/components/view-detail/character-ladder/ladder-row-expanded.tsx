@@ -9,17 +9,15 @@ interface LadderRowExpandedProps {
   character: WowProfile;
   cachedCharacter: WowProfile | undefined;
   season: Season | null;
+  /** Takes the visitor to the character's run in this dungeon. */
+  onShowRun: (shortName: string) => void;
 }
-
-const showRun = (shortName: string) =>
-  document
-    .getElementById(`dungeon-card-${shortName.toLowerCase()}`)
-    ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
 export function LadderRowExpanded({
   character,
   cachedCharacter,
   season,
+  onShowRun,
 }: Readonly<LadderRowExpandedProps>) {
   const isRanked = !!character.score;
 
@@ -42,7 +40,7 @@ export function LadderRowExpanded({
           </div>
         )}
         {season && (
-          <BestRuns season={season} bestRuns={character.mythicPlusBestRuns} onShowRun={showRun} />
+          <BestRuns season={season} bestRuns={character.mythicPlusBestRuns} onShowRun={onShowRun} />
         )}
       </div>
 

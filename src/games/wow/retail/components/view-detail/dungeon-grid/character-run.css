@@ -50,6 +50,13 @@
   background: rgba(245, 183, 61, 0.11);
 }
 
+/* The run a visitor asked to see: over the crown's gold, as it is what they came for. */
+.character-run.shown,
+.character-run.shown:hover {
+  background: color-mix(in srgb, var(--beacon) 16%, transparent);
+  box-shadow: inset 3px 0 0 var(--beacon);
+}
+
 .character-run-left {
   display: flex;
   align-items: center;

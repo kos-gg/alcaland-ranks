@@ -71,3 +71,18 @@
     font-size: 1rem;
   }
 }
+
+/* The dungeon of the run a visitor asked to see, from a character's best runs. */
+.dungeon-card--shown {
+  border-color: var(--beacon);
+  box-shadow: 0 0 0 4px var(--beacon-soft);
+}
+
+.dungeon-card-shown-label {
+  padding: 0.375rem 0.875rem;
+  background: var(--beacon-soft);
+  border-bottom: 1px solid var(--beacon-edge);
+  color: var(--beacon-bright);
+  font-size: 0.75rem;
+  font-weight: 600;
+}

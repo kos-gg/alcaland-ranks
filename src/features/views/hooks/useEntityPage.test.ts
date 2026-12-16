@@ -66,6 +66,15 @@ describe('useEntityPage', () => {
     expect(result.current.pagination.startIndex).toBe(0);
   });
 
+  it('opens the page that holds a given item', () => {
+    const { result } = renderHook(() => useEntityPage(makeItems(35)));
+
+    act(() => result.current.goToItem(24));
+
+    expect(result.current.pagination.page).toBe(3);
+    expect(result.current.pageItems).toContain('item25');
+  });
+
   it('clamps back to the last page when the list shrinks under the current page', () => {
     const { result, rerender } = renderHook(({ items }) => useEntityPage(items), {
       initialProps: { items: makeItems(15) },

@@ -28,7 +28,14 @@ const makeProfile = (score: number | null, quantile: number, rank: number): WowP
 });
 
 const renderExpanded = (character: WowProfile) =>
-  render(<LadderRowExpanded character={character} cachedCharacter={undefined} season={null} />);
+  render(
+    <LadderRowExpanded
+      character={character}
+      cachedCharacter={undefined}
+      season={null}
+      onShowRun={() => {}}
+    />,
+  );
 
 describe('LadderRowExpanded', () => {
   it('reports the percentile and rankings for a scored character', () => {

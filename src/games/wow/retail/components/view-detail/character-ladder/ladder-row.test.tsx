@@ -49,6 +49,7 @@ describe('LadderRow', () => {
   it('shows Syncing… indicator for a character being added', () => {
     render(
       <LadderRow
+        onShowRun={() => {}}
         gained={0}
         index={0}
         character={makeProfile({ score: null, class: '', spec: '' })}
@@ -63,6 +64,7 @@ describe('LadderRow', () => {
   it('shows Deleting… indicator for a character being removed', () => {
     render(
       <LadderRow
+        onShowRun={() => {}}
         gained={0}
         index={0}
         character={makeProfile({ score: null, class: 'Warrior' })}
@@ -77,6 +79,7 @@ describe('LadderRow', () => {
   it('shows the score, and no syncing indicator, for a ranked character', () => {
     render(
       <LadderRow
+        onShowRun={() => {}}
         gained={0}
         index={0}
         character={makeProfile({ score: 3000 })}
@@ -92,6 +95,7 @@ describe('LadderRow', () => {
   it('shows the alias the ladder gives the character beside its name', () => {
     render(
       <LadderRow
+        onShowRun={() => {}}
         gained={0}
         index={0}
         character={makeProfile({ alias: 'The Lich King' })}
@@ -105,6 +109,7 @@ describe('LadderRow', () => {
   it('shows no alias when the ladder gives the character none', () => {
     render(
       <LadderRow
+        onShowRun={() => {}}
         gained={0}
         index={0}
         character={makeProfile()}
@@ -120,6 +125,7 @@ describe('LadderRow', () => {
     const cachedAtRank2 = makeProfile({ id: 1, score: 2000 });
     render(
       <LadderRow
+        onShowRun={() => {}}
         gained={0}
         index={0}
         character={char}
@@ -134,6 +140,7 @@ describe('LadderRow', () => {
   it('toggles LadderRowExpanded on row click', async () => {
     render(
       <LadderRow
+        onShowRun={() => {}}
         gained={0}
         index={0}
         character={makeProfile()}
@@ -151,6 +158,7 @@ describe('LadderRow', () => {
   it('shows the equipped item level rounded down', () => {
     render(
       <LadderRow
+        onShowRun={() => {}}
         gained={0}
         index={0}
         character={makeProfile({ equippedItemLevel: 335.8 })}
@@ -164,6 +172,7 @@ describe('LadderRow', () => {
   it('shows the guild wrapped in angle brackets', () => {
     render(
       <LadderRow
+        onShowRun={() => {}}
         gained={0}
         index={0}
         character={makeProfile({ guild: 'De Tardes' })}
@@ -177,6 +186,7 @@ describe('LadderRow', () => {
   it('says "No guild" when the character has none', () => {
     render(
       <LadderRow
+        onShowRun={() => {}}
         gained={0}
         index={0}
         character={makeProfile()}
@@ -191,6 +201,7 @@ describe('LadderRow', () => {
   it('shows the race icon when an image exists for the race', () => {
     render(
       <LadderRow
+        onShowRun={() => {}}
         gained={0}
         index={0}
         character={makeProfile({ race: 'Night Elf' })}
@@ -204,6 +215,7 @@ describe('LadderRow', () => {
   it('shows no race icon when there is no image for the race', () => {
     render(
       <LadderRow
+        onShowRun={() => {}}
         gained={0}
         index={0}
         character={makeProfile({ race: 'Human' })}
@@ -217,6 +229,7 @@ describe('LadderRow', () => {
   it('shows the score gained since the last update in its own column', () => {
     render(
       <LadderRow
+        onShowRun={() => {}}
         gained={2}
         index={0}
         character={makeProfile({ score: 3001.6 })}
@@ -230,6 +243,7 @@ describe('LadderRow', () => {
   it('shows 0 gained when the score did not climb, and nothing for a character new to the ladder', () => {
     const { unmount } = render(
       <LadderRow
+        onShowRun={() => {}}
         gained={0}
         index={0}
         character={makeProfile({ score: 3000.3 })}
@@ -242,6 +256,7 @@ describe('LadderRow', () => {
 
     render(
       <LadderRow
+        onShowRun={() => {}}
         gained={0}
         index={0}
         character={makeProfile()}
@@ -255,6 +270,7 @@ describe('LadderRow', () => {
   const renderIlvl = (now: number, before: number) =>
     render(
       <LadderRow
+        onShowRun={() => {}}
         gained={0}
         index={0}
         character={makeProfile({ equippedItemLevel: now })}

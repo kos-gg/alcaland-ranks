@@ -27,6 +27,8 @@ interface CharacterRunProps {
   character: WowProfile;
   bestRun: MythicPlusBestRun | undefined;
   isHighest: boolean;
+  /** The run a visitor asked to see, from the character's best runs. */
+  isShown: boolean;
   cachedProfiles: WowProfile[];
 }
 
@@ -34,6 +36,7 @@ export function CharacterRun({
   character,
   bestRun,
   isHighest,
+  isShown,
   cachedProfiles,
 }: Readonly<CharacterRunProps>) {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -48,7 +51,7 @@ export function CharacterRun({
   return (
     <div className="character-run-wrapper">
       <div
-        className={`character-run ${isHighest ? 'highest' : 'normal'} ${isExpanded ? 'expanded' : ''}`}
+        className={`character-run ${isHighest ? 'highest' : 'normal'} ${isExpanded ? 'expanded' : ''}${isShown ? ' shown' : ''}`}
         onClick={() => run && setIsExpanded((prev) => !prev)}
       >
         <div className="character-run-left">

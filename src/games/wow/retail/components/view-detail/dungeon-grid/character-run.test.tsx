@@ -59,6 +59,7 @@ describe('CharacterRun', () => {
       <CharacterRun
         character={makeProfile()}
         bestRun={undefined}
+        isShown={false}
         isHighest={false}
         cachedProfiles={[]}
       />,
@@ -71,6 +72,7 @@ describe('CharacterRun', () => {
       <CharacterRun
         character={makeProfile()}
         bestRun={makeBestRun(215.7)}
+        isShown={false}
         isHighest={false}
         cachedProfiles={[]}
       />,
@@ -83,6 +85,7 @@ describe('CharacterRun', () => {
       <CharacterRun
         character={makeProfile()}
         bestRun={makeBestRun()}
+        isShown={false}
         isHighest
         cachedProfiles={[]}
       />,
@@ -93,6 +96,7 @@ describe('CharacterRun', () => {
       <CharacterRun
         character={makeProfile()}
         bestRun={makeBestRun()}
+        isShown={false}
         isHighest={false}
         cachedProfiles={[]}
       />,
@@ -105,6 +109,7 @@ describe('CharacterRun', () => {
       <CharacterRun
         character={makeProfile()}
         bestRun={undefined}
+        isShown={false}
         isHighest={false}
         cachedProfiles={[]}
       />,
@@ -118,6 +123,7 @@ describe('CharacterRun', () => {
       <CharacterRun
         character={makeProfile()}
         bestRun={makeBestRun()}
+        isShown={false}
         isHighest={false}
         cachedProfiles={[]}
       />,
@@ -151,6 +157,7 @@ describe('CharacterRun', () => {
       <CharacterRun
         character={profile}
         bestRun={makeBestRun(200)}
+        isShown={false}
         isHighest={false}
         cachedProfiles={[cachedProfile]}
       />,

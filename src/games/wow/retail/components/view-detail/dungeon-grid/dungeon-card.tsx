@@ -1,4 +1,5 @@
 import './dungeon-card.css';
+import { useEffect, useRef } from 'react';
 import {
   MythicPlusBestRun,
   MythicPlusRun,
@@ -8,6 +9,14 @@ import {
 import { useEntityPage } from '@/features/views/hooks/useEntityPage.ts';
 import { CharacterRun } from './character-run.tsx';
 import { Pager } from '@/features/views/components/shared/pager.tsx';
+
+/** A character's run that a visitor asked to see, from the character's best runs. */
+export interface ShownRun {
+  characterId: number;
+  shortName: string;
+  /** Until the card has turned to the run's page and scrolled to it. */
+  pending: boolean;
+}
 
 export interface CharacterDungeonScore {
   character: WowProfile;
@@ -19,6 +28,9 @@ interface DungeonCardProps {
   characterScores: CharacterDungeonScore[];
   winningRun: MythicPlusRun | undefined;
   cachedProfiles: WowProfile[];
+  /** The run asked for, when it is in this dungeon. */
+  shownRun: ShownRun | null;
+  onRunShown: () => void;
 }
 
 export function DungeonCard({
@@ -26,11 +38,35 @@ export function DungeonCard({
   characterScores,
   winningRun,
   cachedProfiles,
+  shownRun,
+  onRunShown,
 }: Readonly<DungeonCardProps>) {
-  const { pageItems, pagination } = useEntityPage(characterScores);
+  const { pageItems, pagination, goToItem } = useEntityPage(characterScores);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const shownCharacter = characterScores.find(
+    ({ character }) => character.id === shownRun?.characterId,
+  )?.character;
+
+  // Once per request: a card mounted again later, by a new class filter, stays where it is.
+  useEffect(() => {
+    if (!shownRun?.pending) return;
+    const index = characterScores.findIndex(
+      ({ character }) => character.id === shownRun.characterId,
+    );
+    if (index !== -1) goToItem(index);
+    cardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    onRunShown();
+  }, [shownRun, characterScores, goToItem, onRunShown]);
 
   return (
-    <div className="dungeon-card" id={`dungeon-card-${dungeon.shortName.toLowerCase()}`}>
+    <div
+      ref={cardRef}
+      className={`dungeon-card${shownCharacter ? ' dungeon-card--shown' : ''}`}
+      id={`dungeon-card-${dungeon.shortName.toLowerCase()}`}
+    >
+      {shownCharacter && (
+        <p className="dungeon-card-shown-label">{shownCharacter.name}'s best run</p>
+      )}
       <div className="dungeon-header">
         <div className="dungeon-header-thumb">
           <img src={dungeon.icon} alt="" aria-hidden={true} className="dungeon-header-thumb-img" />
@@ -58,6 +94,7 @@ export function DungeonCard({
               character={character}
               bestRun={bestRun}
               isHighest={isHighest}
+              isShown={character.id === shownCharacter?.id}
               cachedProfiles={cachedProfiles}
             />
           );

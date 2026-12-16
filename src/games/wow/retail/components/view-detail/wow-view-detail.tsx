@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useViewDetail } from '@/games/wow/retail/hooks/useViewDetail.ts';
 import { useClassFilter } from '@/games/wow/retail/hooks/useClassFilter.ts';
@@ -6,6 +6,8 @@ import { useSyncView } from '@/features/views/hooks/useSyncView.ts';
 import { useGame } from '@/shared/game/game.ts';
 import { CharacterLadder } from './character-ladder/character-ladder.tsx';
 import { DungeonGrid } from './dungeon-grid/dungeon-grid.tsx';
+import { ShownRun } from './dungeon-grid/dungeon-card.tsx';
+import { WowProfile } from '@/games/wow/retail/api/wow-types.ts';
 import { ViewDetailHeader } from '@/features/views/components/view-detail/view-detail-header.tsx';
 import { EditView } from './actions/edit-view.tsx';
 import { SyncErrorDialog } from '@/features/views/components/shared/sync-error-dialog.tsx';
@@ -36,6 +38,19 @@ export function WowViewDetail() {
 
   const sync = useSyncView(viewId);
   const { classes, pickedClasses, setPickedClasses } = useClassFilter(profiles);
+
+  const [shownRun, setShownRun] = useState<ShownRun | null>(null);
+  // Stable, so the memoised ladder and grid don't re-render for it. The class filter needs no
+  // clearing: a character it hides has no row in the ladder to pick a run from.
+  const showRun = useCallback(
+    (character: WowProfile, shortName: string) =>
+      setShownRun({ characterId: character.id, shortName, pending: true }),
+    [],
+  );
+  const markRunShown = useCallback(
+    () => setShownRun((run) => run && { ...run, pending: false }),
+    [],
+  );
 
   useEffect(() => {
     if (viewId && !isViewIdValid) {
@@ -77,6 +92,7 @@ export function WowViewDetail() {
               classes={classes}
               pickedClasses={pickedClasses}
               onPickClasses={setPickedClasses}
+              onShowRun={showRun}
             />
             {season && (
               <DungeonGrid
@@ -84,6 +100,8 @@ export function WowViewDetail() {
                 cachedProfiles={cachedProfiles}
                 season={season}
                 pickedClasses={pickedClasses}
+                shownRun={shownRun}
+                onRunShown={markRunShown}
               />
             )}
           </>

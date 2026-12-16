@@ -17,6 +17,11 @@ export function useEntityPage<T>(items: T[], pageSize = ENTITY_PAGE_SIZE) {
   );
 
   const goFirst = useCallback(() => setRequestedPage(1), []);
+  /** Opens the page that holds the item at this index. */
+  const goToItem = useCallback(
+    (index: number) => setRequestedPage(Math.floor(index / pageSize) + 1),
+    [pageSize],
+  );
   const goLast = useCallback(() => setRequestedPage(pageCount), [pageCount]);
 
   const goPrev = useCallback(
@@ -40,5 +45,5 @@ export function useEntityPage<T>(items: T[], pageSize = ENTITY_PAGE_SIZE) {
     goLast,
   };
 
-  return { pageItems, startIndex, pagination };
+  return { pageItems, startIndex, pagination, goToItem };
 }

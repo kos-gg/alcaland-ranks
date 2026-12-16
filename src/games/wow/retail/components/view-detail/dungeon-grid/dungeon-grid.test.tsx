@@ -30,6 +30,8 @@ const gridOf = (profiles: WowProfile[], pickedClasses: string[] = []) => (
     cachedProfiles={[]}
     season={season}
     pickedClasses={pickedClasses}
+    shownRun={null}
+    onRunShown={() => {}}
   />
 );
 

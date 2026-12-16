@@ -34,6 +34,8 @@ interface CharacterLadderProps {
   /** The classes shown; none picked shows them all. */
   pickedClasses: string[];
   onPickClasses: (classes: string[]) => void;
+  /** Takes the visitor to a character's run in a dungeon. */
+  onShowRun: (character: WowProfile, shortName: string) => void;
 }
 
 export const CharacterLadder = memo(function CharacterLadder({
@@ -44,6 +46,7 @@ export const CharacterLadder = memo(function CharacterLadder({
   classes,
   pickedClasses,
   onPickClasses,
+  onShowRun,
 }: Readonly<CharacterLadderProps>) {
   const [isLadderOpen, setIsLadderOpen] = useState(true);
   const sortedCharacters = useMemo(
@@ -166,6 +169,7 @@ export const CharacterLadder = memo(function CharacterLadder({
                 pendingStatus={pendingStatuses.get(characterKey(character))}
                 cachedCharacters={sortedCachedCharacters}
                 season={season}
+                onShowRun={onShowRun}
               />
             ))}
           </div>

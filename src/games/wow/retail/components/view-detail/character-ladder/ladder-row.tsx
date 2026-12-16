@@ -19,6 +19,8 @@ interface LadderRowProps {
   pendingStatus?: EntityStatus;
   cachedCharacters: WowProfile[];
   season: Season | null;
+  /** Takes the visitor to this character's run in a dungeon. */
+  onShowRun: (character: WowProfile, shortName: string) => void;
 }
 
 export const LadderRow = memo(function LadderRow({
@@ -28,6 +30,7 @@ export const LadderRow = memo(function LadderRow({
   pendingStatus,
   cachedCharacters,
   season,
+  onShowRun,
 }: Readonly<LadderRowProps>) {
   const [isExpanded, setIsExpanded] = useState(false);
   const isSyncing = character.score === null;
@@ -174,6 +177,7 @@ export const LadderRow = memo(function LadderRow({
           character={character}
           cachedCharacter={cachedCharacter}
           season={season}
+          onShowRun={(shortName) => onShowRun(character, shortName)}
         />
       )}
     </div>
