@@ -57,10 +57,6 @@ vi.mock('react-router-dom', () => ({
 
 vi.mock('@/shared/api/httpClient.ts', () => fetchMocks);
 
-vi.mock('@/features/auth/authApi.ts', () => ({
-  logout: vi.fn().mockResolvedValue(undefined),
-}));
-
 vi.mock('@/features/views/components/views-page/views-list.tsx', () => ({
   ViewsList: (props: Parameters<typeof MockViewsList>[0]) => <MockViewsList {...props} />,
 }));
@@ -172,17 +168,6 @@ describe('ViewsPage', () => {
 
       expect(navState.path).toBe('/login');
     });
-  });
-
-  it("signing out forgets the user's ladders, own and followed", async () => {
-    const queryClient = renderViewsPage(true, 'eric');
-    const removeQueries = vi.spyOn(queryClient, 'removeQueries');
-
-    await userEvent.click(screen.getByRole('button', { name: 'Account: eric' }));
-    await userEvent.click(await screen.findByRole('menuitem', { name: 'Sign out' }));
-
-    expect(removeQueries).toHaveBeenCalledWith({ queryKey: viewKeys.ownList() });
-    expect(removeQueries).toHaveBeenCalledWith({ queryKey: viewKeys.followed() });
   });
 
   describe('leaving a guild ladder', () => {

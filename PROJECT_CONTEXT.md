@@ -98,6 +98,9 @@ A game's URL slug and the name the backend expects in `?game=` can differ
 - `src/app/App.css` — global layout. The background gradient and footer live in the
   `app-layout` div. **Do not add backgrounds or `min-height: 100vh` to page containers.**
   Pages use the shared `.page` / `.page-inner` wrappers, which grow to fill the shell.
+- `src/shared/game/game-layout.tsx` — the header over every page of a game: the games in a
+  strip (`GameSwitcher`, flush tabs, the current one lit in its colour; it scrolls sideways on
+  a phone) and the site's bar under it (`AppBar`: the brand, then the account menu or Sign in).
 - `src/styles/app/theme.css` — the design system: self-hosted fonts, colour tokens,
   motion tokens, the CSS reset, and the shared `.num` / `.eyebrow` / `.score-*` helpers.
   See "Design system" below. Components consume tokens; they don't hardcode values.
@@ -233,8 +236,8 @@ closes the dialog.
 ### Reach for the Radix primitive before hand-rolling a popup
 
 Both menus in the app are `@radix-ui/react-dropdown-menu`: the account menu in
-`views-page.tsx` and the character menu in the ladder. The character menu used to be
-hand-rolled, and the gap showed — it advertised `role="menu"` while having **no arrow-key
+`shared/components/account-menu.tsx` (in the site's bar) and the character menu in the
+ladder. The character menu used to be hand-rolled, and the gap showed — it advertised `role="menu"` while having **no arrow-key
 navigation**, no focus return and no horizontal collision handling. Radix brings all of
 that, plus portalling past `.ladder-card`'s clipping.
 

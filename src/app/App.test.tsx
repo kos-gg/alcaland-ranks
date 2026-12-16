@@ -29,6 +29,7 @@ vi.mock('@/features/auth/LoginPage.tsx', () => ({
 
 vi.mock('@/shared/components/spinner.tsx', () => ({ Spinner: () => null }));
 vi.mock('@/shared/components/footer.tsx', () => ({ Footer: () => null }));
+vi.mock('@/shared/components/app-bar.tsx', () => ({ AppBar: () => null }));
 
 const VIEW_ID = '11111111-1111-1111-1111-111111111111';
 

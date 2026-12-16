@@ -1,6 +1,7 @@
 import { useLayoutEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import { GameSwitcher } from '@/shared/components/game-switcher.tsx';
+import { AppBar } from '@/shared/components/app-bar.tsx';
 import { GameContext, GameSlug } from './game.ts';
 
 export function GameLayout({ game }: { game: GameSlug }) {
@@ -16,7 +17,10 @@ export function GameLayout({ game }: { game: GameSlug }) {
 
   return (
     <GameContext.Provider value={game}>
-      <GameSwitcher />
+      <header>
+        <GameSwitcher />
+        <AppBar />
+      </header>
       <Outlet />
     </GameContext.Provider>
   );

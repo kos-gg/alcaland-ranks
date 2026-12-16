@@ -2,19 +2,9 @@ import { ComponentType, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { fetchCurrentOwners, viewKeys } from '@/features/views/api/viewQueries.ts';
-import { Plus, User, LogOut, X, ChevronDown } from 'lucide-react';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuPortal,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@radix-ui/react-dropdown-menu';
+import { Plus, X } from 'lucide-react';
 import { useAppSelector } from '@/app/hooks.ts';
 import { selectIsAuthenticated, selectUsername } from '@/app/authSlice.ts';
-import { logout } from '@/features/auth/authApi.ts';
 import { useViewsData } from '@/features/views/hooks/useViewsData.ts';
 import { useGame } from '@/shared/game/game.ts';
 import { ApiError } from '@/shared/api/ApiError.ts';
@@ -118,13 +108,6 @@ export function ViewsPage({ mark, title, subtitle, copy, CreateDialog }: Readonl
       else deleteView(viewId);
     });
 
-  const handleLogout = async () => {
-    await logout();
-    queryClient.removeQueries({ queryKey: viewKeys.ownList() });
-    queryClient.removeQueries({ queryKey: viewKeys.followed() });
-    navigate(`/${game}`);
-  };
-
   return (
     <div className="page">
       <div className="page-inner">
@@ -152,38 +135,6 @@ export function ViewsPage({ mark, title, subtitle, copy, CreateDialog }: Readonl
               <Plus className="icon-lg" />
               <span className="create-view-btn-label">Ladder</span>
             </button>
-
-            {isAuthenticated && username && (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button className="user-menu-btn" aria-label={`Account: ${username}`}>
-                    <User className="user-menu-icon" />
-                    <ChevronDown className="user-menu-chevron" aria-hidden={true} />
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuPortal>
-                  <DropdownMenuContent
-                    className="user-menu-content"
-                    align="end"
-                    sideOffset={6}
-                    collisionPadding={12}
-                  >
-                    <DropdownMenuLabel className="user-menu-identity">
-                      <span className="eyebrow">Signed in as</span>
-                      <span className="user-menu-identity-name">{username}</span>
-                    </DropdownMenuLabel>
-                    <DropdownMenuSeparator className="user-menu-separator" />
-                    <DropdownMenuItem
-                      className="user-menu-item user-menu-item--danger"
-                      onSelect={handleLogout}
-                    >
-                      <LogOut className="user-menu-item-icon" />
-                      Sign out
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenuPortal>
-              </DropdownMenu>
-            )}
           </div>
         </header>
 
