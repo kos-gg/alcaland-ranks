@@ -50,11 +50,23 @@
   background: rgba(245, 183, 61, 0.11);
 }
 
-/* The run a visitor asked to see: over the crown's gold, as it is what they came for. */
-.character-run.shown,
-.character-run.shown:hover {
-  background: color-mix(in srgb, var(--beacon) 16%, transparent);
-  box-shadow: inset 3px 0 0 var(--beacon);
+/* The run a visitor asked to see: over the crown's gold, as it is what they came for. Lit
+   for two seconds, then fading for one, as its card (dungeon-card.css). */
+.character-run.shown {
+  animation: character-run-shown 3s ease-out forwards;
+}
+
+@keyframes character-run-shown {
+  0%,
+  66.667% {
+    background: color-mix(in srgb, var(--beacon) 16%, transparent);
+    box-shadow: inset 3px 0 0 var(--beacon);
+  }
+
+  100% {
+    background: transparent;
+    box-shadow: inset 3px 0 0 transparent;
+  }
 }
 
 .character-run-left {

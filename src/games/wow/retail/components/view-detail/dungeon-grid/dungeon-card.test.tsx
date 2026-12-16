@@ -88,7 +88,6 @@ describe('DungeonCard', () => {
 
     expect(screen.getByText('11–15 of 15')).toBeInTheDocument();
     expect(screen.getByTestId('run-12')).toHaveTextContent('Char12 (shown)');
-    expect(screen.getByText("Char12's best run")).toBeInTheDocument();
     expect(scrollIntoView).toHaveBeenCalledOnce();
     expect(onRunShown).toHaveBeenCalledOnce();
   });

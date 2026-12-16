@@ -64,9 +64,6 @@ export function DungeonCard({
       className={`dungeon-card${shownCharacter ? ' dungeon-card--shown' : ''}`}
       id={`dungeon-card-${dungeon.shortName.toLowerCase()}`}
     >
-      {shownCharacter && (
-        <p className="dungeon-card-shown-label">{shownCharacter.name}'s best run</p>
-      )}
       <div className="dungeon-header">
         <div className="dungeon-header-thumb">
           <img src={dungeon.icon} alt="" aria-hidden={true} className="dungeon-header-thumb-img" />

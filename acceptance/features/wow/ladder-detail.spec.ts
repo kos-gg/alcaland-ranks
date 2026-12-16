@@ -108,8 +108,10 @@ test.describe('WoW ladder detail', () => {
     await page.getByText('Char1', { exact: true }).click();
     await page.getByRole('button', { name: /Siege of Boralus.*show in the dungeons/ }).click();
 
-    await expect(dungeon.getByText("Char1's best run")).toBeInViewport();
+    await expect(dungeon).toBeInViewport();
     await expect(dungeon.getByText('11–15 of 15')).toBeVisible();
     await expect(dungeon.locator('.character-run.shown .character-run-name')).toHaveText('Char1');
+    // Marked for a moment only.
+    await expect(dungeon.locator('.character-run.shown')).toHaveCount(0, { timeout: 5000 });
   });
 });

@@ -15,6 +15,9 @@ import { SyncErrorDialog } from '@/features/views/components/shared/sync-error-d
 import { characterKey } from '@/games/wow/retail/utils.ts';
 import '@/features/views/components/shared/empty-state.css';
 
+/** How long a run picked from a character's best runs stays marked in its dungeon. */
+const SHOWN_RUN_MS = 3000;
+
 export function WowViewDetail() {
   const { viewId } = useParams();
   const navigate = useNavigate();
@@ -52,6 +55,12 @@ export function WowViewDetail() {
     () => setShownRun((run) => run && { ...run, pending: false }),
     [],
   );
+  // Lit for a moment, then gone: the card and run fade out over the last second (their CSS).
+  useEffect(() => {
+    if (!shownRun || shownRun.pending) return;
+    const timer = setTimeout(() => setShownRun(null), SHOWN_RUN_MS);
+    return () => clearTimeout(timer);
+  }, [shownRun]);
 
   useEffect(() => {
     if (viewId && !isViewIdValid) {
