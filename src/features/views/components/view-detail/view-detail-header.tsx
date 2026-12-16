@@ -1,78 +1,102 @@
+import { ReactNode } from 'react';
 import { formatDistanceToNow } from 'date-fns';
-import { ArrowLeft, Edit, RefreshCw } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { ChevronLeft, Edit, UserRound } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { useAppSelector } from '@/app/hooks.ts';
+import { selectIsAuthenticated, selectUsername } from '@/app/authSlice.ts';
 import { useGame } from '@/shared/game/game.ts';
 import { SyncViewResult } from '@/features/views/hooks/useSyncView.ts';
+import { useView } from '@/features/views/hooks/useView.ts';
 import { HeaderIconButton } from './header-icon-button.tsx';
+import { HeaderSync } from './header-sync.tsx';
 import { LadderAction } from './ladder-action.tsx';
 import './view-detail-header.css';
 
 interface ViewDetailHeaderProps {
   viewId: string | undefined;
   title: string;
-  sync: SyncViewResult;
+  /** What the game says about the ladder under its name: its season, how many it follows. */
+  meta?: ReactNode;
+  /** Sync, in the header; a game that shows it with its ladder leaves it out. */
+  sync?: SyncViewResult;
   isSyncBlocked?: boolean;
   /** Opens the ladder's edit dialog; null for whoever can't edit it. */
   onEdit: (() => void) | null;
+  /** What Edit says it edits. */
+  editText?: string;
   isEditBlocked: boolean;
 }
+
+/** "you", then the others: "you and Daxan", "you, Daxan and Mirel". */
+const ownersText = (owners: string[], username: string | null) => {
+  const names = [...owners]
+    .sort((a, b) => Number(b === username) - Number(a === username))
+    .map((o) => (o === username ? 'you' : o));
+  return names.length > 1
+    ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
+    : names[0];
+};
 
 export function ViewDetailHeader({
   viewId,
   title,
+  meta,
   sync,
   isSyncBlocked = false,
   onEdit,
+  editText = 'Edit',
   isEditBlocked,
 }: Readonly<ViewDetailHeaderProps>) {
-  const navigate = useNavigate();
   const game = useGame();
-  const { isRunning, isDisabled, countdownLabel, statusMessage, lastSyncedAt, triggerSync } = sync;
-  const nextSync = countdownLabel && `Next sync in ${countdownLabel}`;
-  const syncLabel = isRunning
-    ? 'Syncing...'
-    : (nextSync && (statusMessage ? `${statusMessage}. ${nextSync}` : nextSync)) ||
-      (statusMessage ?? 'Sync');
-  const isEditWaiting = isEditBlocked || isRunning;
+  const isAuthenticated = useAppSelector(selectIsAuthenticated);
+  const username = useAppSelector(selectUsername);
+  // Only an owner is told who owns it.
+  const { view } = useView(viewId);
+  const isEditWaiting = isEditBlocked || !!sync?.isRunning;
 
   return (
-    <div className="view-detail-header">
-      <button onClick={() => navigate(`/${game}`)} className="header-back-button" aria-label="Back">
-        <ArrowLeft className="header-icon" />
-      </button>
-      <h1 className="header-view-title">{title}</h1>
-      <div className="header-actions">
-        <div className="header-actions-buttons">
-          <HeaderIconButton
-            label={syncLabel}
-            onClick={triggerSync}
-            disabled={isDisabled || isSyncBlocked}
-          >
-            {countdownLabel && !isRunning ? (
-              <span className="header-countdown" aria-hidden={true}>
-                {countdownLabel}
+    <header className="view-detail-header">
+      <Link to={`/${game}`} className="header-back">
+        <ChevronLeft className="header-back-icon" aria-hidden={true} />
+        {isAuthenticated ? 'My ladders' : 'Ladders'}
+      </Link>
+
+      <div className="header-main">
+        <div className="header-titles">
+          <h1 className="header-view-title">{title}</h1>
+          <div className="header-meta">
+            {meta}
+            {view && view.owners.length > 0 && (
+              <span className="header-meta-item">
+                <UserRound className="header-meta-icon" aria-hidden={true} />
+                Owned by {ownersText(view.owners, username)}
               </span>
-            ) : (
-              <RefreshCw className={`header-icon${isRunning ? ' spin' : ''}`} />
             )}
-          </HeaderIconButton>
-          {onEdit && (
-            <HeaderIconButton
-              label={isEditWaiting ? 'Edit when the sync completes' : 'Edit'}
-              onClick={onEdit}
-              disabled={isEditWaiting}
-            >
-              <Edit className="header-icon" />
-            </HeaderIconButton>
-          )}
-          <LadderAction viewId={viewId} />
+          </div>
         </div>
-        {lastSyncedAt && (
-          <p className="header-last-synced">
-            Last synced {formatDistanceToNow(new Date(lastSyncedAt), { addSuffix: true })}
-          </p>
-        )}
+
+        <div className="header-actions">
+          <div className="header-actions-buttons">
+            <LadderAction viewId={viewId} />
+            {onEdit && (
+              <HeaderIconButton
+                label={isEditWaiting ? 'Edit when the sync completes' : editText}
+                text={editText}
+                onClick={onEdit}
+                disabled={isEditWaiting}
+              >
+                <Edit className="header-icon" />
+              </HeaderIconButton>
+            )}
+            {sync && <HeaderSync sync={sync} isBlocked={isSyncBlocked} />}
+          </div>
+          {sync?.lastSyncedAt && (
+            <p className="header-last-synced">
+              Last synced {formatDistanceToNow(new Date(sync.lastSyncedAt), { addSuffix: true })}
+            </p>
+          )}
+        </div>
       </div>
-    </div>
+    </header>
   );
 }

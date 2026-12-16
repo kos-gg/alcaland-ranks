@@ -1,7 +1,7 @@
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import keystone from '@/games/wow/retail/assets/keystone.webp';
 import './character-ladder.css';
-import { memo, useMemo, useState } from 'react';
+import { memo, ReactNode, useMemo, useState } from 'react';
 import { WowProfile, Season } from '@/games/wow/retail/api/wow-types.ts';
 import { useEntityPage } from '@/features/views/hooks/useEntityPage.ts';
 import { usePageSize } from '@/features/views/hooks/usePageSize.ts';
@@ -36,6 +36,8 @@ interface CharacterLadderProps {
   onPickClasses: (classes: string[]) => void;
   /** Takes the visitor to a character's run in a dungeon. */
   onShowRun: (character: WowProfile, shortName: string) => void;
+  /** When the ladder was last updated, and Sync: at the end of its toolbar. */
+  syncControl?: ReactNode;
 }
 
 export const CharacterLadder = memo(function CharacterLadder({
@@ -47,6 +49,7 @@ export const CharacterLadder = memo(function CharacterLadder({
   pickedClasses,
   onPickClasses,
   onShowRun,
+  syncControl,
 }: Readonly<CharacterLadderProps>) {
   const [isLadderOpen, setIsLadderOpen] = useState(true);
   const sortedCharacters = useMemo(
@@ -126,6 +129,7 @@ export const CharacterLadder = memo(function CharacterLadder({
             onChange={filterBy(onPickClasses)}
           />
         </LadderToolbar>
+        {syncControl && <div className="ladder-header-sync">{syncControl}</div>}
         {isLadderOpen ? (
           <ChevronUp className="chevron-icon ladder-header-chevron" aria-hidden={true} />
         ) : (

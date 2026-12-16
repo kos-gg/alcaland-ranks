@@ -71,6 +71,12 @@
   border-bottom: none;
 }
 
+/* Above the toggle's stretched area, like the toolbar, so Sync takes its own clicks. */
+.ladder-header-sync {
+  position: relative;
+  z-index: 1;
+}
+
 .ladder-header-chevron {
   flex-shrink: 0;
   margin: 0.25rem;

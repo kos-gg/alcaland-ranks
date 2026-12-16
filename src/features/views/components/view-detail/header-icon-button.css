@@ -1,6 +1,13 @@
-/* A header button that is only an icon. */
+/* A header button: an icon and what it does. */
 .header-icon-button {
   position: relative;
+}
+
+.header-icon-button-text {
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 /* Can't be used yet, like Edit during a sync. The tooltip stays readable to say why. */

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Star, Users } from 'lucide-react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useViewDetail } from '@/games/wow/retail/hooks/useViewDetail.ts';
 import { useClassFilter } from '@/games/wow/retail/hooks/useClassFilter.ts';
@@ -9,6 +10,7 @@ import { DungeonGrid } from './dungeon-grid/dungeon-grid.tsx';
 import { ShownRun } from './dungeon-grid/dungeon-card.tsx';
 import { WowProfile } from '@/games/wow/retail/api/wow-types.ts';
 import { ViewDetailHeader } from '@/features/views/components/view-detail/view-detail-header.tsx';
+import { SyncControl } from '@/features/views/components/view-detail/sync-control.tsx';
 import { EditView } from './actions/edit-view.tsx';
 import { SyncErrorDialog } from '@/features/views/components/shared/sync-error-dialog.tsx';
 import { characterKey } from '@/games/wow/retail/utils.ts';
@@ -66,10 +68,23 @@ export function WowViewDetail() {
         <ViewDetailHeader
           viewId={viewId}
           title={viewName}
-          sync={sync}
-          isSyncBlocked={isSyncing || isEditOpen}
+          meta={
+            <>
+              {season && (
+                <span className="header-meta-item">
+                  <Star className="header-meta-icon" aria-hidden={true} />
+                  <span className="header-meta-season">{season.name}</span>
+                </span>
+              )}
+              <span className="header-meta-item">
+                <Users className="header-meta-icon" aria-hidden={true} />
+                {profiles.length} {profiles.length === 1 ? 'character' : 'characters'}
+              </span>
+            </>
+          }
           onEdit={canEdit ? () => setIsEditOpen(true) : null}
-          isEditBlocked={isSyncing}
+          editText="Edit characters"
+          isEditBlocked={isSyncing || sync.isRunning}
         />
 
         {profiles.length === 0 ? (
@@ -93,6 +108,7 @@ export function WowViewDetail() {
               pickedClasses={pickedClasses}
               onPickClasses={setPickedClasses}
               onShowRun={showRun}
+              syncControl={<SyncControl sync={sync} isBlocked={isSyncing || isEditOpen} />}
             />
             {season && (
               <DungeonGrid

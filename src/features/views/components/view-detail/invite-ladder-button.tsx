@@ -1,4 +1,4 @@
-import { Link } from 'lucide-react';
+import { UserPlus } from 'lucide-react';
 import { useInviteToLadder } from '@/features/views/hooks/useInviteToLadder.ts';
 import { HeaderIconButton } from './header-icon-button.tsx';
 import { InviteLadderDialog } from './invite-ladder-dialog.tsx';
@@ -15,7 +15,7 @@ export function InviteLadderButton({ viewId, viewName }: Readonly<InviteLadderBu
   return (
     <>
       <HeaderIconButton label="Invite" onClick={invite} isBusy={isInviting}>
-        <Link className="header-icon" />
+        <UserPlus className="header-icon" />
       </HeaderIconButton>
       {url && <InviteLadderDialog name={viewName} url={url} onClose={close} />}
     </>

@@ -1,0 +1,92 @@
+.sync-control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: 0.8125rem;
+  color: var(--ink-3);
+}
+
+.sync-control-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  white-space: nowrap;
+}
+
+.sync-control-icon {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex-shrink: 0;
+}
+
+/* Secondary: outlined, in the beacon's light tint rather than filled with it. */
+.sync-control-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.125rem;
+  padding: 0 0.75rem;
+  border: none;
+  border-radius: var(--rad-md);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--rule);
+  color: var(--beacon-bright);
+  font-family: var(--font-ui);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background var(--motion-fast),
+    box-shadow var(--motion-fast);
+}
+
+.sync-control-button:hover:not(:disabled) {
+  background: var(--beacon-soft);
+  box-shadow: inset 0 0 0 1px var(--beacon-edge);
+}
+
+.sync-control-button:focus-visible {
+  outline: 2px solid var(--beacon);
+  outline-offset: 2px;
+}
+
+.sync-control-button:disabled {
+  color: var(--ink-3);
+  cursor: not-allowed;
+}
+
+/* Why there is a button at all, when pointed at or focused. */
+.sync-control-tip {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  width: 15rem;
+  padding: 0.5rem 0.625rem;
+  border-radius: var(--rad-sm);
+  background: var(--ink);
+  color: var(--void);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-fast);
+}
+
+.sync-control-button:focus-visible ~ .sync-control-tip {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .sync-control-button:hover ~ .sync-control-tip {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 640px) {
+  .sync-control-status {
+    display: none;
+  }
+}
