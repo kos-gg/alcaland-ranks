@@ -13,6 +13,17 @@ export const SPEC_IMAGES: Record<string, string> = Object.fromEntries(
 
 const normalizeKey = (s: string): string => s.toLowerCase().replace(/\s+/g, '');
 
+/**
+ * The spec's own name. Raider.IO's rankings add the class to the specs that share a name
+ * across classes ("Protection Warrior", "Frost Death Knight"); its runs don't.
+ */
+export const getSpecName = (className: string, specName: string): string => {
+  const suffix = ` ${className}`;
+  return specName.toLowerCase().endsWith(suffix.toLowerCase())
+    ? specName.slice(0, -suffix.length)
+    : specName;
+};
+
 /** ("Death Knight", "Frost") → "deathknight_frost", the key of SPEC_IMAGES. */
 export const getSpecImageKey = (className: string, specName: string): string =>
-  `${normalizeKey(className)}_${normalizeKey(specName)}`;
+  `${normalizeKey(className)}_${normalizeKey(getSpecName(className, specName))}`;
