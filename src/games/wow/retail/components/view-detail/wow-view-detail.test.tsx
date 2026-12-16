@@ -78,7 +78,6 @@ const defaultSyncView: SyncViewResult = {
   isDisabled: false,
   countdownLabel: null,
   statusMessage: null,
-  lastSyncedAt: null,
   triggerSync: vi.fn(),
 };
 

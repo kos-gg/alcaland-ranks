@@ -17,12 +17,7 @@ import { IconFilter } from '@/games/wow/components/icon-filter.tsx';
 import { SortHeader } from '@/games/wow/components/sort-header.tsx';
 import { CLASS_IMAGES, getClassImageKey } from '@/games/wow/class-images.ts';
 import { nextSort } from '@/games/wow/column-sort.ts';
-import {
-  DEFAULT_SORT,
-  LadderSort,
-  scoreGained,
-  sortLadder,
-} from '@/games/wow/retail/model/ladder.ts';
+import { DEFAULT_SORT, LadderSort, sortLadder } from '@/games/wow/retail/model/ladder.ts';
 
 interface CharacterLadderProps {
   characters: WowProfile[];
@@ -60,22 +55,19 @@ export const CharacterLadder = memo(function CharacterLadder({
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<LadderSort>(DEFAULT_SORT);
   // Each character keeps its real standing, so a filtered or sorted row still shows its rank and movement.
-  const visibleCharacters = useMemo(() => {
-    const before = new Map(cachedCharacters.map((c) => [c.id, c]));
-    return sortLadder(
-      sortedCharacters
-        .map((character, index) => ({
-          character,
-          index,
-          gained: scoreGained(character, before.get(character.id)),
-        }))
-        .filter(
-          ({ character }) =>
-            passesPicks(pickedClasses, character.class) && matchesName(character.name, search),
-        ),
-      sort,
-    );
-  }, [sortedCharacters, cachedCharacters, pickedClasses, search, sort]);
+  const visibleCharacters = useMemo(
+    () =>
+      sortLadder(
+        sortedCharacters
+          .map((character, index) => ({ character, index }))
+          .filter(
+            ({ character }) =>
+              passesPicks(pickedClasses, character.class) && matchesName(character.name, search),
+          ),
+        sort,
+      ),
+    [sortedCharacters, pickedClasses, search, sort],
+  );
 
   // Sized by the whole ladder, so the options hold still while the search narrows it.
   const pageSize = usePageSize(sortedCharacters.length);
@@ -150,12 +142,11 @@ export const CharacterLadder = memo(function CharacterLadder({
             />
           </div>
           <div className="ladder-content">
-            {pageItems.map(({ character, index, gained }) => (
+            {pageItems.map(({ character, index }) => (
               <LadderRow
                 key={character.id}
                 index={index}
                 character={character}
-                gained={gained}
                 pendingStatus={pendingStatuses.get(characterKey(character))}
                 cachedCharacters={sortedCachedCharacters}
                 season={season}

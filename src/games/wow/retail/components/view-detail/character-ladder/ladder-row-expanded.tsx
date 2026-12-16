@@ -25,7 +25,6 @@ export function LadderRowExpanded({
 
   return (
     <div className="ladder-row-expanded">
-      {/* Where they stand among everyone, and the way to their latest runs. */}
       <div className="expanded-top">
         {isRanked && character.quantile != null && (
           <p className="quantile">
@@ -57,7 +56,6 @@ export function LadderRowExpanded({
         />
       )}
 
-      {/* Standings on the left, the runs that earned them on the right. */}
       <div className="expanded-body">
         {isRanked && <RankingsTable character={character} cachedProfile={cachedCharacter} />}
         {season && (

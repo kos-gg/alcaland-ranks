@@ -7,15 +7,14 @@ import { PendingStatus } from '@/features/views/components/shared/pending-status
 import { CharacterMenu } from './character-menu.tsx';
 import { LadderRowExpanded } from './ladder-row-expanded.tsx';
 
-import { getScoreClass, getScoreTier } from '@/games/wow/retail/utils.ts';
+import { formatRankChange, getScoreClass, getScoreTier } from '@/games/wow/retail/utils.ts';
+import { ilvlGained, scoreGained } from '@/games/wow/retail/model/ladder.ts';
 import { CLASS_IMAGES, getClassImageKey } from '@/games/wow/class-images.ts';
 import { getClassSlug } from '@/games/wow/class-colors.ts';
 
 interface LadderRowProps {
   index: number;
   character: WowProfile;
-  /** M+ score gained since the last update, whole points. */
-  gained: number;
   pendingStatus?: EntityStatus;
   cachedCharacters: WowProfile[];
   season: Season | null;
@@ -26,7 +25,6 @@ interface LadderRowProps {
 export const LadderRow = memo(function LadderRow({
   index,
   character,
-  gained,
   pendingStatus,
   cachedCharacters,
   season,
@@ -41,15 +39,8 @@ export const LadderRow = memo(function LadderRow({
   const showPositionChange =
     !isSyncing && hasHistoricalData && positionChange !== null && positionChange !== 0;
   const cachedCharacter = cachedIndex !== -1 ? cachedCharacters[cachedIndex] : undefined;
-  // Compared as shown, whole levels, so 672.4 after 672.0 is no gain. A drop counts as none:
-  // it is a swap, not lost gear.
-  const ilvlGain =
-    !isSyncing && cachedCharacter
-      ? Math.max(
-          0,
-          Math.floor(character.equippedItemLevel) - Math.floor(cachedCharacter.equippedItemLevel),
-        )
-      : 0;
+  const ilvlGain = ilvlGained(character, cachedCharacter);
+  const gained = scoreGained(character, cachedCharacter);
 
   return (
     <div className="ladder-row" data-tier={isSyncing ? undefined : getScoreTier(character.score!)}>
@@ -68,10 +59,7 @@ export const LadderRow = memo(function LadderRow({
                 <span
                   className={`ladder-position-change num ${positionChange > 0 ? 'improved' : 'declined'}`}
                 >
-                  <span aria-hidden={true}>
-                    {positionChange > 0 ? '▲' : '▼'}
-                    {Math.abs(positionChange)}
-                  </span>
+                  <span aria-hidden={true}>{formatRankChange(positionChange)}</span>
                   <span className="sr-only">
                     , moved {positionChange > 0 ? 'up' : 'down'} {Math.abs(positionChange)}
                   </span>
@@ -99,7 +87,6 @@ export const LadderRow = memo(function LadderRow({
                 </span>
               )}
             </div>
-            {/* Name, then guild, then realm and region. */}
             {!isSyncing && character.guild && (
               <p className="ladder-character-guild">&lt;{character.guild}&gt;</p>
             )}

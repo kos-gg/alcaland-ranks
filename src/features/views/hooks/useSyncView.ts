@@ -13,12 +13,11 @@ function formatCountdown(seconds: number): string {
   return `${seconds}s`;
 }
 
-const storageKey = (viewId: string, key: 'cooldown' | 'lastSyncedAt') =>
-  `alcaland:${key}:${viewId}`;
+const cooldownKey = (viewId: string) => `alcaland:cooldown:${viewId}`;
 
 function readStoredCooldown(viewId: string | undefined): Date | null {
   if (!viewId) return null;
-  const stored = localStorage.getItem(storageKey(viewId, 'cooldown'));
+  const stored = localStorage.getItem(cooldownKey(viewId));
   if (!stored) return null;
   const date = new Date(stored);
   return date > new Date() ? date : null;
@@ -29,7 +28,6 @@ export interface SyncViewResult {
   isDisabled: boolean;
   countdownLabel: string | null;
   statusMessage: string | null;
-  lastSyncedAt: string | null;
   triggerSync: () => void;
 }
 
@@ -41,9 +39,6 @@ export function useSyncView(viewId: string | undefined): SyncViewResult {
   const [isRunning, setIsRunning] = useState(false);
   const [retryAfter, setRetryAfter] = useState<Date | null>(() => readStoredCooldown(viewId));
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
-  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(() =>
-    viewId ? localStorage.getItem(storageKey(viewId, 'lastSyncedAt')) : null,
-  );
 
   useEffect(
     () => () => {
@@ -66,7 +61,7 @@ export function useSyncView(viewId: string | undefined): SyncViewResult {
     if (secondsLeft !== 0) return;
     setRetryAfter(null);
     setStatusMessage(null);
-    if (viewId) localStorage.removeItem(storageKey(viewId, 'cooldown'));
+    if (viewId) localStorage.removeItem(cooldownKey(viewId));
   }, [secondsLeft, viewId]);
 
   const triggerSync = async () => {
@@ -84,23 +79,20 @@ export function useSyncView(viewId: string | undefined): SyncViewResult {
       const { status, retryAfter: retryAfterStr } = task.taskStatus;
 
       if (status === 'SUCCESSFUL') {
-        const syncedAt = new Date().toISOString();
-        setLastSyncedAt(syncedAt);
-        localStorage.setItem(storageKey(viewId, 'lastSyncedAt'), syncedAt);
         queryClient.invalidateQueries({ queryKey: viewKeys.data(viewId) });
         showInfo('Ladder synced');
 
         if (retryAfterStr) {
           const date = new Date(retryAfterStr);
           setRetryAfter(date);
-          localStorage.setItem(storageKey(viewId, 'cooldown'), date.toISOString());
+          localStorage.setItem(cooldownKey(viewId), date.toISOString());
         } else {
           setStatusMessage('Synced successfully');
         }
       } else if (retryAfterStr) {
         const date = new Date(retryAfterStr);
         setRetryAfter(date);
-        localStorage.setItem(storageKey(viewId, 'cooldown'), date.toISOString());
+        localStorage.setItem(cooldownKey(viewId), date.toISOString());
         setStatusMessage('Synced too recently');
       } else {
         setStatusMessage('Sync failed');
@@ -120,7 +112,6 @@ export function useSyncView(viewId: string | undefined): SyncViewResult {
     isDisabled: isRunning || secondsLeft !== null,
     countdownLabel: secondsLeft === null ? null : formatCountdown(secondsLeft),
     statusMessage,
-    lastSyncedAt,
     triggerSync,
   };
 }

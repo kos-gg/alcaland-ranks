@@ -22,7 +22,6 @@ vi.mock('@/shared/components/toaster/toast.ts', () => ({
 
 const VIEW_ID = '11111111-1111-1111-1111-111111111111';
 const COOLDOWN_KEY = `alcaland:cooldown:${VIEW_ID}`;
-const LAST_SYNCED_KEY = `alcaland:lastSyncedAt:${VIEW_ID}`;
 
 const makeTask = (
   status: 'SUCCESSFUL' | 'ERROR',
@@ -53,14 +52,6 @@ describe('useSyncView', () => {
   // ---------------------------------------------------------------------------
   // Initial state
   // ---------------------------------------------------------------------------
-
-  it('reads lastSyncedAt from localStorage on init', () => {
-    const ts = '2026-01-01T00:00:00.000Z';
-    localStorage.setItem(LAST_SYNCED_KEY, ts);
-    const { wrapper } = makeWrapper();
-    const { result } = renderHook(() => useSyncView(VIEW_ID), { wrapper });
-    expect(result.current.lastSyncedAt).toBe(ts);
-  });
 
   it('is disabled and shows a countdown when an active cooldown is stored', () => {
     const future = new Date(Date.now() + 90_000).toISOString();
@@ -174,20 +165,6 @@ describe('useSyncView', () => {
 
     expect(mockShowInfo).toHaveBeenCalledWith('Ladder synced');
     expect(mockShowError).not.toHaveBeenCalled();
-  });
-
-  it('stores lastSyncedAt in localStorage after a successful sync', async () => {
-    mockCreateSyncTask.mockResolvedValue({ id: 'task-1' });
-    mockPollSyncTask.mockResolvedValue(makeTask('SUCCESSFUL'));
-    const { wrapper } = makeWrapper();
-
-    const { result } = renderHook(() => useSyncView(VIEW_ID), { wrapper });
-    await act(async () => {
-      result.current.triggerSync();
-    });
-
-    expect(result.current.lastSyncedAt).not.toBeNull();
-    expect(localStorage.getItem(LAST_SYNCED_KEY)).not.toBeNull();
   });
 
   it('invalidates the view data query after a successful sync', async () => {

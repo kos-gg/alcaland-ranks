@@ -1,4 +1,5 @@
 import { getRankChange, formatRankChange, getScoreClass } from '@/games/wow/retail/utils.ts';
+import './ranking-row.css';
 
 type Ranks = { world: number; region: number; realm: number };
 

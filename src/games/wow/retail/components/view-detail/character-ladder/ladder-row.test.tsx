@@ -45,7 +45,6 @@ describe('LadderRow', () => {
     render(
       <LadderRow
         onShowRun={() => {}}
-        gained={0}
         index={0}
         character={makeProfile({ score: null, class: '', spec: '' })}
         pendingStatus="syncing"
@@ -60,7 +59,6 @@ describe('LadderRow', () => {
     render(
       <LadderRow
         onShowRun={() => {}}
-        gained={0}
         index={0}
         character={makeProfile({ score: null, class: 'Warrior' })}
         pendingStatus="deleting"
@@ -75,7 +73,6 @@ describe('LadderRow', () => {
     render(
       <LadderRow
         onShowRun={() => {}}
-        gained={0}
         index={0}
         character={makeProfile({ score: 3000 })}
         cachedCharacters={[]}
@@ -91,7 +88,6 @@ describe('LadderRow', () => {
     render(
       <LadderRow
         onShowRun={() => {}}
-        gained={0}
         index={0}
         character={makeProfile({ alias: 'The Lich King' })}
         cachedCharacters={[]}
@@ -105,7 +101,6 @@ describe('LadderRow', () => {
     render(
       <LadderRow
         onShowRun={() => {}}
-        gained={0}
         index={0}
         character={makeProfile()}
         cachedCharacters={[]}
@@ -121,7 +116,6 @@ describe('LadderRow', () => {
     render(
       <LadderRow
         onShowRun={() => {}}
-        gained={0}
         index={0}
         character={char}
         cachedCharacters={[makeProfile({ id: 99 }), cachedAtRank2]}
@@ -136,7 +130,6 @@ describe('LadderRow', () => {
     render(
       <LadderRow
         onShowRun={() => {}}
-        gained={0}
         index={0}
         character={makeProfile()}
         cachedCharacters={[]}
@@ -154,7 +147,6 @@ describe('LadderRow', () => {
     render(
       <LadderRow
         onShowRun={() => {}}
-        gained={0}
         index={0}
         character={makeProfile({ equippedItemLevel: 335.8 })}
         cachedCharacters={[]}
@@ -168,7 +160,6 @@ describe('LadderRow', () => {
     render(
       <LadderRow
         onShowRun={() => {}}
-        gained={0}
         index={0}
         character={makeProfile({ guild: 'De Tardes' })}
         cachedCharacters={[]}
@@ -182,7 +173,6 @@ describe('LadderRow', () => {
     render(
       <LadderRow
         onShowRun={() => {}}
-        gained={0}
         index={0}
         character={makeProfile()}
         cachedCharacters={[]}
@@ -196,7 +186,6 @@ describe('LadderRow', () => {
     render(
       <LadderRow
         onShowRun={() => {}}
-        gained={2}
         index={0}
         character={makeProfile({ score: 3001.6 })}
         cachedCharacters={[makeProfile({ score: 3000 })]}
@@ -210,7 +199,6 @@ describe('LadderRow', () => {
     render(
       <LadderRow
         onShowRun={() => {}}
-        gained={0}
         index={0}
         character={makeProfile({ score: 3000.3 })}
         cachedCharacters={[makeProfile({ score: 3000 })]}
@@ -224,7 +212,6 @@ describe('LadderRow', () => {
     render(
       <LadderRow
         onShowRun={() => {}}
-        gained={0}
         index={0}
         character={makeProfile({ equippedItemLevel: now })}
         cachedCharacters={[makeProfile({ equippedItemLevel: before })]}

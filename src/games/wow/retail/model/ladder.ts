@@ -5,19 +5,26 @@ import { ColumnSort } from '@/games/wow/column-sort.ts';
 export interface PlacedCharacter {
   character: WowProfile;
   index: number;
-  /** M+ score gained since the last update, whole points. */
-  gained: number;
 }
 
 export type LadderSort = ColumnSort<'score' | 'ilvl'>;
 
 /**
- * Whole points gained since the last update. A drop counts as none, and so does a character
+ * Whole points gained in the last 24 hours. A drop counts as none, and so does a character
  * still syncing or new to the ladder: there is nothing to compare.
  */
 export const scoreGained = (character: WowProfile, before: WowProfile | undefined): number =>
-  character.score !== null && before?.score != null
+  character.score !== null && before !== undefined && before.score !== null
     ? Math.max(0, Math.round(character.score - before.score))
+    : 0;
+
+/**
+ * Item levels gained in the last 24 hours, compared as shown: whole levels, so 672.4 after
+ * 672.0 is no gain. A drop counts as none: it is a swap, not lost gear.
+ */
+export const ilvlGained = (character: WowProfile, before: WowProfile | undefined): number =>
+  character.score !== null && before !== undefined
+    ? Math.max(0, Math.floor(character.equippedItemLevel) - Math.floor(before.equippedItemLevel))
     : 0;
 
 /** The ladder's own order: M+ score, highest first. */
