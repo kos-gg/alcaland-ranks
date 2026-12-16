@@ -4,6 +4,10 @@ import './footer.css';
 export function Footer() {
   return (
     <footer className="footer">
+      <p className="footer-notice">
+        Data from Raider.IO, Blizzard and Riot Games. Not affiliated with Blizzard Entertainment or
+        Riot Games.
+      </p>
       <a
         href="https://ko-fi.com/kosgg"
         target="_blank"
