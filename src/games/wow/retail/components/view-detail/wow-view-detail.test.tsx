@@ -37,11 +37,8 @@ vi.mock('@/features/views/hooks/useSyncView.ts', () => ({
 vi.mock('@/features/views/components/view-detail/ladder-action.tsx', () => ({
   LadderAction: () => null,
 }));
-// Sync sits in the ladder's toolbar.
 vi.mock('./character-ladder/character-ladder.tsx', () => ({
-  CharacterLadder: ({ syncControl }: { syncControl: ReactNode }) => (
-    <div data-testid="character-ladder">{syncControl}</div>
-  ),
+  CharacterLadder: () => <div data-testid="character-ladder" />,
 }));
 vi.mock('./dungeon-grid/dungeon-grid.tsx', () => ({
   DungeonGrid: () => <div data-testid="dungeon-grid" />,

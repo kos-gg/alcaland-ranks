@@ -10,7 +10,6 @@ import { DungeonGrid } from './dungeon-grid/dungeon-grid.tsx';
 import { ShownRun } from './dungeon-grid/dungeon-card.tsx';
 import { WowProfile } from '@/games/wow/retail/api/wow-types.ts';
 import { ViewDetailHeader } from '@/features/views/components/view-detail/view-detail-header.tsx';
-import { SyncControl } from '@/features/views/components/view-detail/sync-control.tsx';
 import { EditView } from './actions/edit-view.tsx';
 import { SyncErrorDialog } from '@/features/views/components/shared/sync-error-dialog.tsx';
 import { characterKey } from '@/games/wow/retail/utils.ts';
@@ -85,6 +84,8 @@ export function WowViewDetail() {
           onEdit={canEdit ? () => setIsEditOpen(true) : null}
           editText="Edit characters"
           isEditBlocked={isSyncing || sync.isRunning}
+          sync={sync}
+          isSyncBlocked={isSyncing || isEditOpen}
         />
 
         {profiles.length === 0 ? (
@@ -108,7 +109,6 @@ export function WowViewDetail() {
               pickedClasses={pickedClasses}
               onPickClasses={setPickedClasses}
               onShowRun={showRun}
-              syncControl={<SyncControl sync={sync} isBlocked={isSyncing || isEditOpen} />}
             />
             {season && (
               <DungeonGrid

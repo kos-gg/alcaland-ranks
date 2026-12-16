@@ -21,8 +21,7 @@
   overflow: hidden;
 }
 
-/* The chevron that folds it, search and class filter on the left; when it was updated, and
-   Sync, on the right. */
+/* The chevron that folds it, then the search and the class filter. */
 .ladder-header {
   position: relative;
   padding: 1rem 1.25rem;
@@ -103,13 +102,6 @@
 .ladder-header-controls .ladder-icon-btn img {
   width: 2rem;
   height: 2rem;
-}
-
-/* Above the toggle's stretched area, like the controls, so Sync takes its own clicks. */
-.ladder-header-sync {
-  position: relative;
-  z-index: 1;
-  margin-left: auto;
 }
 
 .ladder-header-chevron {
@@ -202,7 +194,7 @@
     gap: 0.625rem;
   }
 
-  /* No room on one line: the chevron and Sync stay on top, the controls drop below. */
+  /* No room on one line: the chevron stays on top, the controls drop below. */
   .ladder-header-controls {
     order: 1;
     flex-basis: 100%;

@@ -145,17 +145,6 @@
   }
 }
 
-/* Sync's countdown in place of its icon. line-height 1 keeps it no taller than an icon, and
-   tabular figures keep the button from twitching as the seconds go down. */
-.header-countdown {
-  font-family: var(--font-display);
-  font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-
 .header-icon {
   width: 1rem;
   height: 1rem;

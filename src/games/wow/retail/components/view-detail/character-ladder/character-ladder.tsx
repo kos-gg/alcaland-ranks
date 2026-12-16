@@ -1,6 +1,6 @@
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import './character-ladder.css';
-import { memo, ReactNode, useMemo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { WowProfile, Season } from '@/games/wow/retail/api/wow-types.ts';
 import { useEntityPage } from '@/features/views/hooks/useEntityPage.ts';
 import { usePageSize } from '@/features/views/hooks/usePageSize.ts';
@@ -35,8 +35,6 @@ interface CharacterLadderProps {
   onPickClasses: (classes: string[]) => void;
   /** Takes the visitor to a character's run in a dungeon. */
   onShowRun: (character: WowProfile, shortName: string) => void;
-  /** When the ladder was last updated, and Sync: at the end of its toolbar. */
-  syncControl?: ReactNode;
 }
 
 export const CharacterLadder = memo(function CharacterLadder({
@@ -48,7 +46,6 @@ export const CharacterLadder = memo(function CharacterLadder({
   pickedClasses,
   onPickClasses,
   onShowRun,
-  syncControl,
 }: Readonly<CharacterLadderProps>) {
   const [isLadderOpen, setIsLadderOpen] = useState(true);
   const sortedCharacters = useMemo(
@@ -98,7 +95,7 @@ export const CharacterLadder = memo(function CharacterLadder({
   return (
     <div className="ladder-card">
       {/* The chevron is the toggle, and it stretches over the whole header, so a click anywhere
-          on it folds the ladder; the filters, search and Sync sit above it and take their own
+          on it folds the ladder; the search and filters sit above it and take their own
           clicks. */}
       <div className="ladder-header">
         <button
@@ -129,7 +126,6 @@ export const CharacterLadder = memo(function CharacterLadder({
           />
           {pickedClasses.length > 0 && <ClearFilters onClear={() => filterBy(onPickClasses)([])} />}
         </div>
-        {syncControl && <div className="ladder-header-sync">{syncControl}</div>}
       </div>
 
       {isLadderOpen && (

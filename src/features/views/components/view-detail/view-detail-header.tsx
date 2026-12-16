@@ -77,6 +77,7 @@ export function ViewDetailHeader({
 
         <div className="header-actions">
           <div className="header-actions-buttons">
+            {sync && <HeaderSync sync={sync} isBlocked={isSyncBlocked} />}
             <LadderAction viewId={viewId} />
             {onEdit && (
               <HeaderIconButton
@@ -88,7 +89,6 @@ export function ViewDetailHeader({
                 <Edit className="header-icon" />
               </HeaderIconButton>
             )}
-            {sync && <HeaderSync sync={sync} isBlocked={isSyncBlocked} />}
           </div>
           {sync?.lastSyncedAt && (
             <p className="header-last-synced">

@@ -8,6 +8,8 @@
   font-size: 0.875rem;
   font-weight: 600;
   white-space: nowrap;
+  /* Even figures, so the button does not twitch as Sync's countdown goes down. */
+  font-variant-numeric: tabular-nums;
 }
 
 /* Can't be used yet, like Edit during a sync. The tooltip stays readable to say why. */

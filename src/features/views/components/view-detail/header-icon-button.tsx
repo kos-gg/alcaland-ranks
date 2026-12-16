@@ -7,9 +7,7 @@ interface HeaderIconButtonProps {
   label: string;
   /** What the button shows beside its icon; the label, if not given. */
   text?: string;
-  /** Only the icon, its name in the tooltip: for a button whose name keeps changing (Sync). */
-  iconOnly?: boolean;
-  /** The icon, or what stands in for it (Sync's countdown). */
+  /** The icon. */
   children: ReactNode;
   onClick: () => void;
   disabled?: boolean;
@@ -21,13 +19,12 @@ interface HeaderIconButtonProps {
 export function HeaderIconButton({
   label,
   text,
-  iconOnly = false,
   children,
   onClick,
   disabled = false,
   isBusy = false,
 }: Readonly<HeaderIconButtonProps>) {
-  const shown = iconOnly ? null : (text ?? label);
+  const shown = text ?? label;
 
   return (
     <button
@@ -38,11 +35,9 @@ export function HeaderIconButton({
       aria-busy={isBusy}
     >
       {isBusy ? <Loader2 className="header-icon spin" /> : children}
-      {shown && (
-        <span className="header-icon-button-text" aria-hidden={true}>
-          {shown}
-        </span>
-      )}
+      <span className="header-icon-button-text" aria-hidden={true}>
+        {shown}
+      </span>
       {shown !== label && (
         <span className="header-icon-button-tooltip" aria-hidden={true}>
           {label}
