@@ -7,18 +7,17 @@ const placed = (
   index: number,
   score: number | null,
   equippedItemLevel: number,
-  gained = 0,
 ): PlacedCharacter => ({
   character: { name, score, equippedItemLevel } as WowProfile,
   index,
-  gained,
+  gained: 0,
 });
 
 // Already in ladder order, by score; the last one is still syncing.
 const rows = [
-  placed('Top', 0, 3000, 640, 12),
-  placed('Mid', 1, 2500, 655, 0),
-  placed('Low', 2, 2000, 655, 140),
+  placed('Top', 0, 3000, 640),
+  placed('Mid', 1, 2500, 655),
+  placed('Low', 2, 2000, 655),
   placed('Syncing', 3, null, 0),
 ];
 
@@ -54,15 +53,6 @@ describe('sortLadder', () => {
       'Top',
       'Mid',
       'Low',
-      'Syncing',
-    ]);
-  });
-
-  it('sorts by points gained, who climbs most first, the ladder breaking ties', () => {
-    expect(names(sortLadder(rows, { key: 'gained', direction: 'desc' }))).toEqual([
-      'Low',
-      'Top',
-      'Mid',
       'Syncing',
     ]);
   });

@@ -148,14 +148,6 @@ export const CharacterLadder = memo(function CharacterLadder({
               onSort={sortBy}
               className="ladder-col-score"
             />
-            <SortHeader
-              label="Gained last 24h"
-              shortLabel="24h"
-              sortKey="gained"
-              sort={sort}
-              onSort={sortBy}
-              className="ladder-col-gained"
-            />
           </div>
           <div className="ladder-content">
             {pageItems.map(({ character, index, gained }) => (

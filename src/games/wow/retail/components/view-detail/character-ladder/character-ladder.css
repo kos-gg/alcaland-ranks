@@ -1,19 +1,19 @@
 .ladder-card {
   /* Shared by the header and the rows so the number columns line up. */
   --col-gap: 1rem;
-  /* The item level ends in a slot for its gain, kept whether a row has a gain or not, so
-     the numbers line up. */
+  /* The item level and the score each end in a slot for their gain, kept whether a row has
+     a gain or not, so the numbers line up. */
   --gain-ilvl: 2.25rem;
-  /* A three-digit item level and its gain; a score with its decimal ("3,456.2" is 6.1rem),
-     with room on the left so the item level's gain doesn't read as the score's; the score
-     gained, wide enough for its header. */
+  --gain-score: 3rem;
+  /* A three-digit item level and its gain; a score with its decimal ("3,456.2" is 6.1rem)
+     and its gain, with room on the left so the item level's gain doesn't read as the
+     score's. */
   --col-rank: 2rem;
   /* The character menu and the chevron that opens the row, at the end of each row. */
   --col-actions: 4.75rem;
   --row-pad: 1.25rem;
   --col-ilvl: 5.25rem;
-  --col-score: 7.5rem;
-  --col-gained: 8.5rem;
+  --col-score: 10.5rem;
   border: 1px solid var(--rule);
   background: var(--panel);
   border-radius: var(--rad-lg);
@@ -154,8 +154,7 @@
 }
 
 .ladder-col-ilvl,
-.ladder-col-score,
-.ladder-col-gained {
+.ladder-col-score {
   flex-shrink: 0;
 }
 
@@ -167,10 +166,7 @@
 
 .ladder-col-score {
   width: var(--col-score);
-}
-
-.ladder-col-gained {
-  width: var(--col-gained);
+  padding-right: var(--gain-score);
 }
 
 .ladder-content {
@@ -228,17 +224,17 @@
     --row-pad: 0.5rem;
     --col-rank: 1rem;
     --col-actions: 1.75rem;
-    /* Smaller numbers than on desktop (ladder-row.css). As on the Forever ladder, the item
-       level's header spans the number and its gain, and the gain takes only the room it needs.
-       Each column as wide as a three-digit item level and "+12", a score like "3,456.2", and
-       "+145". */
+    /* Smaller numbers than on desktop (ladder-row.css). As on the Forever ladder, each header
+       spans the number and its gain, and the gain takes only the room it needs. Each column as
+       wide as a three-digit item level and "+12", and a score like "3,456.2" and "+145". */
     --gain-ilvl: auto;
+    --gain-score: auto;
     --col-ilvl: 2.75rem;
-    --col-score: 3.75rem;
-    --col-gained: 2.75rem;
+    --col-score: 5.25rem;
   }
 
-  .ladder-col-ilvl {
+  .ladder-col-ilvl,
+  .ladder-col-score {
     padding-right: 0;
   }
 

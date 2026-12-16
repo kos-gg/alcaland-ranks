@@ -122,10 +122,7 @@ export const LadderRow = memo(function LadderRow({
               </span>
             )}
             {ilvlGain > 0 && (
-              <span
-                className="score-improvement ladder-ilvl-gain num"
-                title="Item levels gained in the last 24 hours"
-              >
+              <span className="score-improvement ladder-ilvl-gain num" title="Gained last 24h">
                 +{ilvlGain}
               </span>
             )}
@@ -136,30 +133,18 @@ export const LadderRow = memo(function LadderRow({
               <PendingStatus status={pendingStatus ?? 'syncing'} />
             </div>
           ) : (
+            // The gain beside the score it adds to, in a slot of its own so the scores line up.
             <div className="ladder-score">
               <p className={`ladder-score-value num ${getScoreClass(character.score!)}`}>
                 {character.score!.toLocaleString()}
               </p>
+              {gained > 0 && (
+                <span className="score-improvement ladder-score-gain num" title="Gained last 24h">
+                  +{gained}
+                </span>
+              )}
             </div>
           )}
-
-          {/* A column of its own, so the ladder can be sorted by who climbs most. */}
-          <div className="ladder-gained">
-            {!isSyncing && cachedCharacter && (
-              <span
-                className={`ladder-gained-value num${gained > 0 ? ' ladder-gained-value--up' : ''}`}
-                title="Score gained in the last 24 hours"
-              >
-                {gained > 0 ? `+${gained}` : '0'}
-              </span>
-            )}
-            {/* New since the last update: nothing to compare. */}
-            {!isSyncing && hasHistoricalData && !cachedCharacter && (
-              <span className="ladder-gained-value num" title="New on the ladder">
-                –
-              </span>
-            )}
-          </div>
         </button>
 
         <div className="ladder-row-actions">

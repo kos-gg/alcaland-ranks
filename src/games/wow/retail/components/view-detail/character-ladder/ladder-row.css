@@ -267,32 +267,27 @@
   white-space: nowrap;
 }
 
+/* The score, then its gain in a slot of its own, as the item level. */
 .ladder-score {
   width: var(--col-score);
-  text-align: right;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--gain-score);
+  align-items: center;
   flex-shrink: 0;
 }
 
 .ladder-score-value {
+  grid-column: 1;
+  justify-self: end;
   font-size: 1.25rem;
   font-weight: 600;
   line-height: 1.1;
 }
 
-/* Score gained since the last update: a column of its own, so it can be sorted. */
-.ladder-gained {
-  width: var(--col-gained);
-  text-align: right;
-  flex-shrink: 0;
-}
-
-.ladder-gained-value {
-  font-size: 0.875rem;
-  color: var(--ink-3);
-}
-
-.ladder-gained-value--up {
-  color: var(--up);
+.ladder-score-gain {
+  grid-column: 2;
+  justify-self: start;
+  margin-left: 0.375rem;
 }
 
 /* The character menu, then the chevron that says the row opens. */
@@ -390,12 +385,9 @@
     font-size: 0.8125rem;
   }
 
-  .ladder-gained-value {
-    font-size: 0.6875rem;
-  }
-
   /* Scoped to the row: character-run.css styles .score-improvement too, and loads later. */
-  .ladder-ilvl .ladder-ilvl-gain {
+  .ladder-ilvl .ladder-ilvl-gain,
+  .ladder-score .ladder-score-gain {
     margin-left: 0.125rem;
     padding: 0 0.125rem;
     font-size: 0.40625rem;

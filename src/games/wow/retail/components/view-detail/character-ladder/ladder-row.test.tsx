@@ -192,7 +192,7 @@ describe('LadderRow', () => {
     expect(screen.queryByText(/^<.*>$/)).not.toBeInTheDocument();
   });
 
-  it('shows the score gained since the last update in its own column', () => {
+  it('shows the score gained beside the score, named on hover', () => {
     render(
       <LadderRow
         onShowRun={() => {}}
@@ -203,11 +203,11 @@ describe('LadderRow', () => {
         season={null}
       />,
     );
-    expect(screen.getByTitle('Score gained in the last 24 hours')).toHaveTextContent('+2');
+    expect(screen.getByTitle('Gained last 24h')).toHaveTextContent('+2');
   });
 
-  it('shows 0 gained when the score did not climb, and nothing for a character new to the ladder', () => {
-    const { unmount } = render(
+  it('shows no score gain when the score did not climb', () => {
+    render(
       <LadderRow
         onShowRun={() => {}}
         gained={0}
@@ -217,20 +217,7 @@ describe('LadderRow', () => {
         season={null}
       />,
     );
-    expect(screen.getByTitle('Score gained in the last 24 hours')).toHaveTextContent('0');
-    unmount();
-
-    render(
-      <LadderRow
-        onShowRun={() => {}}
-        gained={0}
-        index={0}
-        character={makeProfile()}
-        cachedCharacters={[]}
-        season={null}
-      />,
-    );
-    expect(screen.queryByTitle('Score gained in the last 24 hours')).toBeNull();
+    expect(screen.queryByTitle('Gained last 24h')).toBeNull();
   });
 
   const renderIlvl = (now: number, before: number) =>
@@ -245,18 +232,18 @@ describe('LadderRow', () => {
       />,
     );
 
-  it('shows the item levels gained since the last snapshot', () => {
+  it('shows the item levels gained in the last 24 hours', () => {
     renderIlvl(336.2, 330.9);
 
-    expect(screen.getByTitle('Item levels gained in the last 24 hours')).toHaveTextContent('+6');
+    expect(screen.getByTitle('Gained last 24h')).toHaveTextContent('+6');
   });
 
   it('counts no gain inside the same item level, nor for a drop', () => {
     const { unmount } = renderIlvl(330.9, 330.1);
-    expect(screen.queryByTitle('Item levels gained in the last 24 hours')).toBeNull();
+    expect(screen.queryByTitle('Gained last 24h')).toBeNull();
     unmount();
 
     renderIlvl(325, 330);
-    expect(screen.queryByTitle('Item levels gained in the last 24 hours')).toBeNull();
+    expect(screen.queryByTitle('Gained last 24h')).toBeNull();
   });
 });
