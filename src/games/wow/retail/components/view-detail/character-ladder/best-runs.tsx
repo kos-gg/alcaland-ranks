@@ -18,7 +18,7 @@ export function BestRuns({ season, bestRuns, onShowRun }: Readonly<BestRunsProps
 
   return (
     <section className="best-runs" aria-labelledby={titleId}>
-      <h4 id={titleId} className="rankings-section-title">
+      <h4 id={titleId} className="expanded-section-title">
         Best runs
       </h4>
       <ul className="best-runs-list">
@@ -50,6 +50,9 @@ export function BestRuns({ season, bestRuns, onShowRun }: Readonly<BestRunsProps
                   {content}
                   <ArrowDown className="best-run-arrow" aria-hidden={true} />
                   <span className="sr-only">, show in the dungeons</span>
+                  <span className="best-run-tip" aria-hidden={true}>
+                    Show in dungeons
+                  </span>
                 </button>
               ) : (
                 <span className="best-run best-run--none">{content}</span>

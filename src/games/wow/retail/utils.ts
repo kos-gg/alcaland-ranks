@@ -58,9 +58,10 @@ export const getRankChange = (current: number, previous?: number): number | null
   return previous - current;
 };
 
+/** Places climbed as ▲n, places lost as ▼n. */
 export const formatRankChange = (change: number): string => {
   const formatted = Math.round(Math.abs(change)).toLocaleString();
-  return change > 0 ? `+${formatted}` : `-${formatted}`;
+  return change > 0 ? `▲${formatted}` : `▼${formatted}`;
 };
 
 export function formatClearTime(ms: number): string {
