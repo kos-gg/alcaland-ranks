@@ -1,8 +1,8 @@
 import { ReactNode, useId } from 'react';
 import { Info, Loader2 } from 'lucide-react';
-import './header-icon-button.css';
+import './header-button.css';
 
-interface HeaderIconButtonProps {
+interface HeaderButtonProps {
   /** Its name: read out always, and shown as a tooltip when it says more than the text. */
   label: string;
   /** What the button shows beside its icon; the label, if not given. */
@@ -19,7 +19,7 @@ interface HeaderIconButtonProps {
 }
 
 /** A button of the ladder's header: an icon and what it does. */
-export function HeaderIconButton({
+export function HeaderButton({
   label,
   text,
   children,
@@ -27,13 +27,13 @@ export function HeaderIconButton({
   disabled = false,
   isBusy = false,
   info,
-}: Readonly<HeaderIconButtonProps>) {
+}: Readonly<HeaderButtonProps>) {
   const shown = text ?? label;
   const infoId = useId();
 
   return (
     <button
-      className="header-icon-button"
+      className="header-button"
       aria-label={label}
       onClick={onClick}
       disabled={disabled || isBusy}
@@ -41,19 +41,19 @@ export function HeaderIconButton({
       aria-describedby={info ? infoId : undefined}
     >
       {isBusy ? <Loader2 className="header-icon spin" /> : children}
-      <span className="header-icon-button-text" aria-hidden={true}>
+      <span className="header-button-text" aria-hidden={true}>
         {shown}
       </span>
       {info && (
         <>
-          <Info className="header-icon-button-info" aria-hidden={true} />
-          <span id={infoId} className="header-icon-button-info-tip">
+          <Info className="header-button-info" aria-hidden={true} />
+          <span id={infoId} className="header-button-info-tip">
             {info}
           </span>
         </>
       )}
       {shown !== label && (
-        <span className="header-icon-button-tooltip" aria-hidden={true}>
+        <span className="header-button-tooltip" aria-hidden={true}>
           {label}
         </span>
       )}

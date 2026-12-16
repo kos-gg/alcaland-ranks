@@ -6,7 +6,7 @@ import { selectIsAuthenticated, selectUsername } from '@/app/authSlice.ts';
 import { useGame } from '@/shared/game/game.ts';
 import { SyncViewResult } from '@/features/views/hooks/useSyncView.ts';
 import { useView } from '@/features/views/hooks/useView.ts';
-import { HeaderIconButton } from './header-icon-button.tsx';
+import { HeaderButton } from './header-button.tsx';
 import { HeaderSync } from './header-sync.tsx';
 import { LadderAction } from './ladder-action.tsx';
 import './view-detail-header.css';
@@ -79,14 +79,14 @@ export function ViewDetailHeader({
             {sync && <HeaderSync sync={sync} isBlocked={isSyncBlocked} />}
             <LadderAction viewId={viewId} />
             {onEdit && (
-              <HeaderIconButton
+              <HeaderButton
                 label={isEditWaiting ? 'Edit when the sync completes' : editText}
                 text={editText}
                 onClick={onEdit}
                 disabled={isEditWaiting}
               >
                 <Edit className="header-icon" />
-              </HeaderIconButton>
+              </HeaderButton>
             )}
           </div>
         </div>

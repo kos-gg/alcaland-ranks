@@ -1,6 +1,6 @@
 import { Clock, RefreshCw } from 'lucide-react';
 import { SyncViewResult } from '@/features/views/hooks/useSyncView.ts';
-import { HeaderIconButton } from './header-icon-button.tsx';
+import { HeaderButton } from './header-button.tsx';
 
 /** Sync among the ladder's actions: what it will do, or how long until it can run again. */
 export function HeaderSync({
@@ -14,7 +14,7 @@ export function HeaderSync({
   const label = statusMessage && !isRunning ? `${statusMessage}. ${text}` : text;
 
   return (
-    <HeaderIconButton
+    <HeaderButton
       label={label}
       text={text}
       onClick={triggerSync}
@@ -22,12 +22,12 @@ export function HeaderSync({
       // Sync is ad hoc: the ladder brings itself up to date anyway.
       info={
         <>
-          <Clock className="header-icon-button-info-icon" aria-hidden={true} />
+          <Clock className="header-button-info-icon" aria-hidden={true} />
           Syncs every day automatically
         </>
       }
     >
       <RefreshCw className={`header-icon${isRunning ? ' spin' : ''}`} />
-    </HeaderIconButton>
+    </HeaderButton>
   );
 }
