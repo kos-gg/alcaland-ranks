@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { User, LogOut, ChevronDown } from 'lucide-react';
+import { LogOut, ChevronDown } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -31,7 +31,9 @@ export function AccountMenu({ username }: Readonly<{ username: string }>) {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button className="user-menu-btn" aria-label={`Account: ${username}`}>
-          <User className="user-menu-icon" />
+          <span className="user-menu-avatar" aria-hidden={true}>
+            {username.charAt(0).toUpperCase()}
+          </span>
           <ChevronDown className="user-menu-chevron" aria-hidden={true} />
         </button>
       </DropdownMenuTrigger>

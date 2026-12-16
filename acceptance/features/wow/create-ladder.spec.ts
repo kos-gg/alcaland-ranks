@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { seedAuth } from '../../mocks/account';
 import { mockOwnViews } from '../../mocks/views';
-import { mockEntitiesExist, mockStaticData } from '../../mocks/wow';
-import { API } from '../../constants';
+import { mockEntitiesExist, mockStaticData, mockViewDetailApis } from '../../mocks/wow';
+import { API, VALID_VIEW_ID } from '../../constants';
 import { pickRealm } from './helpers';
 import { WowProfile } from '@/games/wow/retail/api/wow-types';
 import { LadderRequest, mockLadderBackend } from '../../mocks/ladders';
@@ -33,6 +33,18 @@ test.describe('create view', () => {
 
     await expect(page.getByRole('alert')).toBeVisible();
     await expect(page.getByText('Failed to create ladder. Please try again.')).toBeVisible();
+  });
+
+  test('New ladder, in the bar of any page, opens the create dialog over the list', async ({
+    page,
+  }) => {
+    await mockViewDetailApis(page);
+    await page.goto(`/wow/${VALID_VIEW_ID}`);
+
+    await page.getByRole('button', { name: 'New ladder' }).click();
+
+    await expect(page).toHaveURL('/wow');
+    await expect(page.getByPlaceholder('e.g., Main Push Team')).toBeVisible();
   });
 
   test('flags a character that does not exist and blocks submitting', async ({ page }) => {

@@ -1,15 +1,19 @@
-import { Link, useLocation } from 'react-router-dom';
-import { LogIn } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { LogIn, Plus } from 'lucide-react';
 import { useAppSelector } from '@/app/hooks.ts';
 import { selectIsAuthenticated, selectUsername } from '@/app/authSlice.ts';
 import { useGame } from '@/shared/game/game.ts';
 import { AccountMenu } from './account-menu.tsx';
 import './app-bar.css';
 
-/** The site's own bar, under the games: who we are on the left, who you are on the right. */
+/**
+ * The site's own bar, under the games: who we are on the left; on the right, a new ladder and
+ * who you are.
+ */
 export function AppBar() {
   const game = useGame();
   const location = useLocation();
+  const navigate = useNavigate();
   const isAuthenticated = useAppSelector(selectIsAuthenticated);
   const username = useAppSelector(selectUsername);
 
@@ -25,7 +29,19 @@ export function AppBar() {
       </Link>
 
       {isAuthenticated && username ? (
-        <AccountMenu username={username} />
+        <div className="app-bar-actions">
+          {/* The game's own list opens its create dialog, whichever page this is. */}
+          <button
+            type="button"
+            className="app-bar-new"
+            aria-label="New ladder"
+            onClick={() => navigate(`/${game}`, { state: { create: true } })}
+          >
+            <Plus className="app-bar-new-icon" aria-hidden={true} />
+            <span className="app-bar-new-label">New ladder</span>
+          </button>
+          <AccountMenu username={username} />
+        </div>
       ) : (
         <Link to="/login" state={{ from: location.pathname }} className="app-bar-sign-in">
           <LogIn className="app-bar-sign-in-icon" aria-hidden={true} />

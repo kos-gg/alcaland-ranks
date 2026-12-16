@@ -1,8 +1,8 @@
-import { ComponentType, useState } from 'react';
+import { ComponentType, useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { fetchCurrentOwners, viewKeys } from '@/features/views/api/viewQueries.ts';
-import { Plus, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useAppSelector } from '@/app/hooks.ts';
 import { selectIsAuthenticated, selectUsername } from '@/app/authSlice.ts';
 import { useViewsData } from '@/features/views/hooks/useViewsData.ts';
@@ -37,7 +37,7 @@ export function ViewsPage({ mark, title, subtitle, copy, CreateDialog }: Readonl
   const username = useAppSelector(selectUsername);
 
   const queryClient = useQueryClient();
-  const { showError } = useToast();
+  const { showError, showInfo } = useToast();
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [viewToLeave, setViewToLeave] = useState<View | null>(null);
 
@@ -83,6 +83,16 @@ export function ViewsPage({ mark, title, subtitle, copy, CreateDialog }: Readonl
 
   const handleCreateClick = () => requireAuth(() => setIsCreateDialogOpen(true));
 
+  // "New ladder", in the site's bar, comes here from any page of the game to open the dialog.
+  // The request is taken off the history entry, so going back here doesn't open it again.
+  const isCreateRequested = (location.state as { create?: boolean } | null)?.create === true;
+  useEffect(() => {
+    if (!isCreateRequested) return;
+    navigate(location.pathname, { replace: true, state: null });
+    if (isSyncing) showInfo('Wait for the ladder being created to finish');
+    else setIsCreateDialogOpen(true);
+  }, [isCreateRequested, isSyncing, location.pathname, navigate, showInfo]);
+
   /** Leaving a ladder goes by its owners now: the list may be older than that. */
   const leaveView = async (view: View) => {
     const { id } = view.simpleView;
@@ -123,18 +133,6 @@ export function ViewsPage({ mark, title, subtitle, copy, CreateDialog }: Readonl
                 </p>
               )}
             </div>
-          </div>
-
-          <div className="masthead-actions">
-            <button
-              onClick={handleCreateClick}
-              className="create-view-btn"
-              disabled={isSyncing}
-              title={isSyncing ? 'Wait for sync to complete' : undefined}
-            >
-              <Plus className="icon-lg" />
-              <span className="create-view-btn-label">Ladder</span>
-            </button>
           </div>
         </header>
 

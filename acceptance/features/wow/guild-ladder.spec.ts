@@ -99,7 +99,7 @@ test.describe('WoW Retail: a guild ladder', () => {
 
     await page.goto('/wow');
     await expect(page.getByRole('heading', { name: 'TSALAB' })).toBeVisible();
-    await page.getByRole('button', { name: 'Ladder', exact: true }).click();
+    await page.getByRole('button', { name: 'New ladder' }).click();
     await page.getByRole('button', { name: 'Guild', exact: true }).click();
     await page.getByPlaceholder('Guild name').fill('TSALAB');
     await pickRealm(page, 'Tarren Mill');

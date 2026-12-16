@@ -97,7 +97,7 @@ test.describe('WoW Forever: a guild ladder', () => {
 
     await page.goto('/wow-forever');
     await expect(page.getByRole('heading', { name: 'TSALAB' })).toBeVisible();
-    await page.getByRole('button', { name: 'Ladder', exact: true }).click();
+    await page.getByRole('button', { name: 'New ladder' }).click();
     await page.getByRole('button', { name: 'Guild', exact: true }).click();
     await page.getByLabel('Guild name').fill('TSALAB');
     await page.getByRole('button', { name: 'Add', exact: true }).click();
