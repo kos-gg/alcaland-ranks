@@ -36,7 +36,7 @@ describe('LadderRowExpanded', () => {
 
     expect(screen.getByText('3.42%')).toBeInTheDocument();
     expect(screen.getByText('Rankings')).toBeInTheDocument();
-    expect(screen.getByText('Spec Rankings')).toBeInTheDocument();
+    expect(screen.getByText('Rankings by spec')).toBeInTheDocument();
     expect(screen.getAllByText('#1,234').length).toBeGreaterThan(0);
   });
 
@@ -47,7 +47,7 @@ describe('LadderRowExpanded', () => {
     // 0.00%" and "#0" — rather than the absent ones they mean.
     expect(screen.queryByText(/of all players/)).not.toBeInTheDocument();
     expect(screen.queryByText('Rankings')).not.toBeInTheDocument();
-    expect(screen.queryByText('Spec Rankings')).not.toBeInTheDocument();
+    expect(screen.queryByText('Rankings by spec')).not.toBeInTheDocument();
     expect(screen.queryAllByText('#0')).toHaveLength(0);
   });
 
@@ -56,7 +56,7 @@ describe('LadderRowExpanded', () => {
 
     expect(screen.queryByText(/of all players/)).not.toBeInTheDocument();
     expect(screen.queryByText('Rankings')).not.toBeInTheDocument();
-    expect(screen.queryByText('Spec Rankings')).not.toBeInTheDocument();
+    expect(screen.queryByText('Rankings by spec')).not.toBeInTheDocument();
     expect(screen.queryAllByText('#0')).toHaveLength(0);
   });
 });

@@ -1,5 +1,6 @@
 import { WowProfile } from '@/games/wow/retail/api/wow-types.ts';
 import { getRankChange, formatRankChange, getScoreClass } from '@/games/wow/retail/utils.ts';
+import { SPEC_IMAGES, getSpecImageKey } from '@/games/wow/spec-images.ts';
 import './spec-rankings-table.css';
 
 interface SpecRankingsTableProps {
@@ -14,7 +15,7 @@ export function SpecRankingsTable({ character, cachedProfile }: Readonly<SpecRan
 
   return (
     <div className="rankings-section">
-      <h4 className="rankings-section-title">Spec Rankings</h4>
+      <h4 className="rankings-section-title">Rankings by spec</h4>
       <div className="table-scroll">
         <table className="spec-table">
           <thead>
@@ -31,9 +32,17 @@ export function SpecRankingsTable({ character, cachedProfile }: Readonly<SpecRan
               const cachedSpec = cachedProfile?.mythicPlusRanks.specs.find(
                 (s) => s.name === spec.name,
               );
+              const specImage = SPEC_IMAGES[getSpecImageKey(character.class, spec.name)];
               return (
                 <tr key={spec.name} className="spec-tr">
-                  <td className="spec-td spec-td--name">{spec.name}</td>
+                  <td className="spec-td spec-td--name">
+                    <span className="spec-td-label">
+                      {specImage && (
+                        <img src={specImage} alt="" aria-hidden={true} className="spec-td-icon" />
+                      )}
+                      {spec.name}
+                    </span>
+                  </td>
                   <td className={`spec-td spec-td--score ${getScoreClass(spec.score)}`}>
                     {Math.round(spec.score).toLocaleString()}
                   </td>

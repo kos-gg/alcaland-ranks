@@ -40,6 +40,19 @@
   white-space: nowrap;
 }
 
+/* The spec's icon before its name, as the game shows it. */
+.spec-td-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.spec-td-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: var(--rad-sm);
+}
+
 .spec-td--score {
   text-align: right;
   font-family: var(--font-data);

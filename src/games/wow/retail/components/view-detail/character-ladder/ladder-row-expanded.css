@@ -1,28 +1,28 @@
 .ladder-row-expanded {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
   padding: 1.25rem 1.25rem 1.25rem 2rem;
   border-top: 1px solid var(--rule-soft);
   background: var(--void);
   box-shadow: inset 3px 0 0 var(--tier);
 }
 
-/* Three columns so the thumbnails stay centred on the panel itself, not on
-   whatever space the cutoff badge leaves over. Column 3 is intentionally
-   empty; the explicit grid-column keeps the centring correct even when the
-   character has no quantile. */
-.expanded-top {
+/* Standings on the left, the runs that earned them on the right; stacked when there is no
+   room for both. */
+.expanded-body {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 1.25rem;
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem);
+  align-items: start;
+  gap: 1.5rem 2rem;
 }
 
-.expanded-top .quantile-banner {
-  grid-column: 1;
-  justify-self: start;
+.expanded-rankings {
+  min-width: 0;
 }
 
-.expanded-top .dungeon-thumbnails {
+/* The runs keep their column when the character has no standing yet. */
+.expanded-body > .best-runs {
   grid-column: 2;
 }
 
@@ -49,20 +49,24 @@
   color: var(--tier);
 }
 
-@media (max-width: 640px) {
-  .ladder-row-expanded {
-    padding: 0.875rem 0.5rem 0.875rem 1rem;
+@media (max-width: 960px) {
+  .expanded-body {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  /* Too narrow to sit side by side — stack, cutoff first. */
-  .expanded-top {
-    grid-template-columns: 1fr;
-    gap: 0.75rem;
-    margin-bottom: 1rem;
-  }
-
-  .expanded-top .quantile-banner,
-  .expanded-top .dungeon-thumbnails {
+  .expanded-body > .best-runs {
     grid-column: 1;
   }
+}
+
+@media (max-width: 640px) {
+  .ladder-row-expanded {
+    gap: 1rem;
+    padding: 0.875rem 0.5rem 0.875rem 1rem;
+  }
+}
+
+/* The last thing in the panel: the panel's padding is its margin. */
+.ladder-row-expanded .recent-runs-section {
+  margin-bottom: 0;
 }
