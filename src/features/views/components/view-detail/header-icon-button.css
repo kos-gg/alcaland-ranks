@@ -17,7 +17,8 @@
   cursor: not-allowed;
 }
 
-.header-icon-button:disabled:not([aria-busy='true']) > :not(.header-icon-button-tooltip) {
+.header-icon-button:disabled:not([aria-busy='true'])
+  > :not(.header-icon-button-tooltip, .header-icon-button-info-tip) {
   opacity: 0.4;
 }
 
@@ -54,4 +55,59 @@
   .header-icon-button:hover .header-icon-button-tooltip {
     opacity: 1;
   }
+}
+
+.header-icon-button-info {
+  width: 0.875rem;
+  height: 0.875rem;
+  margin-left: -0.125rem;
+  color: var(--ink-3);
+}
+
+/* Seen when the info icon is pointed at, or the button focused. */
+.header-icon-button-info-tip {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 0.375rem);
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.625rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--rad-sm);
+  background: var(--panel-2);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-fast);
+}
+
+.header-icon-button:focus-visible .header-icon-button-info-tip {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .header-icon-button-info:hover + .header-icon-button-info-tip {
+    opacity: 1;
+  }
+
+  .header-icon-button-info:hover {
+    color: var(--ink);
+  }
+
+  /* One tooltip at a time: the info takes the place of the button's name. */
+  .header-icon-button:has(.header-icon-button-info:hover) .header-icon-button-tooltip,
+  .header-icon-button:focus-visible:has(.header-icon-button-info-tip) .header-icon-button-tooltip {
+    opacity: 0;
+  }
+}
+
+.header-icon-button-info-icon {
+  width: 0.875rem;
+  height: 0.875rem;
+  color: var(--ink-3);
 }

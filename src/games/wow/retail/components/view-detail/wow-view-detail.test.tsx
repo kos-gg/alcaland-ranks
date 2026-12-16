@@ -106,6 +106,13 @@ describe('WowViewDetail — sync button', () => {
     vi.clearAllMocks();
   });
 
+  it('says, behind its info icon, that the ladder syncs on its own', () => {
+    renderView();
+    expect(screen.getByRole('button', { name: 'Sync now' })).toHaveAccessibleDescription(
+      'Syncs every day automatically',
+    );
+  });
+
   it('shows "Syncing..." and is disabled while isRunning is true', () => {
     renderView({}, { isRunning: true, isDisabled: true });
     const btn = screen.getByRole('button', { name: /syncing/i });

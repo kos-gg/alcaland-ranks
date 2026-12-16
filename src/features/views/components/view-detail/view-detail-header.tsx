@@ -1,6 +1,5 @@
 import { ReactNode } from 'react';
-import { formatDistanceToNow } from 'date-fns';
-import { ChevronLeft, Clock, Edit, UserRound } from 'lucide-react';
+import { ChevronLeft, Edit, UserRound } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAppSelector } from '@/app/hooks.ts';
 import { selectIsAuthenticated, selectUsername } from '@/app/authSlice.ts';
@@ -90,15 +89,6 @@ export function ViewDetailHeader({
               </HeaderIconButton>
             )}
           </div>
-          {/* Sync is ad hoc: the ladder brings itself up to date anyway. */}
-          {sync && (
-            <p className="header-last-synced">
-              <Clock className="header-last-synced-icon" aria-hidden={true} />
-              Syncs every day automatically
-              {sync.lastSyncedAt &&
-                `. Last synced ${formatDistanceToNow(new Date(sync.lastSyncedAt), { addSuffix: true })}`}
-            </p>
-          )}
         </div>
       </div>
     </header>
