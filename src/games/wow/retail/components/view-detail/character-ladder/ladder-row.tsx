@@ -14,6 +14,8 @@ import { RACE_IMAGES, getRaceImageKey } from '@/games/wow/race-images.ts';
 interface LadderRowProps {
   index: number;
   character: WowProfile;
+  /** M+ score gained since the last update, whole points. */
+  gained: number;
   pendingStatus?: EntityStatus;
   cachedCharacters: WowProfile[];
   season: Season | null;
@@ -22,6 +24,7 @@ interface LadderRowProps {
 export const LadderRow = memo(function LadderRow({
   index,
   character,
+  gained,
   pendingStatus,
   cachedCharacters,
   season,
@@ -36,10 +39,6 @@ export const LadderRow = memo(function LadderRow({
     !isSyncing && hasHistoricalData && positionChange !== null && positionChange !== 0;
   const raceImage = RACE_IMAGES[getRaceImageKey(character.race)];
   const cachedCharacter = cachedIndex !== -1 ? cachedCharacters[cachedIndex] : undefined;
-  const scoreGain =
-    !isSyncing && cachedCharacter && cachedCharacter.score !== null
-      ? Math.round(character.score! - cachedCharacter.score)
-      : 0;
   // Compared as shown, whole levels, so 672.4 after 672.0 is no gain. A drop counts as none:
   // it is a swap, not lost gear.
   const ilvlGain =
@@ -60,7 +59,23 @@ export const LadderRow = memo(function LadderRow({
           onClick={() => setIsExpanded((prev) => !prev)}
         >
           <div className="ladder-rank">
-            <span className="rank-number num">{index + 1}</span>
+            {/* The movement under the place, so a glance down the column shows who climbed. */}
+            <span className="ladder-place">
+              <span className="rank-number num">{index + 1}</span>
+              {showPositionChange && (
+                <span
+                  className={`ladder-position-change num ${positionChange > 0 ? 'improved' : 'declined'}`}
+                >
+                  <span aria-hidden={true}>
+                    {positionChange > 0 ? '▲' : '▼'}
+                    {Math.abs(positionChange)}
+                  </span>
+                  <span className="sr-only">
+                    , moved {positionChange > 0 ? 'up' : 'down'} {Math.abs(positionChange)}
+                  </span>
+                </span>
+              )}
+            </span>
             {!isSyncing && (
               <img
                 src={CLASS_IMAGES[getClassImageKey(character.class)]}
@@ -87,13 +102,6 @@ export const LadderRow = memo(function LadderRow({
               {character.alias && (
                 <span className="ladder-character-alias" title="Alias">
                   {character.alias}
-                </span>
-              )}
-              {showPositionChange && (
-                <span
-                  className={`ladder-position-change ${positionChange > 0 ? 'improved' : 'declined'}`}
-                >
-                  {positionChange > 0 ? `↑ ${positionChange}` : `↓ ${Math.abs(positionChange)}`}
                 </span>
               )}
             </div>
@@ -142,16 +150,20 @@ export const LadderRow = memo(function LadderRow({
               <p className={`ladder-score-value num ${getScoreClass(character.score!)}`}>
                 {character.score!.toLocaleString()}
               </p>
-              {scoreGain > 0 && (
-                <span
-                  className="score-improvement ladder-score-gain num"
-                  title="Score gained since the last snapshot"
-                >
-                  +{scoreGain}
-                </span>
-              )}
             </div>
           )}
+
+          {/* A column of its own, so the ladder can be sorted by who climbs most. */}
+          <div className="ladder-gained">
+            {!isSyncing && cachedCharacter && (
+              <span
+                className={`ladder-gained-value num${gained > 0 ? ' ladder-gained-value--up' : ''}`}
+                title="Score gained since the last snapshot"
+              >
+                {gained > 0 ? `+${gained}` : '0'}
+              </span>
+            )}
+          </div>
         </button>
 
         {!isSyncing && <CharacterMenu character={character} />}

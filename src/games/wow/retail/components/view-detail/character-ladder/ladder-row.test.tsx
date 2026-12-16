@@ -49,6 +49,7 @@ describe('LadderRow', () => {
   it('shows Syncing… indicator for a character being added', () => {
     render(
       <LadderRow
+        gained={0}
         index={0}
         character={makeProfile({ score: null, class: '', spec: '' })}
         pendingStatus="syncing"
@@ -62,6 +63,7 @@ describe('LadderRow', () => {
   it('shows Deleting… indicator for a character being removed', () => {
     render(
       <LadderRow
+        gained={0}
         index={0}
         character={makeProfile({ score: null, class: 'Warrior' })}
         pendingStatus="deleting"
@@ -75,6 +77,7 @@ describe('LadderRow', () => {
   it('shows the score, and no syncing indicator, for a ranked character', () => {
     render(
       <LadderRow
+        gained={0}
         index={0}
         character={makeProfile({ score: 3000 })}
         cachedCharacters={[]}
@@ -89,6 +92,7 @@ describe('LadderRow', () => {
   it('shows the alias the ladder gives the character beside its name', () => {
     render(
       <LadderRow
+        gained={0}
         index={0}
         character={makeProfile({ alias: 'The Lich King' })}
         cachedCharacters={[]}
@@ -99,7 +103,15 @@ describe('LadderRow', () => {
   });
 
   it('shows no alias when the ladder gives the character none', () => {
-    render(<LadderRow index={0} character={makeProfile()} cachedCharacters={[]} season={null} />);
+    render(
+      <LadderRow
+        gained={0}
+        index={0}
+        character={makeProfile()}
+        cachedCharacters={[]}
+        season={null}
+      />,
+    );
     expect(screen.queryByTitle('Alias')).not.toBeInTheDocument();
   });
 
@@ -108,17 +120,27 @@ describe('LadderRow', () => {
     const cachedAtRank2 = makeProfile({ id: 1, score: 2000 });
     render(
       <LadderRow
+        gained={0}
         index={0}
         character={char}
         cachedCharacters={[makeProfile({ id: 99 }), cachedAtRank2]}
         season={null}
       />,
     );
-    expect(screen.getByText('↑ 1')).toBeInTheDocument();
+    expect(screen.getByText(/moved up 1/)).toBeInTheDocument();
+    expect(screen.getByText('▲1')).toBeInTheDocument();
   });
 
   it('toggles LadderRowExpanded on row click', async () => {
-    render(<LadderRow index={0} character={makeProfile()} cachedCharacters={[]} season={null} />);
+    render(
+      <LadderRow
+        gained={0}
+        index={0}
+        character={makeProfile()}
+        cachedCharacters={[]}
+        season={null}
+      />,
+    );
     expect(screen.queryByTestId('ladder-row-expanded')).not.toBeInTheDocument();
     await userEvent.click(screen.getByText('Arthas'));
     expect(screen.getByTestId('ladder-row-expanded')).toBeInTheDocument();
@@ -129,6 +151,7 @@ describe('LadderRow', () => {
   it('shows the equipped item level rounded down', () => {
     render(
       <LadderRow
+        gained={0}
         index={0}
         character={makeProfile({ equippedItemLevel: 335.8 })}
         cachedCharacters={[]}
@@ -141,6 +164,7 @@ describe('LadderRow', () => {
   it('shows the guild wrapped in angle brackets', () => {
     render(
       <LadderRow
+        gained={0}
         index={0}
         character={makeProfile({ guild: 'De Tardes' })}
         cachedCharacters={[]}
@@ -151,7 +175,15 @@ describe('LadderRow', () => {
   });
 
   it('says "No guild" when the character has none', () => {
-    render(<LadderRow index={0} character={makeProfile()} cachedCharacters={[]} season={null} />);
+    render(
+      <LadderRow
+        gained={0}
+        index={0}
+        character={makeProfile()}
+        cachedCharacters={[]}
+        season={null}
+      />,
+    );
     expect(screen.getByText('No guild')).toBeInTheDocument();
     expect(screen.queryByText(/^<.*>$/)).not.toBeInTheDocument();
   });
@@ -159,6 +191,7 @@ describe('LadderRow', () => {
   it('shows the race icon when an image exists for the race', () => {
     render(
       <LadderRow
+        gained={0}
         index={0}
         character={makeProfile({ race: 'Night Elf' })}
         cachedCharacters={[]}
@@ -171,6 +204,7 @@ describe('LadderRow', () => {
   it('shows no race icon when there is no image for the race', () => {
     render(
       <LadderRow
+        gained={0}
         index={0}
         character={makeProfile({ race: 'Human' })}
         cachedCharacters={[]}
@@ -180,9 +214,10 @@ describe('LadderRow', () => {
     expect(screen.queryByAltText('Human')).not.toBeInTheDocument();
   });
 
-  it('shows the score gain rounded to the nearest point', () => {
+  it('shows the score gained since the last update in its own column', () => {
     render(
       <LadderRow
+        gained={2}
         index={0}
         character={makeProfile({ score: 3001.6 })}
         cachedCharacters={[makeProfile({ score: 3000 })]}
@@ -192,21 +227,35 @@ describe('LadderRow', () => {
     expect(screen.getByTitle('Score gained since the last snapshot')).toHaveTextContent('+2');
   });
 
-  it('shows no score gain when it rounds to zero', () => {
-    render(
+  it('shows 0 gained when the score did not climb, and nothing for a character new to the ladder', () => {
+    const { unmount } = render(
       <LadderRow
+        gained={0}
         index={0}
         character={makeProfile({ score: 3000.3 })}
         cachedCharacters={[makeProfile({ score: 3000 })]}
         season={null}
       />,
     );
-    expect(screen.queryByText(/^\+/)).not.toBeInTheDocument();
+    expect(screen.getByTitle('Score gained since the last snapshot')).toHaveTextContent('0');
+    unmount();
+
+    render(
+      <LadderRow
+        gained={0}
+        index={0}
+        character={makeProfile()}
+        cachedCharacters={[]}
+        season={null}
+      />,
+    );
+    expect(screen.queryByTitle('Score gained since the last snapshot')).toBeNull();
   });
 
   const renderIlvl = (now: number, before: number) =>
     render(
       <LadderRow
+        gained={0}
         index={0}
         character={makeProfile({ equippedItemLevel: now })}
         cachedCharacters={[makeProfile({ equippedItemLevel: before })]}

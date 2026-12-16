@@ -115,16 +115,23 @@
   flex-shrink: 0;
 }
 
+/* The place, and under it how far it moved since the last update. */
+.ladder-place {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  width: 1.75rem;
+  flex-shrink: 0;
+}
+
 /* Rank is ordinal — position on the page already says it, so it stays
    neutral and lets the tier colour do the talking. */
 .rank-number {
   display: block;
-  width: 1.75rem;
-  text-align: right;
   color: var(--ink-3);
   font-weight: 500;
   font-size: 1rem;
-  flex-shrink: 0;
+  line-height: 1.2;
 }
 
 .ladder-character-info {
@@ -185,22 +192,18 @@
 }
 
 .ladder-position-change {
-  font-family: var(--font-data);
   font-size: 0.6875rem;
   font-weight: 500;
-  padding: 0.0625rem 0.3125rem;
-  border-radius: var(--rad-sm);
+  line-height: 1.1;
   white-space: nowrap;
 }
 
 .ladder-position-change.improved {
   color: var(--up);
-  background: rgba(74, 222, 128, 0.1);
 }
 
 .ladder-position-change.declined {
   color: var(--down);
-  background: color-mix(in srgb, var(--down) 10%, transparent);
 }
 
 .ladder-character-meta {
@@ -248,7 +251,7 @@
   border-color: rgba(245, 183, 61, 0.3);
 }
 
-/* The number, then its gain in a slot of its own (character-ladder.css): beside the
+/* The item level, then its gain in a slot of its own (character-ladder.css): beside the
    number, the gain reads as its; in a slot, the numbers line up down the ladder. */
 .ladder-ilvl {
   width: var(--col-ilvl);
@@ -258,14 +261,12 @@
   flex-shrink: 0;
 }
 
-.ladder-ilvl-value,
-.ladder-score-value {
+.ladder-ilvl-value {
   grid-column: 1;
   justify-self: end;
 }
 
-.ladder-ilvl-gain,
-.ladder-score-gain {
+.ladder-ilvl-gain {
   grid-column: 2;
   justify-self: start;
   margin-left: 0.375rem;
@@ -281,11 +282,26 @@
 
 .ladder-score {
   width: var(--col-score);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--gain-score);
-  align-items: center;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+/* Score gained since the last update: a column of its own, so it can be sorted. */
+.ladder-gained {
+  width: var(--col-gained);
+  text-align: right;
   margin-right: 0.75rem;
   flex-shrink: 0;
+}
+
+.ladder-gained-value {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--ink-4);
+}
+
+.ladder-gained-value--up {
+  color: var(--up);
 }
 
 .score-improvement {
@@ -321,8 +337,11 @@
     gap: 0.375rem;
   }
 
-  .rank-number {
+  .ladder-place {
     width: 1rem;
+  }
+
+  .rank-number {
     font-size: 0.6875rem;
   }
 
@@ -366,9 +385,7 @@
   }
 
   .ladder-position-change {
-    font-size: 0.5625rem;
-    padding: 0.0625rem 0.25rem;
-    flex-shrink: 0;
+    font-size: 0.5rem;
   }
 
   .ladder-character-meta {
@@ -393,8 +410,12 @@
     white-space: nowrap;
   }
 
-  .ladder-score {
+  .ladder-gained {
     margin-right: 0;
+  }
+
+  .ladder-gained-value {
+    font-size: 0.6875rem;
   }
 
   /* Smaller than on desktop, so the gains fit beside them (character-ladder.css). */
@@ -404,8 +425,7 @@
   }
 
   /* Scoped to the row: character-run.css styles .score-improvement too, and loads later. */
-  .ladder-ilvl .ladder-ilvl-gain,
-  .ladder-score .ladder-score-gain {
+  .ladder-ilvl .ladder-ilvl-gain {
     margin-left: 0.125rem;
     padding: 0 0.125rem;
     /* Half the number it goes with. */

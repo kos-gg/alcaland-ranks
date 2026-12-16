@@ -1,14 +1,15 @@
 .ladder-card {
   /* Shared by the header and the rows so the number columns line up. */
   --col-gap: 1rem;
-  /* Each number column ends in a slot for its gain, kept whether a row has a gain
-     or not, so the numbers line up. */
+  /* The item level ends in a slot for its gain, kept whether a row has a gain or not, so
+     the numbers line up. */
   --gain-ilvl: 2.25rem;
-  --gain-score: 2.5rem;
-  /* A three-digit item level and its gain; a score with its decimal ("3,456.2" is 6.1rem) and
-     its gain, with room on the left so the item level's gain doesn't read as the score's. */
+  /* A three-digit item level and its gain; a score with its decimal ("3,456.2" is 6.1rem),
+     with room on the left so the item level's gain doesn't read as the score's; the score
+     gained, wide enough for its header. */
   --col-ilvl: 5.25rem;
-  --col-score: 9.5rem;
+  --col-score: 7.5rem;
+  --col-gained: 4.75rem;
   border: 1px solid var(--rule);
   background: var(--panel);
   border-radius: var(--rad-lg);
@@ -109,7 +110,8 @@
 }
 
 .ladder-col-ilvl,
-.ladder-col-score {
+.ladder-col-score,
+.ladder-col-gained {
   flex-shrink: 0;
 }
 
@@ -121,7 +123,10 @@
 
 .ladder-col-score {
   width: var(--col-score);
-  padding-right: var(--gain-score);
+}
+
+.ladder-col-gained {
+  width: var(--col-gained);
 }
 
 .ladder-content {
@@ -166,16 +171,21 @@
     /* Smaller numbers and gains than on desktop (ladder-row.css). As on the Forever ladder,
        the header spans the number and its gain, and the gain takes only the room it needs:
        no slot kept, the number sits at the edge until a gain pushes it in. Each column as
-       wide as a three-digit item level and "+12", a score like "3,456.2" and "+145". */
+       wide as a three-digit item level and "+12", a score like "3,456.2", and "+145". */
     --gain-ilvl: auto;
-    --gain-score: auto;
     --col-ilvl: 2.75rem;
-    --col-score: 5.25rem;
+    --col-score: 3.75rem;
+    --col-gained: 3rem;
   }
 
-  .ladder-col-ilvl,
-  .ladder-col-score {
+  .ladder-col-ilvl {
     padding-right: 0;
+  }
+
+  /* Tighter than the theme's eyebrow, so each header fits over its column. */
+  .ladder-cols .eyebrow {
+    font-size: 0.5625rem;
+    letter-spacing: 0.04em;
   }
 
   /* The right padding lines the columns up with the row's: its padding, the character
