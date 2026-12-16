@@ -13,6 +13,13 @@ vi.mock('@/features/views/api/taskApi', () => ({
   pollSyncTask: (...args: unknown[]) => mockPollSyncTask(...args),
 }));
 
+const mockShowInfo = vi.fn();
+const mockShowError = vi.fn();
+
+vi.mock('@/shared/components/toaster/toast.ts', () => ({
+  useToast: () => ({ showInfo: mockShowInfo, showError: mockShowError }),
+}));
+
 const VIEW_ID = '11111111-1111-1111-1111-111111111111';
 const COOLDOWN_KEY = `alcaland:cooldown:${VIEW_ID}`;
 const LAST_SYNCED_KEY = `alcaland:lastSyncedAt:${VIEW_ID}`;
@@ -155,6 +162,20 @@ describe('useSyncView', () => {
     expect(result.current.statusMessage).toBe('Synced successfully');
   });
 
+  it('tells the user the ladder synced', async () => {
+    mockCreateSyncTask.mockResolvedValue({ id: 'task-1' });
+    mockPollSyncTask.mockResolvedValue(makeTask('SUCCESSFUL'));
+    const { wrapper } = makeWrapper();
+
+    const { result } = renderHook(() => useSyncView(VIEW_ID), { wrapper });
+    await act(async () => {
+      result.current.triggerSync();
+    });
+
+    expect(mockShowInfo).toHaveBeenCalledWith('Ladder synced');
+    expect(mockShowError).not.toHaveBeenCalled();
+  });
+
   it('stores lastSyncedAt in localStorage after a successful sync', async () => {
     mockCreateSyncTask.mockResolvedValue({ id: 'task-1' });
     mockPollSyncTask.mockResolvedValue(makeTask('SUCCESSFUL'));
@@ -229,6 +250,8 @@ describe('useSyncView', () => {
     });
 
     expect(result.current.statusMessage).toBe('Sync failed');
+    expect(mockShowError).toHaveBeenCalledWith('Ladder sync failed');
+    expect(mockShowInfo).not.toHaveBeenCalled();
   });
 
   it('sets statusMessage to "Sync failed — please try again" on network error', async () => {

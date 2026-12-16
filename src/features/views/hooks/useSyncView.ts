@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { createSyncTask, pollSyncTask } from '@/features/views/api/taskApi';
 import { viewKeys } from '@/features/views/api/viewQueries.ts';
+import { useToast } from '@/shared/components/toaster/toast.ts';
 
 function formatCountdown(seconds: number): string {
   if (seconds >= 60) {
@@ -34,6 +35,7 @@ export interface SyncViewResult {
 
 export function useSyncView(viewId: string | undefined): SyncViewResult {
   const queryClient = useQueryClient();
+  const { showError, showInfo } = useToast();
   const abortRef = useRef<AbortController | null>(null);
 
   const [isRunning, setIsRunning] = useState(false);
@@ -86,6 +88,7 @@ export function useSyncView(viewId: string | undefined): SyncViewResult {
         setLastSyncedAt(syncedAt);
         localStorage.setItem(storageKey(viewId, 'lastSyncedAt'), syncedAt);
         queryClient.invalidateQueries({ queryKey: viewKeys.data(viewId) });
+        showInfo('Ladder synced');
 
         if (retryAfterStr) {
           const date = new Date(retryAfterStr);
@@ -101,10 +104,12 @@ export function useSyncView(viewId: string | undefined): SyncViewResult {
         setStatusMessage('Synced too recently');
       } else {
         setStatusMessage('Sync failed');
+        showError('Ladder sync failed');
       }
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') return;
       setStatusMessage('Sync failed — please try again');
+      showError('Ladder sync failed, please try again');
     } finally {
       if (!controller.signal.aborted) setIsRunning(false);
     }
