@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { Trophy, Users } from 'lucide-react';
 import { useGame } from '@/shared/game/game.ts';
 import { useSyncView } from '@/features/views/hooks/useSyncView.ts';
 import { useView } from '@/features/views/hooks/useView.ts';
@@ -15,6 +16,7 @@ import {
   toCharacterRef,
 } from '@/games/wow/forever/model/character.ts';
 import { regionLabel } from '@/games/wow/constants/regions.ts';
+import { MAX_LEVEL } from '@/games/wow/model/experience.ts';
 import { ForeverLadder } from './forever-ladder.tsx';
 import { EditForeverView } from './actions/edit-forever-view.tsx';
 import '@/features/views/components/shared/empty-state.css';
@@ -49,6 +51,7 @@ export function ForeverViewDetail() {
   const pendingKeys = new Set(pending.map((p) => characterKey(p.entity)));
   const ladderCharacters = characters.filter((c) => !pendingKeys.has(characterKey(c)));
   const [isEditOpen, setIsEditOpen] = useState(false);
+  const atMaxLevel = characters.filter((c) => c.level === MAX_LEVEL).length;
 
   useEffect(() => {
     if (!isValid) navigate(`/${game}`);
@@ -62,6 +65,21 @@ export function ForeverViewDetail() {
         <ViewDetailHeader
           viewId={viewId}
           title={viewName}
+          meta={
+            <>
+              <span className="header-meta-item">
+                <Users className="header-meta-icon" aria-hidden={true} />
+                {characters.length} {characters.length === 1 ? 'character' : 'characters'}
+              </span>
+              {/* The group's goal: how many have reached it. */}
+              {atMaxLevel > 0 && (
+                <span className="header-meta-item">
+                  <Trophy className="header-meta-icon" aria-hidden={true} />
+                  {atMaxLevel} at level {MAX_LEVEL}
+                </span>
+              )}
+            </>
+          }
           sync={sync}
           isSyncBlocked={isSaving || isEditOpen}
           onEdit={canEdit ? () => setIsEditOpen(true) : null}
