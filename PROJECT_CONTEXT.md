@@ -104,7 +104,9 @@ A game's URL slug and the name the backend expects in `?game=` can differ
 - Per-game themes are opt-in. `GameLayout` sets `<html data-game="<slug>">`, and a game
   that wants its own look adds a `<slug>-theme.css` in its folder with a
   `:root[data-game='<slug>']` block redefining only the tokens it changes, imported in
-  `src/styles/index.css`. Games without one use the default. WoW Forever has one
+  `src/styles/index.css`. Games without one use the default (League of Legends). WoW Retail
+  has one (Midnight: a violet-black ground, violet instead of cyan as `--beacon`, and the
+  Sunwell's pale gold as `--gold`), WoW Forever has one
   (leather and parchment, gold instead of cyan as `--beacon`, and two type families only:
   Marcellus as `--font-display` for names and titles, the system sans for the rest,
   numbers included), and WoW Classic another (o7gg's: the only light one, so shared components
