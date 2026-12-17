@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { ChevronDown, ExternalLink } from 'lucide-react';
-import { formatTier } from '@/games/lol/model/ranked.ts';
 import { winrateTone } from '@/games/lol/model/match-stats.ts';
+import { positionOf } from '@/games/lol/model/positions.ts';
 import { profileIconUrl } from '@/games/lol/api/data-dragon.ts';
-import { TIER_IMAGES } from '@/games/lol/assets/tier-images.ts';
 import { LadderEntry } from '@/games/lol/model/ladder.ts';
 import { PlayerDetails } from './player-details/player-details.tsx';
+import { RankCell } from './rank-cell.tsx';
 import { RecentForm } from './recent-form.tsx';
 import '@/games/lol/components/shared/stat-tones.css';
 
@@ -21,23 +21,40 @@ export function LolLadderRow({ entry, dataDragonVersion }: Readonly<LolLadderRow
   const opggUrl = `https://www.op.gg/summoners/euw/${encodeURIComponent(
     `${player.summonerName}-${player.summonerTag}`,
   )}`;
+  const position = league && positionOf(league.teamPosition);
 
   const playerLabel = (
     <>
-      {dataDragonVersion && (
+      {dataDragonVersion ? (
         <img
           className="lol-player-icon"
           src={profileIconUrl(dataDragonVersion, player.summonerIcon)}
           alt=""
           aria-hidden={true}
         />
+      ) : (
+        <span className="lol-player-icon lol-player-icon--empty" aria-hidden={true} />
       )}
       <span className="lol-player-id">
-        <span className="lol-player-name">{player.summonerName}</span>
-        <span className="lol-player-tag">#{player.summonerTag}</span>
-        {player.alias && (
-          <span className="lol-player-alias" title="Alias">
-            {player.alias}
+        <span className="lol-player-names">
+          <span className="lol-player-name">{player.summonerName}</span>
+          <span className="lol-player-tag">#{player.summonerTag}</span>
+        </span>
+        {(position || player.alias) && (
+          <span className="lol-player-more">
+            {position && (
+              <img
+                className="lol-player-role"
+                src={position.icon}
+                alt={position.label}
+                title={`Plays mostly ${position.label}`}
+              />
+            )}
+            {player.alias && (
+              <span className="lol-player-alias" title="Alias">
+                {player.alias}
+              </span>
+            )}
           </span>
         )}
       </span>
@@ -48,19 +65,22 @@ export function LolLadderRow({ entry, dataDragonVersion }: Readonly<LolLadderRow
     <>
       <tr
         className={league ? 'lol-row lol-row--expandable' : 'lol-row lol-row--unranked'}
+        data-expanded={isExpanded}
         onClick={league ? () => setIsExpanded((prev) => !prev) : undefined}
       >
+        {/* Places moved under the place, as on the other games' ladders. */}
         <td className="lol-cell-standing num">
           {standing ?? '—'}
           {standingChange !== null && standingChange !== 0 && (
             <span
-              className={`lol-change lol-standing-change ${standingChange > 0 ? 'lol-change--up' : 'lol-change--down'}`}
+              className={`lol-chip lol-standing-change${standingChange < 0 ? ' lol-chip--down' : ''}`}
+              title="Places moved last 24h"
             >
-              {standingChange > 0 ? `↑ ${standingChange}` : `↓ ${Math.abs(standingChange)}`}
+              {standingChange > 0 ? `▲${standingChange}` : `▼${-standingChange}`}
             </span>
           )}
         </td>
-        <td>
+        <td className="lol-cell-player">
           {league ? (
             <button
               type="button"
@@ -68,34 +88,19 @@ export function LolLadderRow({ entry, dataDragonVersion }: Readonly<LolLadderRow
               aria-expanded={isExpanded}
             >
               {playerLabel}
-              <ChevronDown className="lol-player-chevron" aria-hidden={true} />
             </button>
           ) : (
             <div className="lol-player">{playerLabel}</div>
           )}
         </td>
         <td className="lol-cell-secondary num">{player.summonerLevel}</td>
-        <td>
-          {league ? (
-            <div className="lol-rank">
-              <img
-                className="lol-rank-emblem"
-                src={TIER_IMAGES[league.tier]}
-                alt=""
-                aria-hidden={true}
-              />
-              <span className="lol-rank-text">
-                <span>{formatTier(league)}</span>
-                <span className="lol-rank-lp">{league.leaguePoints} LP</span>
-              </span>
-            </div>
-          ) : (
-            <span className="lol-unranked">Unranked</span>
-          )}
-        </td>
-        <td className="num">
+        <RankCell league={league} />
+        <td className="lol-cell-change num">
           {lpChange !== null && lpChange !== 0 && (
-            <span className={`lol-change ${lpChange > 0 ? 'lol-change--up' : 'lol-change--down'}`}>
+            <span
+              className={`lol-chip${lpChange < 0 ? ' lol-chip--down' : ''}`}
+              title="LP gained last 24h"
+            >
               {lpChange > 0 ? `+${lpChange}` : `−${Math.abs(lpChange)}`}
             </span>
           )}
@@ -121,10 +126,14 @@ export function LolLadderRow({ entry, dataDragonVersion }: Readonly<LolLadderRow
             <ExternalLink className="lol-link-icon" />
           </a>
         </td>
+        {/* The player's name is the button that opens them; this only says the row opens. */}
+        <td className="lol-cell-chevron" aria-hidden={true}>
+          {league && <ChevronDown className="lol-row-chevron" />}
+        </td>
       </tr>
       {isExpanded && league && (
         <tr className="lol-details-row">
-          <td colSpan={9}>
+          <td colSpan={10}>
             <PlayerDetails playerName={player.summonerName} matches={league.matches} />
           </td>
         </tr>

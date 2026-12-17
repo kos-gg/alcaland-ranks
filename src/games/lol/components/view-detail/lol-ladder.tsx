@@ -25,7 +25,7 @@ const COLUMNS: { label: string; sortKey?: SortKey; className?: string }[] = [
   { label: 'Player', sortKey: 'name' },
   { label: 'Level', sortKey: 'level', className: 'lol-cell-secondary' },
   { label: 'Rank', sortKey: 'rank' },
-  { label: 'LP gain', sortKey: 'change' },
+  { label: 'Last 24h', sortKey: 'change', className: 'lol-cell-change' },
   { label: 'Form', className: 'lol-cell-secondary' },
   { label: 'Games', sortKey: 'games', className: 'lol-cell-secondary' },
   { label: 'Winrate', sortKey: 'winrate', className: 'lol-cell-secondary' },
@@ -177,6 +177,7 @@ export function LolLadder({
               <th className="lol-cell-link" scope="col">
                 <span className="lol-sr-only">op.gg</span>
               </th>
+              <td className="lol-cell-chevron" />
             </tr>
           </thead>
           <tbody>

@@ -2,13 +2,13 @@
 .lol-form {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: 3px;
   vertical-align: middle;
 }
 
 .lol-form-mark {
-  width: 5px;
-  height: 1rem;
+  width: 6px;
+  height: 1.25rem;
   border-radius: 1px;
   background: var(--ink-4);
 }
