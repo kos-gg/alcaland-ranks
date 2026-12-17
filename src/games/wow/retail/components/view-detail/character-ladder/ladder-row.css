@@ -125,7 +125,11 @@
   line-height: 1.2;
 }
 
+/* On a chip, so the move stands out from the row as Forever's does. */
 .ladder-position-change {
+  margin-top: 0.125rem;
+  padding: 0.0625rem 0.3125rem;
+  border-radius: var(--rad-sm);
   font-size: 0.75rem;
   font-weight: 700;
   line-height: 1.2;
@@ -134,10 +138,12 @@
 
 .ladder-position-change.improved {
   color: var(--up);
+  background: color-mix(in srgb, var(--up) 10%, transparent);
 }
 
 .ladder-position-change.declined {
   color: var(--down);
+  background: color-mix(in srgb, var(--down) 12%, transparent);
 }
 
 .class-icon {
@@ -327,6 +333,7 @@
   }
 
   .ladder-position-change {
+    padding: 0 0.1875rem;
     font-size: 0.625rem;
   }
 

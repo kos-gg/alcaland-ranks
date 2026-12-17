@@ -80,16 +80,25 @@
 }
 
 .example-ladder-moved {
+  padding: 0.0625rem 0.3125rem;
+  border-radius: var(--rad-sm);
   font-size: 0.75rem;
   font-weight: 700;
 }
 
 .example-ladder-moved--up {
   color: var(--up);
+  background: color-mix(in srgb, var(--up) 10%, transparent);
 }
 
 .example-ladder-moved--down {
   color: var(--down);
+  background: color-mix(in srgb, var(--down) 12%, transparent);
+}
+
+/* A row that didn't move keeps the room, but no chip. */
+.example-ladder-moved:empty {
+  background: none;
 }
 
 .example-ladder-class {
