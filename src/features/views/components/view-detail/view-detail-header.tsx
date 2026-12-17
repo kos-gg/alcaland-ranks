@@ -2,7 +2,7 @@ import { ReactNode } from 'react';
 import { ChevronLeft, Edit, UserRound } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAppSelector } from '@/app/hooks.ts';
-import { selectIsAuthenticated, selectUsername } from '@/app/authSlice.ts';
+import { selectUsername } from '@/app/authSlice.ts';
 import { useGame } from '@/shared/game/game.ts';
 import { ViewGroup } from '@/features/views/api/view-types.ts';
 import { NewLadder } from '@/features/views/api/viewApi.ts';
@@ -55,7 +55,6 @@ export function ViewDetailHeader({
   toGuildLadder,
 }: Readonly<ViewDetailHeaderProps>) {
   const game = useGame();
-  const isAuthenticated = useAppSelector(selectIsAuthenticated);
   const username = useAppSelector(selectUsername);
   // Only an owner is told who owns it.
   const { view } = useView(viewId);
@@ -65,7 +64,7 @@ export function ViewDetailHeader({
     <header className="view-detail-header">
       <Link to={`/${game}`} className="header-back">
         <ChevronLeft className="header-back-icon" aria-hidden={true} />
-        {isAuthenticated ? 'My ladders' : 'Ladders'}
+        Back
       </Link>
 
       <div className="header-main">
