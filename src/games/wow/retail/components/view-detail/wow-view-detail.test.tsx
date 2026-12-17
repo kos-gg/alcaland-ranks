@@ -107,7 +107,7 @@ describe('WowViewDetail — sync button', () => {
 
   it('says, behind its info icon, that the ladder syncs on its own', () => {
     renderView();
-    expect(screen.getByRole('button', { name: 'Sync now' })).toHaveAccessibleDescription(
+    expect(screen.getByRole('button', { name: 'Sync' })).toHaveAccessibleDescription(
       'Syncs every day automatically',
     );
   });

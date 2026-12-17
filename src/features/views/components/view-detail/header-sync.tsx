@@ -9,7 +9,7 @@ export function HeaderSync({
 }: Readonly<{ sync: SyncViewResult; isBlocked: boolean }>) {
   const { isRunning, isDisabled, countdownLabel, statusMessage, triggerSync } = sync;
   const nextSync = countdownLabel && `Next sync in ${countdownLabel}`;
-  const text = isRunning ? 'Syncing...' : (nextSync ?? 'Sync now');
+  const text = isRunning ? 'Syncing...' : (nextSync ?? 'Sync');
   // Its name says why it is waiting, when the status says so.
   const label = statusMessage && !isRunning ? `${statusMessage}. ${text}` : text;
 
