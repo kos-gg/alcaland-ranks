@@ -1,4 +1,5 @@
 import { ForeverCharacter } from '@/games/wow/forever/api/forever-types.ts';
+import { DRUID, ExampleDetails, HUNTER, MAGE, SHAMAN, WARRIOR } from './example-details.ts';
 
 const HOUR = 60 * 60 * 1000;
 
@@ -13,9 +14,10 @@ interface ExampleCharacter {
   equippedItemLevel: number;
   /** When they last played. */
   hoursAgo: number;
+  details: ExampleDetails;
 }
 
-const character = ({ hoursAgo, ...rest }: ExampleCharacter): ForeverCharacter => ({
+const character = ({ hoursAgo, details, ...rest }: ExampleCharacter): ForeverCharacter => ({
   type: 'wow_forever',
   id: 0,
   region: 'eu',
@@ -26,31 +28,50 @@ const character = ({ hoursAgo, ...rest }: ExampleCharacter): ForeverCharacter =>
   lastLogin: new Date(Date.now() - hoursAgo * HOUR).toISOString(),
   alias: null,
   ...rest,
+  ...details,
 });
 
-/** A made-up leveling group, as the ladder's data sends it. */
+/**
+ * A made-up leveling group, as the ladder's data sends it. The names are made up; the gear,
+ * talents, stats and professions are real Forever characters', so what opens is what a
+ * ladder shows.
+ */
 export const EXAMPLE_CHARACTERS: ForeverCharacter[] = [
   character({
-    name: 'Daxan',
+    name: 'Draka',
     surname: 'Windfury',
     characterClass: 'Warrior',
+    race: 'Orc',
+    gender: 'Female',
+    level: 60,
+    experience: 0,
+    equippedItemLevel: 62,
+    hoursAgo: 1,
+    details: WARRIOR,
+  }),
+  character({
+    name: 'Velkan',
+    surname: 'Ashbrand',
+    characterClass: 'Shaman',
     race: 'Orc',
     gender: 'Male',
     level: 60,
     experience: 0,
-    equippedItemLevel: 58,
-    hoursAgo: 2,
+    equippedItemLevel: 61,
+    hoursAgo: 3,
+    details: SHAMAN,
   }),
   character({
-    name: 'Saelith',
-    surname: 'Dawnmere',
-    characterClass: 'Mage',
-    race: 'Undead',
+    name: 'Rasha',
+    surname: 'Oakshot',
+    characterClass: 'Hunter',
+    race: 'Orc',
     gender: 'Female',
-    level: 58,
-    experience: 145600,
-    equippedItemLevel: 51,
-    hoursAgo: 1,
+    level: 60,
+    experience: 0,
+    equippedItemLevel: 60,
+    hoursAgo: 2,
+    details: HUNTER,
   }),
   character({
     name: 'Lunaria',
@@ -58,52 +79,31 @@ export const EXAMPLE_CHARACTERS: ForeverCharacter[] = [
     characterClass: 'Druid',
     race: 'Tauren',
     gender: 'Female',
-    level: 57,
-    experience: 78000,
-    equippedItemLevel: 49,
+    level: 60,
+    experience: 0,
+    equippedItemLevel: 55,
     hoursAgo: 5,
+    details: DRUID,
   }),
   character({
-    name: 'Velkan',
-    surname: 'Ashbrand',
-    characterClass: 'Shaman',
-    race: 'Troll',
-    gender: 'Male',
-    level: 55,
-    experience: 27100,
-    equippedItemLevel: 47,
-    hoursAgo: 3,
-  }),
-  character({
-    name: 'Nyx',
-    surname: 'Shadeveil',
-    characterClass: 'Rogue',
+    name: 'Mordel',
+    surname: 'Dawnmere',
+    characterClass: 'Mage',
     race: 'Undead',
     gender: 'Male',
-    level: 54,
-    experience: 153000,
-    equippedItemLevel: 46,
-    hoursAgo: 30,
-  }),
-  character({
-    name: 'Torvin',
-    surname: 'Oakshot',
-    characterClass: 'Hunter',
-    race: 'Tauren',
-    gender: 'Male',
-    level: 49,
-    experience: 42400,
-    equippedItemLevel: 41,
-    hoursAgo: 8,
+    level: 44,
+    experience: 14660,
+    equippedItemLevel: 30,
+    hoursAgo: 1,
+    details: MAGE,
   }),
 ];
 
 const before: Partial<Record<string, Pick<ForeverCharacter, 'level' | 'equippedItemLevel'>>> = {
-  Saelith: { level: 56, equippedItemLevel: 49 },
-  Lunaria: { level: 56, equippedItemLevel: 49 },
-  Velkan: { level: 52, equippedItemLevel: 44 },
-  Torvin: { level: 47, equippedItemLevel: 40 },
-  Daxan: { level: 60, equippedItemLevel: 55 },
+  Draka: { level: 60, equippedItemLevel: 58 },
+  Velkan: { level: 60, equippedItemLevel: 60 },
+  Lunaria: { level: 59, equippedItemLevel: 55 },
+  Mordel: { level: 42, equippedItemLevel: 28 },
 };
 
 /** The same group a day before, for the gains and the moves. */
