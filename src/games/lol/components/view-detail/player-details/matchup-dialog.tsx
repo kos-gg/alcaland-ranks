@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import { LolMatch } from '@/games/lol/api/lol-types.ts';
 import { ChampionIcon } from './champion-icon.tsx';
 import {
+  formatClock,
   formatKda,
   formatMinutes,
   kda,
@@ -19,9 +20,6 @@ interface MatchupDialogProps {
   match: LolMatch;
   onClose: () => void;
 }
-
-const formatTime = (seconds: number) =>
-  `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
 export function MatchupDialog({ playerName, match, onClose }: Readonly<MatchupDialogProps>) {
   const result = resultOf(match);
@@ -96,7 +94,7 @@ export function MatchupDialog({ playerName, match, onClose }: Readonly<MatchupDi
             </div>
             <div>
               <dt>Time dead</dt>
-              <dd className="num">{formatTime(match.totalTimeSpentDead)}</dd>
+              <dd className="num">{formatClock(match.totalTimeSpentDead)}</dd>
             </div>
           </dl>
         </Dialog.Content>

@@ -3,6 +3,7 @@ import { positionOf } from '@/games/lol/model/positions.ts';
 import '@/games/lol/components/shared/stat-tones.css';
 import { ChampionIcon } from './champion-icon.tsx';
 import {
+  formatClock,
   formatKda,
   formatMinutes,
   kda,
@@ -34,14 +35,20 @@ export function MatchRow({ match, onOpen }: Readonly<MatchRowProps>) {
           championId={match.championId}
           championName={match.championName}
         />
-        {position && (
+        {position ? (
           <img
             className="lol-match-position"
             src={position.icon}
             alt={position.label}
             title={position.label}
           />
+        ) : (
+          <span />
         )}
+        <span className="lol-match-outcome">
+          <span className="lol-match-result">{RESULT_LABEL[result]}</span>
+          <span className="lol-match-duration num">{formatMinutes(match.gameDuration)}</span>
+        </span>
         <span className="lol-match-kda num">
           {match.kills}/{match.deaths}/{match.assists}
         </span>
@@ -63,8 +70,12 @@ export function MatchRow({ match, onOpen }: Readonly<MatchRowProps>) {
             </>
           )}
         </span>
-        <span className="lol-match-result">{RESULT_LABEL[result]}</span>
-        <span className="lol-match-duration num">{formatMinutes(match.gameDuration)}</span>
+        <span className="lol-match-extra num" title="Wards placed">
+          {match.wardsPlaced} wards
+        </span>
+        <span className="lol-match-extra num" title="Time spent dead">
+          {formatClock(match.totalTimeSpentDead)} dead
+        </span>
       </button>
     </li>
   );

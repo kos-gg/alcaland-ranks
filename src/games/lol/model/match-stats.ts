@@ -19,6 +19,10 @@ export const RESULT_LABEL: Record<MatchResult, string> = {
 
 export const formatMinutes = (seconds: number): string => `${Math.round(seconds / 60)}m`;
 
+/** Minutes and seconds, as a game clock: 1:35. */
+export const formatClock = (seconds: number): string =>
+  `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+
 export const kda = (kills: number, deaths: number, assists: number): number | 'perfect' =>
   deaths === 0 ? 'perfect' : (kills + assists) / deaths;
 

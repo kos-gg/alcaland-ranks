@@ -51,6 +51,7 @@
      titles only. */
   --font-display: var(--font-ui);
   --font-data: var(--font-ui);
+  --font-title: 'Cinzel', Georgia, serif;
 }
 
 /* index.html paints the page in the default's blue before the CSS loads: the void here is
@@ -67,7 +68,7 @@
 
 /* Titles in Cinzel, cream fading into gold. */
 :root[data-game='lol'] :is(h1, .lol-title) {
-  font-family: 'Cinzel', Georgia, serif;
+  font-family: var(--font-title);
   font-weight: 700;
   letter-spacing: 0.03em;
   background: linear-gradient(180deg, #f0e6d2 20%, #c8aa6e 95%);

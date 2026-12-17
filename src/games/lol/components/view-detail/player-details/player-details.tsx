@@ -35,12 +35,21 @@ export function PlayerDetails({ playerName, matches }: Readonly<PlayerDetailsPro
   const champions = topChampions(matches);
   const roles = roleSplit(matches);
   const mostPlayedRole = Math.max(...roles.map((r) => r.games), 1);
+  // Behind it all, the art of the champion they play most, as the client shows a player's.
+  const splashUrl = champions.length > 0 ? champion(champions[0].championId)?.splashUrl : undefined;
 
   return (
     <div className="lol-details">
+      {splashUrl && (
+        <div
+          className="lol-details-splash"
+          style={{ backgroundImage: `url(${splashUrl})` }}
+          aria-hidden={true}
+        />
+      )}
       <p className="lol-details-summary">
-        <span className="eyebrow">Last {matches.length} games</span>
-        <span className="num">
+        <span className="lol-details-count">Last {matches.length} games</span>
+        <span className="lol-details-record num">
           {summary.wins}W {summary.losses}L
         </span>
         {summary.winrate !== null && (
@@ -57,7 +66,7 @@ export function PlayerDetails({ playerName, matches }: Readonly<PlayerDetailsPro
 
       <div className="lol-details-columns">
         <section aria-label="Most played champions">
-          <h4 className="eyebrow lol-details-heading">Most played</h4>
+          <h4 className="lol-details-heading">Most played</h4>
           <ul className="lol-champions">
             {champions.map((c) => (
               <li key={c.championId} className="lol-champion">
@@ -84,7 +93,7 @@ export function PlayerDetails({ playerName, matches }: Readonly<PlayerDetailsPro
         </section>
 
         <section aria-label="Roles">
-          <h4 className="eyebrow lol-details-heading">Roles</h4>
+          <h4 className="lol-details-heading">Roles</h4>
           <ul className="lol-roles">
             {roles.map(({ position, games }) => {
               const role = positionOf(position)!;
@@ -97,7 +106,9 @@ export function PlayerDetails({ playerName, matches }: Readonly<PlayerDetailsPro
                       style={{ width: `${(games / mostPlayedRole) * 100}%` }}
                     />
                   </span>
-                  <span className="num">{games}</span>
+                  <span className="num">
+                    {games} {games === 1 ? 'game' : 'games'}
+                  </span>
                 </li>
               );
             })}
@@ -106,7 +117,7 @@ export function PlayerDetails({ playerName, matches }: Readonly<PlayerDetailsPro
       </div>
 
       <section aria-label="Matches">
-        <h4 className="eyebrow lol-details-heading">Matches</h4>
+        <h4 className="lol-details-heading">Matches</h4>
         <ul className="lol-matches">
           {matches.map((match) => (
             <MatchRow key={match.id} match={match} onOpen={setOpenMatch} />

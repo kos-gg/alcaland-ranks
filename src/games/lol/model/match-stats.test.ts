@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { LolMatch } from '@/games/lol/api/lol-types.ts';
 import {
+  formatClock,
   formatKda,
   kda,
   kdaTier,
@@ -101,5 +102,12 @@ describe('winrateTone', () => {
   it('is up from 50% and down below it', () => {
     expect(winrateTone(0.5)).toBe('up');
     expect(winrateTone(0.49)).toBe('down');
+  });
+});
+
+describe('formatClock', () => {
+  it('reads as a game clock, seconds in two digits', () => {
+    expect(formatClock(95)).toBe('1:35');
+    expect(formatClock(605)).toBe('10:05');
   });
 });
