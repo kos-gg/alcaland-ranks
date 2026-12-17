@@ -13,6 +13,15 @@ test.describe('unauthenticated', () => {
     await expect(page.getByRole('heading', { name: 'How it works' })).toBeVisible();
   });
 
+  test('gives a glimpse of what opens under a character', async ({ page }) => {
+    await page.goto('/wow-forever');
+    const peeks = page.getByRole('region', { name: 'Everything about your companions' });
+    for (const title of ['The gear they wear', 'Their stats', 'Their professions', 'Their talents']) {
+      await expect(peeks.getByRole('heading', { name: title })).toBeVisible();
+    }
+    await expect(peeks.getByRole('img', { name: /A shaman's talents/ })).toBeVisible();
+  });
+
   test('sends the visitor to login to create a ladder', async ({ page }) => {
     await page.goto('/wow-forever');
     await page.getByRole('link', { name: 'Create a ladder' }).click();

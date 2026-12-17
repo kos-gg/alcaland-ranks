@@ -1,6 +1,7 @@
 import logo from '@/games/wow/forever/assets/logo.webp';
 import { GameIntro } from '@/features/views/components/game-intro/game-intro.tsx';
 import { ForeverExampleLadder } from './forever-example-ladder.tsx';
+import { ForeverPeeks } from './forever-peeks.tsx';
 
 const STEPS = [
   {
@@ -29,6 +30,8 @@ export function ForeverIntro() {
       from="/wow-forever"
       example={<ForeverExampleLadder />}
       steps={STEPS}
-    />
+    >
+      <ForeverPeeks />
+    </GameIntro>
   );
 }
