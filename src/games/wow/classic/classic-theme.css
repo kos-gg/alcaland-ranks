@@ -150,6 +150,11 @@
   opacity: 0.7;
 }
 
+/* The stat groups' icons are drawn in black, for o7gg's light page: light on the ash. */
+:root[data-game='wow-classic']:not([data-classic-mode='era']) .classic-stats-title img {
+  filter: invert(0.9);
+}
+
 /* On parchment: a dark veil and white fields to tell a dialog apart. */
 :root[data-game='wow-classic'][data-classic-mode='era'] .dialog-overlay {
   background: rgba(42, 28, 14, 0.55);
