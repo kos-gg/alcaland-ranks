@@ -8,8 +8,8 @@ export function ModeBadge({ mode }: Readonly<{ mode: ClassicMode }>) {
   if (!found) return null;
   const { label, icon: Icon } = found;
   return (
-    <span className="mode-badge">
-      <Icon className="mode-badge-icon" aria-hidden={true} />
+    <span className="classic-mode-badge">
+      <Icon className="classic-mode-badge-icon" aria-hidden={true} />
       {label}
     </span>
   );

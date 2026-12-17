@@ -1,4 +1,4 @@
-/* Kept in step with the LoL ladder's .lol-position-btn, so every game filters alike. */
+/* The icon filters every Warcraft ladder shares: one button per class or race. */
 .ladder-icon-filter {
   display: inline-flex;
   flex-wrap: wrap;

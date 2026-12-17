@@ -24,7 +24,7 @@ export function RiotIdRow({
   onRemove,
 }: Readonly<RiotIdRowProps>) {
   return (
-    <div className="player-row">
+    <div className="lol-player-row">
       <input
         className="form-input"
         placeholder="Riot ID, e.g. Faker#KR1"
