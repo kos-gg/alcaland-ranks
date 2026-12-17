@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatTier, lpChange, totalLp } from './ranked.ts';
+import { formatTier, highestLeague, isDiamondOrAbove, lpChange, totalLp } from './ranked.ts';
 import { League } from '@/games/lol/api/lol-types.ts';
 
 const league = (tier: string, rank: string, leaguePoints: number): League => ({
@@ -42,5 +42,25 @@ describe('formatTier', () => {
   it('drops the division for apex tiers', () => {
     expect(formatTier(league('GOLD', 'I', 1))).toBe('Gold I');
     expect(formatTier(league('GRANDMASTER', 'I', 512))).toBe('Grandmaster');
+  });
+});
+
+describe('isDiamondOrAbove', () => {
+  it('counts Diamond and the apex tiers, not Emerald', () => {
+    expect(isDiamondOrAbove(league('DIAMOND', 'IV', 0))).toBe(true);
+    expect(isDiamondOrAbove(league('CHALLENGER', 'I', 900))).toBe(true);
+    expect(isDiamondOrAbove(league('EMERALD', 'I', 99))).toBe(false);
+  });
+});
+
+describe('highestLeague', () => {
+  it('is the league with the most LP, the one the ladder puts first', () => {
+    const emerald = league('EMERALD', 'I', 99);
+    const diamond = league('DIAMOND', 'IV', 0);
+    expect(highestLeague([emerald, diamond, league('GOLD', 'I', 50)])).toBe(diamond);
+  });
+
+  it('is none for a ladder where nobody is ranked', () => {
+    expect(highestLeague([])).toBeNull();
   });
 });

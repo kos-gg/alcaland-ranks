@@ -33,3 +33,13 @@ export const formatTier = ({ tier, rank }: League): string => {
   const name = tier.charAt(0) + tier.slice(1).toLowerCase();
   return isApexTier(tier) ? name : `${name} ${rank}`;
 };
+
+export const isDiamondOrAbove = ({ tier }: League): boolean =>
+  TIERS.indexOf(tier) >= TIERS.indexOf('DIAMOND');
+
+/** The league at the top of the ladder: the most LP, as the ladder ranks them. */
+export const highestLeague = (leagues: League[]): League | null =>
+  leagues.reduce<League | null>(
+    (best, league) => (best && totalLp(best) >= totalLp(league) ? best : league),
+    null,
+  );
