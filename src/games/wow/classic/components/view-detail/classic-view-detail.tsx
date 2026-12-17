@@ -10,6 +10,7 @@ import { SyncErrorDialog } from '@/features/views/components/shared/sync-error-d
 import { toEntityRequest } from '@/games/wow/classic/api/classic-entity-api.ts';
 import { ClassicCharacter } from '@/games/wow/classic/api/classic-types.ts';
 import { toRealmLabel } from '@/games/wow/classic/constants/realms.ts';
+import { useClassicModeTheme } from '@/games/wow/classic/hooks/useClassicModeTheme.ts';
 import {
   characterKey,
   formatCharacterName,
@@ -29,6 +30,7 @@ export function ClassicViewDetail() {
     viewName,
     rows: characters,
     cachedRows: cachedCharacters,
+    extraArguments,
   } = useLadderData<ClassicCharacter>(viewId);
   const sync = useSyncView(viewId);
   const { view, isOwner } = useView(viewId);
@@ -36,6 +38,9 @@ export function ClassicViewDetail() {
   // What the ladder can be edited with: the mode its characters are looked up in. None for a
   // guild ladder, whose members are managed by the backend, following the roster.
   const editMode = isOwner && settings && !settings.isGuild ? settings.mode : null;
+  // Everyone who can see the ladder gets its mode with the data; its owners also from the view.
+  const dataSettings = extraArguments?.type === 'wow_classic' ? extraArguments : null;
+  useClassicModeTheme(dataSettings?.mode ?? settings?.mode);
   const { isSaving, pending, failed, save, clearFailed } = useSaveEntities(
     viewId,
     viewName,

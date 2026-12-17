@@ -31,6 +31,8 @@ export interface ViewDataResponse<T> {
   /** Null when the ladder isn't a guild's. */
   group: ViewGroup | null;
   data: T[];
+  /** The ladder's own, as its owners get them from /views/{id}; missing when it has none. */
+  extraArguments?: ViewExtraArguments | null;
 }
 
 export interface ViewMetadata {
