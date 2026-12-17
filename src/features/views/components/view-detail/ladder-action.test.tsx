@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -212,6 +212,42 @@ describe('LadderAction', () => {
 
     expect(await screen.findByText('Publish the ladder to invite someone.')).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('deletes a ladder only the user owns, once they confirm it, and goes to their list', async () => {
+    mockDetail.mockResolvedValue({ owners: ['eric'] });
+    renderButton();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete' }));
+
+    const dialog = await screen.findByRole('alertdialog');
+    expect(dialog).toHaveTextContent('Delete Tsalab?');
+    expect(mockLeave).not.toHaveBeenCalled();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
+
+    expect(await screen.findByText('Tsalab deleted')).toBeInTheDocument();
+    expect(screen.getByText('Your ladders')).toBeInTheDocument();
+    expect(mockLeave).toHaveBeenCalledWith(`/views/${VIEW_ID}`);
+  });
+
+  it('keeps the ladder when its owner cancels deleting it', async () => {
+    mockDetail.mockResolvedValue({ owners: ['eric'] });
+    renderButton();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
+
+    expect(await screen.findByRole('button', { name: 'Delete' })).toBeEnabled();
+    expect(mockLeave).not.toHaveBeenCalled();
+  });
+
+  it('leaves, not deletes, a ladder the user owns with others', async () => {
+    mockDetail.mockResolvedValue({ owners: ['kakoshi', 'eric'] });
+    renderButton();
+
+    expect(await screen.findByRole('button', { name: 'Invite' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Leave' })).toBeEnabled();
+    expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
   });
 
   it("accepts an invitation to someone else's ladder, and then offers to invite others", async () => {

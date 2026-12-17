@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { WowProfile } from '@/games/wow/retail/api/wow-types';
 import { seedAuth } from '../../mocks/account';
 import { mockLadderBackend } from '../../mocks/ladders';
+import { VALID_VIEW_ID } from '../../constants';
 import { mockStaticData, WowEntity } from '../../mocks/wow';
 
 test.describe('WoW Retail: deleting a ladder', () => {
@@ -13,8 +14,23 @@ test.describe('WoW Retail: deleting a ladder', () => {
     await page.goto('/wow');
     await expect(page.getByRole('heading', { name: 'My Ladder' })).toBeVisible();
     await page.getByTitle('Delete view').click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();
 
     await expect(page.getByRole('heading', { name: 'My Ladder' })).toBeHidden();
+    expect(backend.deleted()).toBe(true);
+  });
+
+  test('the owner deletes a ladder from the ladder itself', async ({ page }) => {
+    await seedAuth(page);
+    await mockStaticData(page);
+    const backend = await mockLadderBackend<WowProfile, WowEntity>(page, { game: 'WOW' });
+
+    await page.goto(`/wow/${VALID_VIEW_ID}`);
+    await page.getByRole('button', { name: 'Delete' }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();
+
+    await expect(page.getByText('My Ladder deleted')).toBeVisible();
+    await expect(page).toHaveURL('/wow');
     expect(backend.deleted()).toBe(true);
   });
 });

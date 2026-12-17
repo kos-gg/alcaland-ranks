@@ -13,6 +13,7 @@ import { useToast } from '@/shared/components/toaster/toast.ts';
 import { useFollowedViews } from '@/features/views/hooks/useFollowedViews.ts';
 import { isShared, View, withFollowed } from '@/features/views/model/view.ts';
 import { SimpleView, ViewResponse } from '@/features/views/api/view-types.ts';
+import { DeleteLadderDialog } from '@/features/views/components/shared/delete-ladder-dialog.tsx';
 import { LeaveLadderDialog } from '@/features/views/components/shared/leave-ladder-dialog.tsx';
 import { LadderListCopy, ViewsList } from './views-list.tsx';
 import './views-page.css';
@@ -50,6 +51,7 @@ export function ViewsPage({
   const { showError, showInfo } = useToast();
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [viewToLeave, setViewToLeave] = useState<View | null>(null);
+  const [viewToDelete, setViewToDelete] = useState<View | null>(null);
 
   const {
     ownViews,
@@ -124,8 +126,9 @@ export function ViewsPage({
   const handleDeleteView = (viewId: string) =>
     requireAuth(() => {
       const view = views.find((v) => v.simpleView.id === viewId);
-      if (view && isShared(view.simpleView)) leaveView(view);
-      else deleteView(viewId);
+      if (!view) return;
+      if (isShared(view.simpleView)) leaveView(view);
+      else setViewToDelete(view);
     });
 
   return (
@@ -186,6 +189,17 @@ export function ViewsPage({
             deleteView(viewToLeave.simpleView.id);
           }}
           onClose={() => setViewToLeave(null)}
+        />
+      )}
+
+      {viewToDelete && (
+        <DeleteLadderDialog
+          name={viewToDelete.simpleView.name}
+          onConfirm={() => {
+            setViewToDelete(null);
+            deleteView(viewToDelete.simpleView.id);
+          }}
+          onClose={() => setViewToDelete(null)}
         />
       )}
     </div>

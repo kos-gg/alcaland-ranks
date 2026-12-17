@@ -41,7 +41,7 @@ export function useLeaveLadder(viewId: string, name: string) {
       const { status } = await pollOperation(id, { intervalMs: OWNER_POLL_INTERVAL_MS });
       if (status !== 'COMPLETED') throw new Error('The ladder could not be left');
 
-      showInfo(`You left ${name}`);
+      showInfo(isLastOwner ? `${name} deleted` : `You left ${name}`);
       if (isLastOwner) goToOwnLadders();
       else await queryClient.invalidateQueries({ queryKey: detailKey });
     },

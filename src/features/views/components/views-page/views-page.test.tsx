@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
@@ -234,7 +234,7 @@ describe('ViewsPage', () => {
     expect(await screen.findByRole('alertdialog')).toHaveTextContent('Leave Squad?');
   });
 
-  it('deletes a ladder of one owner without asking', async () => {
+  it('deletes a ladder of one owner once they confirm it', async () => {
     fetchMocks.userRequest.mockImplementation((method: string) =>
       method === 'DELETE'
         ? Promise.resolve({ id: 'op-delete' })
@@ -245,8 +245,24 @@ describe('ViewsPage', () => {
 
     await userEvent.click(await screen.findByText('Delete Mine'));
 
+    const dialog = await screen.findByRole('alertdialog');
+    expect(dialog).toHaveTextContent('Delete Mine?');
+    expect(fetchMocks.userRequest).not.toHaveBeenCalledWith('DELETE', '/views/v1');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
+
     await waitFor(() => expect(fetchMocks.userRequest).toHaveBeenCalledWith('DELETE', '/views/v1'));
     expect(fetchMocks.userRequest).not.toHaveBeenCalledWith('GET', '/views/v1');
+  });
+
+  it('keeps a ladder of one owner when they cancel deleting it', async () => {
+    fetchMocks.userRequest.mockResolvedValue({ records: [makeSimpleView('v1', 'Mine')] });
+    renderViewsPage(true, 'testuser');
+
+    await userEvent.click(await screen.findByText('Delete Mine'));
+    await userEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
+
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(fetchMocks.userRequest).not.toHaveBeenCalledWith('DELETE', '/views/v1');
   });
 
   describe('handleViewClick', () => {
