@@ -1,11 +1,8 @@
 /* Wowhead's calculator lays its three trees side by side: narrower than that, it scrolls.
-   Wider, it draws them bigger, and their last rows fall below the window: 44rem fits them
-   whole. Below the trees it leaves empty space, which the window cuts off. */
+   Below the trees it leaves empty space, which the window cuts off. */
 .talent-trees-window {
   position: relative;
-  max-width: 44rem;
   height: 420px;
-  margin-inline: auto;
   overflow: auto hidden;
 }
 
@@ -17,11 +14,23 @@
   place-items: center;
 }
 
-/* Its full height, or it scrolls inside, and the scrollbar pushes the last tree out. */
+/* Its full height, or it scrolls inside, and the scrollbar pushes the last tree out.
+   44rem fits the three trees. */
 .talent-trees-calc {
   display: block;
   width: 100%;
   min-width: 44rem;
   height: 530px;
   border: 0;
+}
+
+/* On a wide screen Wowhead draws the trees bigger, and their seventh row needs more room. */
+@container (min-width: 56rem) {
+  .talent-trees-window {
+    height: 520px;
+  }
+
+  .talent-trees-calc {
+    height: 620px;
+  }
 }
