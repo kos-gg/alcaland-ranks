@@ -15,11 +15,11 @@ const HUNTER = { ...byName('Rasha'), professions: HUNTER_PROFESSIONS };
 export function ForeverPeeks() {
   return (
     <section className="game-intro-section" aria-labelledby="forever-peeks-title">
-      <div className="forever-peeks-head">
+      <div className="game-intro-section-head">
         <h2 id="forever-peeks-title" className="game-intro-section-title">
           Everything about your companions
         </h2>
-        <p className="forever-peeks-lead">
+        <p className="game-intro-section-lead">
           Open anyone on the ladder to see where they are on their journey, without asking them to
           log in.
         </p>

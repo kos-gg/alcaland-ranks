@@ -8,11 +8,11 @@ import './wow-peeks.css';
 export function WowPeeks() {
   return (
     <section className="game-intro-section" aria-labelledby="wow-peeks-title">
-      <div className="wow-peeks-head">
+      <div className="game-intro-section-head">
         <h2 id="wow-peeks-title" className="game-intro-section-title">
           Every key, every ranking
         </h2>
-        <p className="wow-peeks-lead">
+        <p className="game-intro-section-lead">
           Open anyone on the ladder to see where they stand, or compare the group dungeon by
           dungeon.
         </p>

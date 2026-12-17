@@ -106,6 +106,18 @@
   font-size: 2rem;
 }
 
+/* A title with a line under it, for the sections a game adds of its own. */
+.game-intro-section-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.game-intro-section-lead {
+  max-width: 40rem;
+  color: var(--ink-2);
+}
+
 .game-intro-steps {
   list-style: none;
   display: grid;

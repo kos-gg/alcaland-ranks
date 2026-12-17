@@ -1,14 +1,3 @@
-.forever-peeks-head {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.forever-peeks-lead {
-  max-width: 40rem;
-  color: var(--ink-2);
-}
-
 /* A glimpse each, not the whole panel. One column on a phone; wide, the gear and the
    professions stack beside the stats, which are as tall as both, and the talents, three
    trees side by side, take the whole width under them. */

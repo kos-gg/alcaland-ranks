@@ -1,14 +1,3 @@
-.wow-peeks-head {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.wow-peeks-lead {
-  max-width: 40rem;
-  color: var(--ink-2);
-}
-
 /* One column on a phone; wide, the rankings take a little more room than the dungeon. */
 .wow-peeks {
   display: grid;

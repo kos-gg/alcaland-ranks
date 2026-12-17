@@ -1,61 +1,7 @@
 import { CLASS_IMAGES, getClassImageKey } from '@/games/wow/class-images.ts';
 import { formatRankChange, getScoreClass } from '@/games/wow/retail/utils.ts';
+import { EXAMPLE_CHARACTERS } from './example-characters.ts';
 import './example-ladder.css';
-
-interface ExampleRow {
-  name: string;
-  characterClass: string;
-  realm: string;
-  score: number;
-  /** Places moved since the last update: up is positive. */
-  moved: number;
-  /** M+ score gained in the last 24 hours. */
-  gained: number;
-}
-
-const ROWS: ExampleRow[] = [
-  {
-    name: 'Saelith',
-    characterClass: 'Mage',
-    realm: 'Tarren Mill',
-    score: 4120,
-    moved: 1,
-    gained: 86,
-  },
-  {
-    name: 'Brakkor',
-    characterClass: 'Death Knight',
-    realm: 'Ragnaros',
-    score: 3890,
-    moved: -1,
-    gained: 12,
-  },
-  {
-    name: 'Lunaria',
-    characterClass: 'Druid',
-    realm: 'Tarren Mill',
-    score: 3610,
-    moved: 0,
-    gained: 0,
-  },
-  {
-    name: 'Velkan',
-    characterClass: 'Paladin',
-    realm: 'Sanguino',
-    score: 3450,
-    moved: 2,
-    gained: 140,
-  },
-  { name: 'Nyx', characterClass: 'Rogue', realm: 'Sanguino', score: 3120, moved: -1, gained: 0 },
-  {
-    name: 'Ilyra',
-    characterClass: 'Priest',
-    realm: 'Ragnaros',
-    score: 2640,
-    moved: -1,
-    gained: 31,
-  },
-];
 
 const movedLabel = (moved: number): string =>
   moved === 0 ? 'Same place' : `Moved ${moved > 0 ? 'up' : 'down'} ${Math.abs(moved)}`;
@@ -74,7 +20,7 @@ export function ExampleLadder() {
         <span className="example-ladder-badge">Example</span>
       </figcaption>
       <ol className="example-ladder-rows">
-        {ROWS.map((row, i) => (
+        {EXAMPLE_CHARACTERS.map((row, i) => (
           <li key={row.name} className="example-ladder-row">
             <span className={`example-ladder-spine ${getScoreClass(row.score)}`} />
             <span className="example-ladder-rank num">

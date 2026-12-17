@@ -1,4 +1,5 @@
 import { Dungeon, MythicPlusBestRun, WowProfile } from '@/games/wow/retail/api/wow-types.ts';
+import { EXAMPLE_CHARACTERS } from './example-characters.ts';
 
 export const MURDER_ROW: Dungeon = {
   name: 'Murder Row',
@@ -35,34 +36,31 @@ const murderRowRun = (
 
 const NO_RANKS = { world: 0, region: 0, realm: 0 };
 
-const character = (
-  id: number,
-  name: string,
-  characterClass: string,
-  spec: string,
-  bestRun: MythicPlusBestRun,
-): WowProfile => ({
-  id,
-  name,
-  realm: 'Tarren Mill',
-  region: 'eu',
-  score: null,
-  class: characterClass,
-  spec,
-  quantile: 0,
-  race: '',
-  faction: '',
-  equippedItemLevel: 0,
-  alias: null,
-  mythicPlusRanks: { overall: NO_RANKS, class: NO_RANKS, specs: [] },
-  mythicPlusBestRuns: [bestRun],
-  mythicPlusRecentRuns: [],
-});
+/** One of the example ladder's group, as the app gets them, with their best run in Murder Row. */
+const character = (id: number, name: string, bestRun: MythicPlusBestRun): WowProfile => {
+  const { characterClass, realm, score } = EXAMPLE_CHARACTERS.find((c) => c.name === name)!;
+  return {
+    id,
+    name,
+    realm,
+    region: 'eu',
+    score,
+    class: characterClass,
+    spec: bestRun.run.spec!.name,
+    quantile: 0,
+    race: '',
+    faction: '',
+    equippedItemLevel: 0,
+    alias: null,
+    mythicPlusRanks: { overall: NO_RANKS, class: NO_RANKS, specs: [] },
+    mythicPlusBestRuns: [bestRun],
+    mythicPlusRecentRuns: [],
+  };
+};
 
 /** The example ladder's mage, where they stand this season. */
 export const SAELITH: WowProfile = {
-  ...character(1, 'Saelith', 'Mage', 'Frost', murderRowRun('Frost', 20, 2, 1_752_000, 478.6)),
-  score: 4120,
+  ...character(1, 'Saelith', murderRowRun('Frost', 20, 2, 1_752_000, 478.6)),
   quantile: 0.42,
   mythicPlusRanks: {
     overall: { world: 1843, region: 712, realm: 38 },
@@ -93,26 +91,8 @@ export const SAELITH_BEFORE: WowProfile = {
 /** The example ladder's group in Murder Row, best first. */
 export const MURDER_ROW_SCORES = [
   SAELITH,
-  character(
-    2,
-    'Velkan',
-    'Paladin',
-    'Protection',
-    murderRowRun('Protection', 20, 1, 1_921_000, 471.2),
-  ),
-  character(
-    3,
-    'Brakkor',
-    'Death Knight',
-    'Unholy',
-    murderRowRun('Unholy', 19, 1, 1_890_000, 460.4),
-  ),
-  character(
-    4,
-    'Lunaria',
-    'Druid',
-    'Restoration',
-    murderRowRun('Restoration', 18, 2, 1_700_000, 452.1),
-  ),
-  character(5, 'Nyx', 'Rogue', 'Outlaw', murderRowRun('Outlaw', 17, 0, 2_140_000, 421.3)),
+  character(2, 'Velkan', murderRowRun('Protection', 20, 1, 1_921_000, 471.2)),
+  character(3, 'Brakkor', murderRowRun('Unholy', 19, 1, 1_890_000, 460.4)),
+  character(4, 'Lunaria', murderRowRun('Restoration', 18, 2, 1_700_000, 452.1)),
+  character(5, 'Nyx', murderRowRun('Outlaw', 17, 0, 2_140_000, 421.3)),
 ].map((c) => ({ character: c, bestRun: c.mythicPlusBestRuns[0] }));
