@@ -67,7 +67,7 @@
 }
 
 /* Titles in Cinzel, cream fading into gold. */
-:root[data-game='lol'] :is(h1, .lol-title) {
+:root[data-game='lol'] :is(h1, .lol-title, .game-intro-section-title) {
   font-family: var(--font-title);
   font-weight: 700;
   letter-spacing: 0.03em;
@@ -97,4 +97,48 @@
 :root[data-game='lol'] .header-button-info {
   color: inherit;
   opacity: 0.7;
+}
+
+/* The landing's cards in a gold frame, titled in Cinzel gold, as the panels of the client. */
+:root[data-game='lol'] .game-intro-card {
+  border-color: var(--frame);
+  border-radius: var(--rad-sm);
+  background: linear-gradient(180deg, var(--panel), var(--void-lift));
+}
+
+:root[data-game='lol'] .game-intro-card-title {
+  font-family: var(--font-title);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--gold);
+}
+
+/* The client's own call to action: a blue-green glass in a gold edge. */
+:root[data-game='lol'] .game-intro-cta {
+  border-radius: var(--rad-sm);
+  background: linear-gradient(180deg, #0b3b44, #082a33);
+  box-shadow:
+    inset 0 0 0 1px var(--gold),
+    0 0 22px rgba(10, 200, 185, 0.18);
+  color: var(--ink);
+}
+
+:root[data-game='lol'] .game-intro-cta:hover {
+  background: linear-gradient(180deg, #0e4a55, #0a333e);
+  box-shadow:
+    inset 0 0 0 1px var(--ink),
+    0 0 22px rgba(10, 200, 185, 0.35);
+}
+
+:root[data-game='lol'] .game-intro-more {
+  border-radius: var(--rad-sm);
+}
+
+/* Cinzel is wide: at the default size the landing's title takes four lines beside the example. */
+@media (min-width: 641px) {
+  :root[data-game='lol'] .game-intro-title {
+    font-size: 3.25rem;
+    line-height: 1.08;
+  }
 }
