@@ -1,5 +1,5 @@
 // Specialization icons, named "<class>_<spec>.webp" with Retail's spec names.
-const modules = import.meta.glob('@/games/wow/assets/specs/*.webp', {
+const modules = import.meta.glob('@/games/wow/retail/assets/specs/*.webp', {
   eager: true,
   import: 'default',
 });

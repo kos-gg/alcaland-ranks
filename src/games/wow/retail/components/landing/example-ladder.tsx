@@ -1,5 +1,6 @@
 import { CLASS_IMAGES, getClassImageKey } from '@/games/wow/class-images.ts';
-import { formatRankChange, getScoreClass } from '@/games/wow/retail/utils.ts';
+import { formatPlacesMoved } from '@/features/views/model/places-moved.ts';
+import { getScoreClass } from '@/games/wow/retail/utils.ts';
 import { EXAMPLE_CHARACTERS } from './example-characters.ts';
 import './example-ladder.css';
 
@@ -29,7 +30,7 @@ export function ExampleLadder() {
                 className={`example-ladder-moved example-ladder-moved--${row.moved > 0 ? 'up' : 'down'}`}
                 aria-hidden={true}
               >
-                {row.moved === 0 ? '' : formatRankChange(row.moved)}
+                {row.moved === 0 ? '' : formatPlacesMoved(row.moved)}
               </span>
               <span className="sr-only">{movedLabel(row.moved)}</span>
             </span>

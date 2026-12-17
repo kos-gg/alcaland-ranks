@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Star, Users } from 'lucide-react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { useViewDetail } from '@/games/wow/retail/hooks/useViewDetail.ts';
 import { useClassFilter } from '@/games/wow/retail/hooks/useClassFilter.ts';
 import { useSyncView } from '@/features/views/hooks/useSyncView.ts';
-import { useGame } from '@/shared/game/game.ts';
 import { CharacterLadder } from './character-ladder/character-ladder.tsx';
 import { DungeonGrid } from './dungeon-grid/dungeon-grid.tsx';
 import { ShownRun } from './dungeon-grid/dungeon-card.tsx';
@@ -13,15 +12,14 @@ import { ViewDetailHeader } from '@/features/views/components/view-detail/view-d
 import { EditView } from './actions/edit-view.tsx';
 import { SyncErrorDialog } from '@/features/views/components/shared/sync-error-dialog.tsx';
 import { characterKey } from '@/games/wow/retail/utils.ts';
-import '@/features/views/components/shared/empty-state.css';
+import { LadderEmptyState } from '@/features/views/components/shared/ladder-empty-state.tsx';
+import { useLeaveInvalidLadder } from '@/features/views/hooks/useLeaveInvalidLadder.ts';
 
 /** How long a run picked from a character's best runs stays marked in its dungeon. */
 const SHOWN_RUN_MS = 3000;
 
 export function WowViewDetail() {
   const { viewId } = useParams();
-  const navigate = useNavigate();
-  const game = useGame();
 
   const [isEditOpen, setIsEditOpen] = useState(false);
 
@@ -62,11 +60,7 @@ export function WowViewDetail() {
     return () => clearTimeout(timer);
   }, [shownRun]);
 
-  useEffect(() => {
-    if (viewId && !isViewIdValid) {
-      navigate(`/${game}`);
-    }
-  }, [viewId, isViewIdValid, navigate, game]);
+  useLeaveInvalidLadder(!viewId || isViewIdValid);
 
   if (!initialized) return null;
 
@@ -98,15 +92,11 @@ export function WowViewDetail() {
         />
 
         {profiles.length === 0 ? (
-          <div className="empty-state">
-            <h3 className="empty-title">No characters in this ladder</h3>
-            <p className="empty-text">Add characters to start tracking their Mythic+ progress</p>
-            {canEdit && (
-              <button className="empty-add-btn" onClick={() => setIsEditOpen(true)}>
-                + Add
-              </button>
-            )}
-          </div>
+          <LadderEmptyState
+            noun="characters"
+            text="Add characters to start tracking their Mythic+ progress"
+            onAdd={canEdit ? () => setIsEditOpen(true) : null}
+          />
         ) : (
           <>
             <CharacterLadder

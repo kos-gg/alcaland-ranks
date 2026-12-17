@@ -7,7 +7,8 @@ import { PendingStatus } from '@/features/views/components/shared/pending-status
 import { CharacterMenu } from './character-menu.tsx';
 import { LadderRowExpanded } from './ladder-row-expanded.tsx';
 
-import { formatRankChange, getScoreClass, getScoreTier } from '@/games/wow/retail/utils.ts';
+import { formatPlacesMoved } from '@/features/views/model/places-moved.ts';
+import { getScoreClass, getScoreTier } from '@/games/wow/retail/utils.ts';
 import { ilvlGained, scoreGained } from '@/games/wow/retail/model/ladder.ts';
 import { CLASS_IMAGES, getClassImageKey } from '@/games/wow/class-images.ts';
 import { getClassSlug } from '@/games/wow/class-colors.ts';
@@ -59,7 +60,7 @@ export const LadderRow = memo(function LadderRow({
                 <span
                   className={`ladder-position-change num ${positionChange > 0 ? 'improved' : 'declined'}`}
                 >
-                  <span aria-hidden={true}>{formatRankChange(positionChange)}</span>
+                  <span aria-hidden={true}>{formatPlacesMoved(positionChange)}</span>
                   <span className="sr-only">
                     , moved {positionChange > 0 ? 'up' : 'down'} {Math.abs(positionChange)}
                   </span>

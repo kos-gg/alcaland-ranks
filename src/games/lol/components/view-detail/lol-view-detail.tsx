@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useState } from 'react';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { useSyncView } from '@/features/views/hooks/useSyncView.ts';
 import { useView } from '@/features/views/hooks/useView.ts';
 import { ViewDetailHeader } from '@/features/views/components/view-detail/view-detail-header.tsx';
@@ -12,7 +12,8 @@ import { QueueBadge } from '@/games/lol/components/shared/queue-badge.tsx';
 import { LolLadder } from './lol-ladder.tsx';
 import { EditLolView } from './actions/edit-lol-view.tsx';
 import { LadderMeta } from './ladder-meta.tsx';
-import '@/features/views/components/shared/empty-state.css';
+import { LadderEmptyState } from '@/features/views/components/shared/ladder-empty-state.tsx';
+import { useLeaveInvalidLadder } from '@/features/views/hooks/useLeaveInvalidLadder.ts';
 
 const toRiotId = (p: LolPlayer): RiotId => ({
   name: p.summonerName,
@@ -22,7 +23,6 @@ const toRiotId = (p: LolPlayer): RiotId => ({
 
 export function LolViewDetail() {
   const { viewId } = useParams();
-  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const queue: Queue = searchParams.get('queue') === 'flex' ? 'flex' : 'solo';
 
@@ -52,9 +52,7 @@ export function LolViewDetail() {
   const ladderPlayers = players.filter((_, i) => !pendingKeys.has(riotIdKey(riotIds[i])));
   const [isEditOpen, setIsEditOpen] = useState(false);
 
-  useEffect(() => {
-    if (!isValid) navigate('/lol');
-  }, [isValid, navigate]);
+  useLeaveInvalidLadder(isValid);
 
   if (isLoading) return null;
 
@@ -73,14 +71,7 @@ export function LolViewDetail() {
         />
 
         {players.length === 0 && pending.length === 0 ? (
-          <div className="empty-state">
-            <h3 className="empty-title">No players in this ladder</h3>
-            {isOwner && (
-              <button className="empty-add-btn" onClick={() => setIsEditOpen(true)}>
-                + Add
-              </button>
-            )}
-          </div>
+          <LadderEmptyState noun="players" onAdd={isOwner ? () => setIsEditOpen(true) : null} />
         ) : (
           <LolLadder
             players={ladderPlayers}

@@ -1,4 +1,5 @@
-import { getRankChange, formatRankChange, getScoreClass } from '@/games/wow/retail/utils.ts';
+import { formatPlacesMoved } from '@/features/views/model/places-moved.ts';
+import { getRankChange, getScoreClass } from '@/games/wow/retail/utils.ts';
 import './ranking-row.css';
 
 type Ranks = { world: number; region: number; realm: number };
@@ -41,7 +42,7 @@ export function RankingRow({
             #{Math.round(ranks[key]).toLocaleString()}
             {change !== null && change !== 0 && (
               <span className={`rank-change ${change > 0 ? 'improved' : 'declined'}`}>
-                <span aria-hidden={true}>{formatRankChange(change)}</span>
+                <span aria-hidden={true}>{formatPlacesMoved(change)}</span>
                 <span className="sr-only">
                   , {change > 0 ? 'up' : 'down'} {Math.abs(Math.round(change))}
                 </span>

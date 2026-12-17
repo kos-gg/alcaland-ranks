@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { CheckSquare, ChevronDown, Square } from 'lucide-react';
+import { formatPlacesMoved } from '@/features/views/model/places-moved.ts';
 import { classColorProps } from '@/games/wow/classic/model/class-color.ts';
 import { LadderEntry } from '@/games/wow/classic/model/ladder.ts';
 import { compactTimeSince } from '@/games/wow/model/last-login.ts';
@@ -66,7 +67,7 @@ export function ClassicLadderRow({
               className={`classic-gain${standingChange < 0 ? ' classic-gain--down' : ''}`}
               title="Places moved last 24h"
             >
-              {standingChange > 0 ? `▲${standingChange}` : `▼${-standingChange}`}
+              {formatPlacesMoved(standingChange)}
             </span>
           )}
         </td>

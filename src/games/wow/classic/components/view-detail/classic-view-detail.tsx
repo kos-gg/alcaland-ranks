@@ -1,7 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Trophy, Users } from 'lucide-react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { useGame } from '@/shared/game/game.ts';
+import { useParams } from 'react-router-dom';
 import { useLadderData } from '@/features/views/hooks/useLadderData.ts';
 import { useSaveEntities } from '@/features/views/hooks/useSaveEntities.ts';
 import { useSyncView } from '@/features/views/hooks/useSyncView.ts';
@@ -22,13 +21,12 @@ import { ClassicLadder } from './classic-ladder.tsx';
 import { EditClassicView } from './actions/edit-classic-view.tsx';
 import { ModeBadge } from './mode-badge.tsx';
 import { Tombstone } from './tombstone.tsx';
-import '@/features/views/components/shared/empty-state.css';
+import { LadderEmptyState } from '@/features/views/components/shared/ladder-empty-state.tsx';
+import { useLeaveInvalidLadder } from '@/features/views/hooks/useLeaveInvalidLadder.ts';
 import './classic-view-detail.css';
 
 export function ClassicViewDetail() {
   const { viewId } = useParams();
-  const navigate = useNavigate();
-  const game = useGame();
   const {
     isValid,
     isLoading,
@@ -63,9 +61,7 @@ export function ClassicViewDetail() {
   const ladderCharacters = characters.filter((c) => !pendingKeys.has(characterKey(fromData(c))));
   const [isEditOpen, setIsEditOpen] = useState(false);
 
-  useEffect(() => {
-    if (!isValid) navigate(`/${game}`);
-  }, [isValid, navigate, game]);
+  useLeaveInvalidLadder(isValid);
 
   if (isLoading) return null;
 
@@ -106,14 +102,7 @@ export function ClassicViewDetail() {
         />
 
         {characters.length === 0 && pending.length === 0 ? (
-          <div className="empty-state">
-            <h3 className="empty-title">No characters in this ladder</h3>
-            {editMode && (
-              <button className="empty-add-btn" onClick={() => setIsEditOpen(true)}>
-                + Add
-              </button>
-            )}
-          </div>
+          <LadderEmptyState noun="characters" onAdd={editMode ? () => setIsEditOpen(true) : null} />
         ) : (
           <ClassicLadder
             characters={ladderCharacters}

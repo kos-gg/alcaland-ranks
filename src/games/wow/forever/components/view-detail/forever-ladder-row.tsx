@@ -1,5 +1,6 @@
 import { CSSProperties, useId, useState } from 'react';
 import { ChevronDown, ChevronUp, Clock } from 'lucide-react';
+import { formatPlacesMoved } from '@/features/views/model/places-moved.ts';
 import { CLASS_IMAGES, getClassImageKey } from '@/games/wow/class-images.ts';
 import { CLASS_COLORS, getClassSlug } from '@/games/wow/class-colors.ts';
 import { getRaceImage } from '@/games/wow/race-images.ts';
@@ -37,7 +38,7 @@ export function ForeverLadderRow({ position, entry, expandable }: Readonly<Forev
           <span
             className={`forever-standing ${standingChange > 0 ? 'forever-standing--up' : 'forever-standing--down'}`}
           >
-            {standingChange > 0 ? `▲${standingChange}` : `▼${-standingChange}`}
+            {formatPlacesMoved(standingChange)}
           </span>
         )}
       </span>

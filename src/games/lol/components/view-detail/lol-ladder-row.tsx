@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ChevronDown, ExternalLink } from 'lucide-react';
+import { formatPlacesMoved } from '@/features/views/model/places-moved.ts';
 import { formatPercent, winrateTone } from '@/games/lol/model/match-stats.ts';
 import { LadderEntry } from '@/games/lol/model/ladder.ts';
 import { LpChip } from '@/games/lol/components/shared/lp-chip.tsx';
@@ -54,7 +55,7 @@ export function LolLadderRow({
               className={`lol-chip lol-standing-change${standingChange < 0 ? ' lol-chip--down' : ''}`}
               title="Places moved last 24h"
             >
-              {standingChange > 0 ? `▲${standingChange}` : `▼${-standingChange}`}
+              {formatPlacesMoved(standingChange)}
             </span>
           )}
         </td>

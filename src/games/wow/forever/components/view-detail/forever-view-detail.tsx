@@ -1,7 +1,6 @@
-import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useState } from 'react';
+import { useParams } from 'react-router-dom';
 import { Trophy, Users } from 'lucide-react';
-import { useGame } from '@/shared/game/game.ts';
 import { useSyncView } from '@/features/views/hooks/useSyncView.ts';
 import { useView } from '@/features/views/hooks/useView.ts';
 import { useSaveEntities } from '@/features/views/hooks/useSaveEntities.ts';
@@ -19,12 +18,11 @@ import { regionLabel } from '@/games/wow/constants/regions.ts';
 import { MAX_LEVEL } from '@/games/wow/model/experience.ts';
 import { ForeverLadder } from './forever-ladder.tsx';
 import { EditForeverView } from './actions/edit-forever-view.tsx';
-import '@/features/views/components/shared/empty-state.css';
+import { LadderEmptyState } from '@/features/views/components/shared/ladder-empty-state.tsx';
+import { useLeaveInvalidLadder } from '@/features/views/hooks/useLeaveInvalidLadder.ts';
 
 export function ForeverViewDetail() {
   const { viewId } = useParams();
-  const navigate = useNavigate();
-  const game = useGame();
   const {
     isValid,
     isLoading,
@@ -53,9 +51,7 @@ export function ForeverViewDetail() {
   const [isEditOpen, setIsEditOpen] = useState(false);
   const atMaxLevel = characters.filter((c) => c.level === MAX_LEVEL).length;
 
-  useEffect(() => {
-    if (!isValid) navigate(`/${game}`);
-  }, [isValid, navigate, game]);
+  useLeaveInvalidLadder(isValid);
 
   if (isLoading) return null;
 
@@ -87,14 +83,7 @@ export function ForeverViewDetail() {
         />
 
         {characters.length === 0 && pending.length === 0 ? (
-          <div className="empty-state">
-            <h3 className="empty-title">No characters in this ladder</h3>
-            {canEdit && (
-              <button className="empty-add-btn" onClick={() => setIsEditOpen(true)}>
-                + Add
-              </button>
-            )}
-          </div>
+          <LadderEmptyState noun="characters" onAdd={canEdit ? () => setIsEditOpen(true) : null} />
         ) : (
           <ForeverLadder
             characters={ladderCharacters}
