@@ -266,7 +266,7 @@ describe('ClassicLadder', () => {
     );
     expect(screen.queryByRole('button', { name: 'Compare Yolo' })).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Compare Characters' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Compare two' }));
     await userEvent.click(screen.getByText('Yolo'));
     expect(screen.queryByRole('button', { name: 'Compare' })).not.toBeInTheDocument();
     await userEvent.click(screen.getByText('Gond'));

@@ -116,6 +116,7 @@ export function ClassicLadder({
             : null
         }
       >
+        {characters.length > 1 && <CompareActions comparison={comparison} />}
         <IconFilter
           label="Class"
           options={VANILLA_CLASSES}
@@ -183,7 +184,6 @@ export function ClassicLadder({
       </table>
       {visibleEntries.length === 0 && visiblePending.length === 0 && <LadderNoResults />}
       <Pager label="Ladder pages" pagination={pagination} pageSize={pageSize} />
-      {characters.length > 1 && <CompareActions comparison={comparison} />}
     </section>
   );
 }

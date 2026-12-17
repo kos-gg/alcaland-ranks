@@ -1,3 +1,6 @@
+import { CSSProperties } from 'react';
+import { X } from 'lucide-react';
+import { CLASS_TEXT_COLORS, getClassSlug } from '@/games/wow/class-colors.ts';
 import { ClassicCharacter } from '@/games/wow/classic/api/classic-types.ts';
 import { compareStats } from '@/games/wow/classic/model/compare.ts';
 import { PanelCard } from '../character-panel/panel-card.tsx';
@@ -19,14 +22,23 @@ export function CompareCharacters({ characters, onClose }: Readonly<CompareChara
       <PanelCard
         title="Character Comparison"
         aside={
-          <button type="button" className="compare-close" onClick={onClose}>
-            Close
+          <button type="button" className="compare-close" aria-label="Close" onClick={onClose}>
+            <X aria-hidden={true} />
           </button>
         }
       >
         <div className="compare-layout">
           {characters.map((character) => (
-            <div key={character.id} className="compare-character">
+            <div
+              key={character.id}
+              className="compare-character"
+              data-class={getClassSlug(character.characterClass)}
+              style={
+                {
+                  '--class-color': CLASS_TEXT_COLORS[getClassSlug(character.characterClass)],
+                } as CSSProperties
+              }
+            >
               <h4 className="compare-name">{character.name}</h4>
               {character.alias && (
                 <span className="classic-character-alias">{character.alias}</span>
