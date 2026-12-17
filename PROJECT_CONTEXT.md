@@ -130,8 +130,7 @@ A game's URL slug and the name the backend expects in `?game=` can differ
   `useEditViewForm`, `useStaticData`; LoL: `useCreateLolViewForm`, `useEditLolViewForm`;
   Forever: `useCreateForeverViewForm`, `useEditForeverViewForm`; Classic:
   `useCreateClassicViewForm`, `useEditClassicViewForm`). The three Warcraft create forms are
-  built on `useCreateWowLadder` and the `CreateWowLadder` dialog, and Forever and Classic narrow
-  their ladders with `useLadderFilters` (`src/games/wow/`). Shared by every game
+  built on `useCreateWowLadder` and the `CreateWowLadder` dialog (`src/games/wow/`). Shared by every game
   but WoW: `useLadderData` (a ladder's rows and snapshot). Every game's ladder page leaves a
   missing ladder with `useLeaveInvalidLadder`. Editing a ladder is shared by all:
   `useEditEntitiesForm` (the dialog) and `useSaveEntities`;
