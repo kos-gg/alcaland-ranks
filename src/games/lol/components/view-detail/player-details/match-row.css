@@ -1,0 +1,146 @@
+/* A list of games, newest first, each a button that opens its matchup. */
+.lol-matches {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.lol-match-champion {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--rad-sm);
+  background: var(--panel-3);
+  box-shadow: 0 0 0 1px var(--frame, var(--rule));
+}
+
+/* A game on a dark plate, its result down its edge. */
+.lol-match {
+  display: grid;
+  grid-template-columns: 2.5rem 1.25rem 4.5rem 5.5rem 5.5rem minmax(0, 1fr) 5.5rem 5.5rem;
+  align-items: center;
+  gap: 0.875rem;
+  width: 100%;
+  padding: 0.375rem 0.75rem;
+  border: none;
+  border-left: 3px solid transparent;
+  border-radius: var(--rad-sm);
+  background: color-mix(in srgb, var(--void) 60%, transparent);
+  color: var(--ink-2);
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--motion-base);
+}
+
+.lol-match:hover {
+  background: var(--beacon-soft);
+}
+
+.lol-match--win {
+  border-left-color: var(--up);
+}
+
+.lol-match--loss {
+  border-left-color: var(--down);
+}
+
+.lol-match--remake {
+  border-left-color: var(--ink-4);
+  color: var(--ink-3);
+}
+
+.lol-match-position {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.lol-match-outcome {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.lol-match-result {
+  font-weight: 700;
+}
+
+.lol-match--win .lol-match-result {
+  color: var(--up);
+}
+
+.lol-match--loss .lol-match-result {
+  color: var(--down);
+}
+
+.lol-match-duration {
+  font-size: 0.75rem;
+  color: var(--ink-3);
+}
+
+.lol-match-extra {
+  text-align: right;
+  font-size: 0.8125rem;
+  color: var(--ink-3);
+}
+
+.lol-match-kda {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+/* Their lane opponent, as a chip that says the game opens on the two of them. */
+.lol-match-vs {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  justify-self: start;
+  min-width: 0;
+  padding: 0.25rem 0.625rem;
+  border-radius: var(--rad-sm);
+  background: var(--panel-3);
+  color: var(--ink-3);
+}
+
+.lol-match-vs:empty {
+  display: none;
+}
+
+.lol-match-vs-kda {
+  color: var(--ink-2);
+}
+
+.lol-match-vs-champion {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 2px;
+  background: var(--panel-2);
+}
+
+@media (max-width: 640px) {
+  .lol-match {
+    grid-template-columns: 2.25rem 1.125rem 3.5rem minmax(0, 1fr) auto;
+    gap: 0.5rem;
+    padding: 0.375rem 0.5rem;
+    font-size: 0.8125rem;
+  }
+
+  .lol-match-champion {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .lol-match-ratio,
+  .lol-match-vs-kda,
+  .lol-match-vs-label,
+  .lol-match-extra {
+    display: none;
+  }
+
+  .lol-match-vs {
+    padding: 0.125rem;
+  }
+}

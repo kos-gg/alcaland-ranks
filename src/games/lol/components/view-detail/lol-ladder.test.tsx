@@ -241,6 +241,25 @@ describe('LolLadder', () => {
     expect(within(rows[0]).queryByRole('button')).not.toBeInTheDocument();
   });
 
+  it('opens no player in a ladder to look at only', async () => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <LolLadder
+          players={players}
+          cachedPlayers={[]}
+          pending={[]}
+          queue="solo"
+          onQueueChange={vi.fn()}
+          expandable={false}
+        />
+      </QueryClientProvider>,
+    );
+
+    expect(screen.queryByRole('button', { name: /Goldie/ })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByText('Gold I'));
+    expect(screen.queryByText('Last 1 games')).not.toBeInTheDocument();
+  });
+
   it('does not let an unranked player expand', () => {
     renderLadder();
     expect(screen.queryByRole('button', { name: /NoRanked/ })).not.toBeInTheDocument();

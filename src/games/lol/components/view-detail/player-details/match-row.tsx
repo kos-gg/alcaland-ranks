@@ -1,6 +1,7 @@
 import { LolMatch } from '@/games/lol/api/lol-types.ts';
 import { positionOf } from '@/games/lol/model/positions.ts';
 import '@/games/lol/components/shared/stat-tones.css';
+import './match-row.css';
 import { ChampionIcon } from './champion-icon.tsx';
 import {
   formatClock,

@@ -7,14 +7,21 @@ import { LadderEntry } from '@/games/lol/model/ladder.ts';
 import { PlayerDetails } from './player-details/player-details.tsx';
 import { RankCell } from './rank-cell.tsx';
 import { RecentForm } from './recent-form.tsx';
+import '@/games/lol/components/shared/chip.css';
 import '@/games/lol/components/shared/stat-tones.css';
 
 interface LolLadderRowProps {
   entry: LadderEntry;
   dataDragonVersion: string | undefined;
+  /** False for a row to look at only, like the landing's example: it opens no details. */
+  expandable: boolean;
 }
 
-export function LolLadderRow({ entry, dataDragonVersion }: Readonly<LolLadderRowProps>) {
+export function LolLadderRow({
+  entry,
+  dataDragonVersion,
+  expandable,
+}: Readonly<LolLadderRowProps>) {
   const [isExpanded, setIsExpanded] = useState(false);
   const { player, league, lpChange, standing, standingChange } = entry;
   const riotId = `${player.summonerName}#${player.summonerTag}`;
@@ -22,6 +29,8 @@ export function LolLadderRow({ entry, dataDragonVersion }: Readonly<LolLadderRow
     `${player.summonerName}-${player.summonerTag}`,
   )}`;
   const position = league && positionOf(league.teamPosition);
+  // Only a ranked player has games in the queue to open.
+  const canOpen = expandable && league !== null;
 
   const playerLabel = (
     <>
@@ -64,9 +73,9 @@ export function LolLadderRow({ entry, dataDragonVersion }: Readonly<LolLadderRow
   return (
     <>
       <tr
-        className={league ? 'lol-row lol-row--expandable' : 'lol-row lol-row--unranked'}
+        className={`lol-row${canOpen ? ' lol-row--expandable' : ''}${league ? '' : ' lol-row--unranked'}`}
         data-expanded={isExpanded}
-        onClick={league ? () => setIsExpanded((prev) => !prev) : undefined}
+        onClick={canOpen ? () => setIsExpanded((prev) => !prev) : undefined}
       >
         {/* Places moved under the place, as on the other games' ladders. */}
         <td className="lol-cell-standing num">
@@ -81,7 +90,7 @@ export function LolLadderRow({ entry, dataDragonVersion }: Readonly<LolLadderRow
           )}
         </td>
         <td className="lol-cell-player">
-          {league ? (
+          {canOpen ? (
             <button
               type="button"
               className="lol-player lol-player-toggle"
@@ -128,10 +137,10 @@ export function LolLadderRow({ entry, dataDragonVersion }: Readonly<LolLadderRow
         </td>
         {/* The player's name is the button that opens them; this only says the row opens. */}
         <td className="lol-cell-chevron" aria-hidden={true}>
-          {league && <ChevronDown className="lol-row-chevron" />}
+          {canOpen && <ChevronDown className="lol-row-chevron" />}
         </td>
       </tr>
-      {isExpanded && league && (
+      {isExpanded && canOpen && league && (
         <tr className="lol-details-row">
           <td colSpan={10}>
             <PlayerDetails playerName={player.summonerName} matches={league.matches} />

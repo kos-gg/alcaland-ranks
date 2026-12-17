@@ -1,18 +1,11 @@
 import { useState } from 'react';
 import { LolMatch } from '@/games/lol/api/lol-types.ts';
-import { positionOf } from '@/games/lol/model/positions.ts';
 import { useChampion } from '@/games/lol/api/data-dragon.ts';
-import { ChampionIcon } from './champion-icon.tsx';
 import { MatchRow } from './match-row.tsx';
 import { MatchupDialog } from './matchup-dialog.tsx';
-import {
-  formatKda,
-  kdaTier,
-  roleSplit,
-  summarize,
-  topChampions,
-  winrateTone,
-} from '@/games/lol/model/match-stats.ts';
+import { MostPlayed } from './most-played.tsx';
+import { RoleSplit } from './role-split.tsx';
+import { summarize, topChampions, winrateTone } from '@/games/lol/model/match-stats.ts';
 import '@/games/lol/components/shared/stat-tones.css';
 import './player-details.css';
 
@@ -33,8 +26,6 @@ export function PlayerDetails({ playerName, matches }: Readonly<PlayerDetailsPro
 
   const summary = summarize(matches);
   const champions = topChampions(matches);
-  const roles = roleSplit(matches);
-  const mostPlayedRole = Math.max(...roles.map((r) => r.games), 1);
   // Behind it all, the art of the champion they play most, as the client shows a player's.
   const splashUrl = champions.length > 0 ? champion(champions[0].championId)?.splashUrl : undefined;
 
@@ -67,52 +58,12 @@ export function PlayerDetails({ playerName, matches }: Readonly<PlayerDetailsPro
       <div className="lol-details-columns">
         <section aria-label="Most played champions">
           <h4 className="lol-details-heading">Most played</h4>
-          <ul className="lol-champions">
-            {champions.map((c) => (
-              <li key={c.championId} className="lol-champion">
-                <ChampionIcon
-                  className="lol-champion-icon"
-                  championId={c.championId}
-                  championName={c.championName}
-                />
-                <span className="lol-champion-name">
-                  {champion(c.championId)?.name ?? c.championName}
-                </span>
-                <span className="lol-champion-games num">
-                  {c.games} {c.games === 1 ? 'game' : 'games'}
-                </span>
-                <span className={`num lol-tone--${winrateTone(c.wins / c.games)}`}>
-                  {percent(c.wins / c.games)}
-                </span>
-                <span className={`lol-champion-kda num lol-kda--${kdaTier(c.kda)}`}>
-                  {formatKda(c.kda)}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <MostPlayed champions={champions} />
         </section>
 
         <section aria-label="Roles">
           <h4 className="lol-details-heading">Roles</h4>
-          <ul className="lol-roles">
-            {roles.map(({ position, games }) => {
-              const role = positionOf(position)!;
-              return (
-                <li key={position} className="lol-role">
-                  <img src={role.icon} alt={role.label} title={role.label} />
-                  <span className="lol-role-bar">
-                    <span
-                      className="lol-role-fill"
-                      style={{ width: `${(games / mostPlayedRole) * 100}%` }}
-                    />
-                  </span>
-                  <span className="num">
-                    {games} {games === 1 ? 'game' : 'games'}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
+          <RoleSplit matches={matches} />
         </section>
       </div>
 
