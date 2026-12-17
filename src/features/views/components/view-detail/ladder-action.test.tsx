@@ -9,6 +9,7 @@ import { GameContext } from '@/shared/game/game.ts';
 import { ViewGroup } from '@/features/views/api/view-types.ts';
 import { NewLadder } from '@/features/views/api/viewApi.ts';
 import { LadderAction } from './ladder-action.tsx';
+import { LadderExit } from './ladder-exit.tsx';
 
 const VIEW_ID = '4aec2617-403e-46dd-9456-ee2350ca5df9';
 const forbidden = () => Promise.reject(new ApiError(403, 'x', 'FORBIDDEN'));
@@ -69,7 +70,9 @@ const renderButton = (search = '?queue=flex') =>
                 path="/lol/:id"
                 element={
                   <>
+                    {/* The header's ways in, then its way out, as it puts them. */}
                     <LadderAction viewId={VIEW_ID} toGuildLadder={toGuildLadder} />
+                    <LadderExit viewId={VIEW_ID} />
                     <Address />
                   </>
                 }

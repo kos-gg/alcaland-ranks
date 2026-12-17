@@ -11,6 +11,7 @@ import { useView } from '@/features/views/hooks/useView.ts';
 import { HeaderButton } from './header-button.tsx';
 import { HeaderSync } from './header-sync.tsx';
 import { LadderAction } from './ladder-action.tsx';
+import { LadderExit } from './ladder-exit.tsx';
 import './view-detail-header.css';
 
 interface ViewDetailHeaderProps {
@@ -98,6 +99,7 @@ export function ViewDetailHeader({
                 <Edit className="header-icon" />
               </HeaderButton>
             )}
+            <LadderExit viewId={viewId} />
           </div>
         </div>
       </div>

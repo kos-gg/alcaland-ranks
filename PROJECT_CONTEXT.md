@@ -349,8 +349,8 @@ this.
   it. Nobody can edit one, the backend keeps it in step with the roster.
   Both can be done from the ladder itself too: `LadderAction`, in its header, offers Join or
   Leave when `/data` brings a `group` (the guild), and Follow for anyone else's other ladders.
-  To the owners of any other it offers Invite, and Leave or Delete as the list does (`isShared`);
-  both ask first when it would delete the ladder.
+  To the owners of any other it offers Invite. Leaving or deleting is `LadderExit`, the header's
+  last action: Leave or Delete as the list does (`isShared`), asking first when it would delete.
   What Join asks for is the game's: each Warcraft game's `toGuildLadder` (in its `api/`), which
   its page hands to `ViewDetailHeader`.
 - **invited** — any other published ladder gets more owners by invitation: Invite, in its header,

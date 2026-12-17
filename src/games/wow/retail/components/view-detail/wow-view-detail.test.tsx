@@ -37,6 +37,9 @@ vi.mock('@/features/views/hooks/useSyncView.ts', () => ({
 vi.mock('@/features/views/components/view-detail/ladder-action.tsx', () => ({
   LadderAction: () => null,
 }));
+vi.mock('@/features/views/components/view-detail/ladder-exit.tsx', () => ({
+  LadderExit: () => null,
+}));
 vi.mock('./character-ladder/character-ladder.tsx', () => ({
   CharacterLadder: () => <div data-testid="character-ladder" />,
 }));

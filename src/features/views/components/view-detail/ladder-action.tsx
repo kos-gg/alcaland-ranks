@@ -6,13 +6,10 @@ import { selectIsAuthenticated } from '@/app/authSlice.ts';
 import { useInvitationToken } from '@/features/views/hooks/useInvitationToken.ts';
 import { useLadderData } from '@/features/views/hooks/useLadderData.ts';
 import { useView } from '@/features/views/hooks/useView.ts';
-import { isShared } from '@/features/views/model/view.ts';
 import { AcceptInvitationDialog } from './accept-invitation-dialog.tsx';
-import { DeleteLadderButton } from './delete-ladder-button.tsx';
 import { FollowLadderButton } from './follow-ladder-button.tsx';
 import { InviteLadderButton } from './invite-ladder-button.tsx';
 import { JoinLadderButton } from './join-ladder-button.tsx';
-import { LeaveLadderButton } from './leave-ladder-button.tsx';
 
 interface LadderActionProps {
   viewId: string | undefined;
@@ -21,14 +18,14 @@ interface LadderActionProps {
 }
 
 /**
- * How a user gets in or out of a ladder: they join or leave a guild's, invite others to one of
- * their own and leave or delete it, and follow any other, or accept the invitation its link carries. Nothing until it is
+ * How a user gets into a ladder: they join a guild's, invite others to one of their own, and
+ * follow any other, or accept the invitation its link carries. Nothing until it is
  * known whose it is, and whether it is a guild's: an unpublished ladder sends no data, so it
  * never offers to invite to it.
  */
 export function LadderAction({ viewId, toGuildLadder }: Readonly<LadderActionProps>) {
   const isAuthenticated = useAppSelector(selectIsAuthenticated);
-  const { view, isOwner, isSomeoneElses } = useView(viewId);
+  const { isOwner, isSomeoneElses } = useView(viewId);
   const { viewName, group } = useLadderData(viewId);
   const { token, dropToken } = useInvitationToken();
 
@@ -38,20 +35,8 @@ export function LadderAction({ viewId, toGuildLadder }: Readonly<LadderActionPro
   }, [isOwner, token, dropToken]);
 
   if (!viewId || group === undefined) return null;
-  if (isOwner) {
-    if (group) return <LeaveLadderButton viewId={viewId} viewName={viewName} />;
-    return (
-      <>
-        <InviteLadderButton viewId={viewId} viewName={viewName} />
-        {/* As the list does: one others own too is left, one only theirs is deleted. */}
-        {view && isShared(view) ? (
-          <LeaveLadderButton viewId={viewId} viewName={viewName} />
-        ) : (
-          <DeleteLadderButton viewId={viewId} viewName={viewName} />
-        )}
-      </>
-    );
-  }
+  // Its owners leave or delete it with the header's last action: LadderExit.
+  if (isOwner) return group ? null : <InviteLadderButton viewId={viewId} viewName={viewName} />;
   if (isAuthenticated && !isSomeoneElses) return null;
   // A guild's ladder is joined without an invitation.
   if (group) {
