@@ -129,8 +129,11 @@ A game's URL slug and the name the backend expects in `?game=` can differ
   concern** (`useViewsData`, `useSyncView`; WoW: `useViewDetail`, `useCreateViewForm`,
   `useEditViewForm`, `useStaticData`; LoL: `useCreateLolViewForm`, `useEditLolViewForm`;
   Forever: `useCreateForeverViewForm`, `useEditForeverViewForm`; Classic:
-  `useCreateClassicViewForm`, `useEditClassicViewForm`). Shared by every game
-  but WoW: `useLadderData` (a ladder's rows and snapshot). Editing a ladder is shared by all:
+  `useCreateClassicViewForm`, `useEditClassicViewForm`). The three Warcraft create forms are
+  built on `useCreateWowLadder` and the `CreateWowLadder` dialog, and Forever and Classic narrow
+  their ladders with `useLadderFilters` (`src/games/wow/`). Shared by every game
+  but WoW: `useLadderData` (a ladder's rows and snapshot). Every game's ladder page leaves a
+  missing ladder with `useLeaveInvalidLadder`. Editing a ladder is shared by all:
   `useEditEntitiesForm` (the dialog) and `useSaveEntities`;
   so are creating one (`createLadder`) and checking that an entity or a guild exists
   (`checkEntity`, `checkGuild`), in `src/features/views/api/`.
@@ -138,7 +141,7 @@ A game's URL slug and the name the backend expects in `?game=` can differ
   (`verification-badge`, `pager`, `name-search` (matching in `model/name-search.ts`, case- and
   accent-insensitive), `form-dialog`, `edit-members-list` (searched and paged past 10),
   `entity-rows-list` (the rows being added, scrolled past 5), `dialog.css` / `dialog.ts`, `form-controls.css`,
-  `empty-state.css`). Not in `hooks/`, which is reserved for screen concerns.
+  `ladder-empty-state`). Not in `hooks/`, which is reserved for screen concerns.
 - `src/features/views/api/viewQueries.ts` — the shared query keys and fetch functions;
   game-only ones live in the game's `api/` (e.g. `wowStatic` in `games/wow/retail/api/wow-static.ts`)
 
