@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { CSSProperties, useEffect, useRef, useState } from 'react';
 import { WowAppearance } from '@/games/wow/api/character-types.ts';
 import { WowheadEnv } from '@/games/wow/wowhead-item.ts';
 import { itemDisplays } from '@/games/wow/api/wowhead-item-api.ts';
@@ -23,10 +23,18 @@ interface CharacterModelProps {
   gender: string;
   label: string;
   env: WowheadEnv;
+  /** A scene to stand the character in. */
+  backdrop?: string;
 }
 
 /** The character in 3D, rotatable, through Wowhead's model viewer. */
-export function CharacterModel({ appearance, gender, label, env }: Readonly<CharacterModelProps>) {
+export function CharacterModel({
+  appearance,
+  gender,
+  label,
+  env,
+  backdrop,
+}: Readonly<CharacterModelProps>) {
   const box = useRef<HTMLDivElement>(null);
   const container = useRef<HTMLDivElement>(null);
   const [available, setAvailable] = useState(supportsWebGL);
@@ -95,7 +103,11 @@ export function CharacterModel({ appearance, gender, label, env }: Readonly<Char
   }, [appearance, gender, env]);
 
   return available ? (
-    <div ref={box} className="character-model">
+    <div
+      ref={box}
+      className={`character-model${backdrop ? ' character-model--backdrop' : ''}`}
+      style={backdrop ? ({ '--model-backdrop': `url("${backdrop}")` } as CSSProperties) : undefined}
+    >
       <div ref={container} className="character-model__viewer" role="img" aria-label={label} />
       {loading && (
         <span className="character-model__loading" role="status" aria-label="Loading 3D model" />

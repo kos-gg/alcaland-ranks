@@ -6,6 +6,22 @@
   cursor: grab;
 }
 
+.character-model--backdrop {
+  border-radius: 0.5rem;
+  isolation: isolate;
+}
+
+.character-model--backdrop::before {
+  content: '';
+  position: absolute;
+  inset: -0.5rem;
+  z-index: -1;
+  background:
+    radial-gradient(closest-side, transparent 50%, rgb(0 0 0 / 60%)),
+    var(--model-backdrop) center / cover;
+  filter: blur(2px) brightness(0.7);
+}
+
 .character-model:active {
   cursor: grabbing;
 }

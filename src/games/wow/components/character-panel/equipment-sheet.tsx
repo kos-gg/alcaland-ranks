@@ -13,6 +13,7 @@ interface EquipmentSheetProps {
   items: WowItem[];
   appearance: WowAppearance | null | undefined;
   env: WowheadEnv;
+  backdrop?: string;
 }
 
 /** The character sheet: armour down both sides, the model between, weapons along the bottom. */
@@ -22,6 +23,7 @@ export function EquipmentSheet({
   items,
   appearance,
   env,
+  backdrop,
 }: Readonly<EquipmentSheetProps>) {
   const bySlot = itemsBySlot(items);
   const slotsOf = (slots: string[]) =>
@@ -36,6 +38,7 @@ export function EquipmentSheet({
           gender={gender}
           label={`3D model of ${name}`}
           env={env}
+          backdrop={backdrop}
         />
       )}
       <div className="equipment-column equipment-column--right">{slotsOf(RIGHT_SLOTS)}</div>

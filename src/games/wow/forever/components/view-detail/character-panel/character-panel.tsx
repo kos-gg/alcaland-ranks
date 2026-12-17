@@ -1,3 +1,4 @@
+import orgrimmar from '@/games/wow/forever/assets/backdrops/orgrimmar.webp';
 import { ForeverCharacter } from '@/games/wow/forever/api/forever-types.ts';
 import { formatCharacterName } from '@/games/wow/forever/model/character.ts';
 import { hasPvpToShow } from '@/games/wow/forever/model/pvp.ts';
@@ -42,6 +43,7 @@ export function CharacterPanel({ id, character }: Readonly<CharacterPanelProps>)
               items={character.items}
               appearance={character.appearance}
               env="forever"
+              backdrop={character.faction === 'Horde' ? orgrimmar : undefined}
             />
           ) : (
             <section aria-label={`Equipment of ${name}`}>
