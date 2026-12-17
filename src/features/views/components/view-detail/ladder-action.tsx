@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 import { useAppSelector } from '@/app/hooks.ts';
+import { ViewGroup } from '@/features/views/api/view-types.ts';
+import { NewLadder } from '@/features/views/api/viewApi.ts';
 import { selectIsAuthenticated } from '@/app/authSlice.ts';
 import { useInvitationToken } from '@/features/views/hooks/useInvitationToken.ts';
 import { useLadderData } from '@/features/views/hooks/useLadderData.ts';
@@ -12,6 +14,8 @@ import { LeaveLadderButton } from './leave-ladder-button.tsx';
 
 interface LadderActionProps {
   viewId: string | undefined;
+  /** How the game asks to join the ladder of a guild; a game without guild ladders leaves it out. */
+  toGuildLadder?: (group: ViewGroup, name: string) => NewLadder;
 }
 
 /**
@@ -20,7 +24,7 @@ interface LadderActionProps {
  * known whose it is, and whether it is a guild's: an unpublished ladder sends no data, so it
  * never offers to invite to it.
  */
-export function LadderAction({ viewId }: Readonly<LadderActionProps>) {
+export function LadderAction({ viewId, toGuildLadder }: Readonly<LadderActionProps>) {
   const isAuthenticated = useAppSelector(selectIsAuthenticated);
   const { isOwner, isSomeoneElses } = useView(viewId);
   const { viewName, group } = useLadderData(viewId);
@@ -41,7 +45,11 @@ export function LadderAction({ viewId }: Readonly<LadderActionProps>) {
   }
   if (isAuthenticated && !isSomeoneElses) return null;
   // A guild's ladder is joined without an invitation.
-  if (group) return <JoinLadderButton viewId={viewId} viewName={viewName} group={group} />;
+  if (group) {
+    return toGuildLadder ? (
+      <JoinLadderButton viewId={viewId} ladder={toGuildLadder(group, viewName)} />
+    ) : null;
+  }
 
   return (
     <>

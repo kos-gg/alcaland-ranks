@@ -6,6 +6,8 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { ApiError } from '@/shared/api/ApiError.ts';
 import { ToastProvider } from '@/shared/components/toaster/ToastProvider.tsx';
 import { GameContext } from '@/shared/game/game.ts';
+import { ViewGroup } from '@/features/views/api/view-types.ts';
+import { NewLadder } from '@/features/views/api/viewApi.ts';
 import { LadderAction } from './ladder-action.tsx';
 
 const VIEW_ID = '4aec2617-403e-46dd-9456-ee2350ca5df9';
@@ -44,6 +46,16 @@ function Address() {
   return <p>At {pathname + search}</p>;
 }
 
+const GUILD = { type: 'wow_forever', name: 'tsalab', region: 'eu', blizzardId: 1 } as const;
+
+// What a game asks for to join the ladder of its guild.
+const toGuildLadder = (group: ViewGroup, name: string): NewLadder => ({
+  name,
+  entities: [{ type: group.type, name: group.name, region: group.region }],
+  game: 'WOW_FOREVER',
+  extraArguments: { type: 'wow', isGuild: true },
+});
+
 const renderButton = (search = '?queue=flex') =>
   render(
     <QueryClientProvider
@@ -57,7 +69,7 @@ const renderButton = (search = '?queue=flex') =>
                 path="/lol/:id"
                 element={
                   <>
-                    <LadderAction viewId={VIEW_ID} />
+                    <LadderAction viewId={VIEW_ID} toGuildLadder={toGuildLadder} />
                     <Address />
                   </>
                 }
@@ -70,8 +82,6 @@ const renderButton = (search = '?queue=flex') =>
       </ToastProvider>
     </QueryClientProvider>,
   );
-
-const GUILD = { type: 'wow_forever', name: 'tsalab', region: 'eu', blizzardId: 1 };
 
 describe('LadderAction', () => {
   beforeEach(() => {

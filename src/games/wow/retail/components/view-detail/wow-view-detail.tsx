@@ -14,6 +14,7 @@ import { SyncErrorDialog } from '@/features/views/components/shared/sync-error-d
 import { characterKey } from '@/games/wow/retail/utils.ts';
 import { LadderEmptyState } from '@/features/views/components/shared/ladder-empty-state.tsx';
 import { useLeaveInvalidLadder } from '@/features/views/hooks/useLeaveInvalidLadder.ts';
+import { toGuildLadder } from '@/games/wow/retail/api/wow-entity-api.ts';
 
 /** How long a run picked from a character's best runs stays marked in its dungeon. */
 const SHOWN_RUN_MS = 3000;
@@ -69,6 +70,7 @@ export function WowViewDetail() {
       <div className="page-inner page-inner--wide">
         <ViewDetailHeader
           viewId={viewId}
+          toGuildLadder={toGuildLadder}
           title={viewName}
           meta={
             <>

@@ -6,7 +6,7 @@ import { useView } from '@/features/views/hooks/useView.ts';
 import { useSaveEntities } from '@/features/views/hooks/useSaveEntities.ts';
 import { ViewDetailHeader } from '@/features/views/components/view-detail/view-detail-header.tsx';
 import { SyncErrorDialog } from '@/features/views/components/shared/sync-error-dialog.tsx';
-import { toEntityRequest } from '@/games/wow/forever/api/forever-entity-api.ts';
+import { toEntityRequest, toGuildLadder } from '@/games/wow/forever/api/forever-entity-api.ts';
 import { useLadderData } from '@/features/views/hooks/useLadderData.ts';
 import { ForeverCharacter } from '@/games/wow/forever/api/forever-types.ts';
 import {
@@ -58,6 +58,7 @@ export function ForeverViewDetail() {
       <div className="page-inner page-inner--wide">
         <ViewDetailHeader
           viewId={viewId}
+          toGuildLadder={toGuildLadder}
           title={viewName}
           meta={
             <>

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { verifyCharacter, verifyGuild } from './classic-entity-api.ts';
+import { toGuildLadder, verifyCharacter, verifyGuild } from './classic-entity-api.ts';
 
 const mockServiceRequest = vi.fn();
 
@@ -70,5 +70,33 @@ describe('verifyGuild', () => {
   it('is unverified when the request fails', async () => {
     mockServiceRequest.mockRejectedValue(new Error('400'));
     expect(await verifyGuild(OLYMPUS, 'ERA')).toEqual({ result: 'unverified', viewId: null });
+  });
+});
+
+describe('toGuildLadder', () => {
+  it('asks for a WoW Classic guild in its mode', () => {
+    const group = {
+      type: 'wow',
+      name: 'olympus',
+      realm: 'nightslayer',
+      region: 'us',
+      mode: 'ERA_HARDCORE',
+      blizzardId: 7,
+    } as const;
+
+    expect(toGuildLadder(group, 'Olympus')).toEqual({
+      name: 'Olympus',
+      entities: [
+        {
+          type: 'wow',
+          name: 'olympus',
+          realm: 'nightslayer',
+          region: 'us',
+          mode: 'ERA_HARDCORE',
+        },
+      ],
+      game: 'WOW_CLASSIC',
+      extraArguments: { type: 'wow_classic', mode: 'ERA_HARDCORE', isGuild: true },
+    });
   });
 });

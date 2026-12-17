@@ -7,7 +7,7 @@ import { useSyncView } from '@/features/views/hooks/useSyncView.ts';
 import { useView } from '@/features/views/hooks/useView.ts';
 import { ViewDetailHeader } from '@/features/views/components/view-detail/view-detail-header.tsx';
 import { SyncErrorDialog } from '@/features/views/components/shared/sync-error-dialog.tsx';
-import { toEntityRequest } from '@/games/wow/classic/api/classic-entity-api.ts';
+import { toEntityRequest, toGuildLadder } from '@/games/wow/classic/api/classic-entity-api.ts';
 import { ClassicCharacter } from '@/games/wow/classic/api/classic-types.ts';
 import { MAX_LEVEL } from '@/games/wow/model/experience.ts';
 import { toRealmLabel } from '@/games/wow/classic/constants/realms.ts';
@@ -71,6 +71,7 @@ export function ClassicViewDetail() {
       <div className="page-inner page-inner--wide">
         <ViewDetailHeader
           viewId={viewId}
+          toGuildLadder={toGuildLadder}
           title={viewName}
           titleBadge={mode && <ModeBadge mode={mode} />}
           meta={

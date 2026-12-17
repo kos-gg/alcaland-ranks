@@ -4,6 +4,8 @@ import { Link } from 'react-router-dom';
 import { useAppSelector } from '@/app/hooks.ts';
 import { selectIsAuthenticated, selectUsername } from '@/app/authSlice.ts';
 import { useGame } from '@/shared/game/game.ts';
+import { ViewGroup } from '@/features/views/api/view-types.ts';
+import { NewLadder } from '@/features/views/api/viewApi.ts';
 import { SyncViewResult } from '@/features/views/hooks/useSyncView.ts';
 import { useView } from '@/features/views/hooks/useView.ts';
 import { HeaderButton } from './header-button.tsx';
@@ -26,6 +28,8 @@ interface ViewDetailHeaderProps {
   /** What Edit says it edits. */
   editText?: string;
   isEditBlocked: boolean;
+  /** How the game asks to join the ladder of a guild; a game without guild ladders leaves it out. */
+  toGuildLadder?: (group: ViewGroup, name: string) => NewLadder;
 }
 
 /** "you", then the others: "you and Daxan", "you, Daxan and Mirel". */
@@ -48,6 +52,7 @@ export function ViewDetailHeader({
   onEdit,
   editText = 'Edit',
   isEditBlocked,
+  toGuildLadder,
 }: Readonly<ViewDetailHeaderProps>) {
   const game = useGame();
   const isAuthenticated = useAppSelector(selectIsAuthenticated);
@@ -83,7 +88,7 @@ export function ViewDetailHeader({
         <div className="header-actions">
           <div className="header-actions-buttons">
             {sync && <HeaderSync sync={sync} isBlocked={isSyncBlocked} />}
-            <LadderAction viewId={viewId} />
+            <LadderAction viewId={viewId} toGuildLadder={toGuildLadder} />
             {onEdit && (
               <HeaderButton
                 label={isEditWaiting ? 'Edit when the sync completes' : editText}

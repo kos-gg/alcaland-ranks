@@ -1,5 +1,5 @@
 import { userRequest } from '@/shared/api/httpClient.ts';
-import { Game, ViewExtraArguments, ViewGroup } from '@/features/views/api/view-types.ts';
+import { Game, ViewExtraArguments } from '@/features/views/api/view-types.ts';
 import { View } from '@/features/views/model/view.ts';
 import { GameSlug } from '@/shared/game/game.ts';
 
@@ -17,24 +17,6 @@ interface CreatedLadder {
   /** Its guild already had a ladder, so the user is being added to that one. */
   isJoining: boolean;
 }
-
-const gameOf = ({ type, mode }: ViewGroup): Game => {
-  if (type === 'wow_forever') return 'WOW_FOREVER';
-  return mode ? 'WOW_CLASSIC' : 'WOW';
-};
-
-/** The ladder to ask for to join the one a guild already has. */
-export const toGuildLadder = (group: ViewGroup, name: string): NewLadder => {
-  const { type, name: guildName, region, realm, mode } = group;
-  return {
-    name,
-    entities: [{ type, name: guildName, region, ...(realm && { realm }), ...(mode && { mode }) }],
-    game: gameOf(group),
-    extraArguments: mode
-      ? { type: 'wow_classic', mode, isGuild: true }
-      : { type: 'wow', isGuild: true },
-  };
-};
 
 /** Creates a ladder, or joins the one its guild already has. */
 export async function createLadder({
