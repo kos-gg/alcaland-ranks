@@ -77,7 +77,7 @@ test.describe("WoW Forever character panel's layout", () => {
     expect(stats.y + stats.height).toBeLessThanOrEqual(talents.y);
   });
 
-  test('on a wide screen, puts PvP beside the professions, over the equipment beside the talents, over the stats', async ({
+  test('on a wide screen, puts PvP beside the professions, over the equipment beside the stats, over the talents', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -85,17 +85,17 @@ test.describe("WoW Forever character panel's layout", () => {
 
     expect(pvp.x + pvp.width).toBeLessThanOrEqual(professions.x);
     expect(pvp.y + pvp.height).toBeLessThanOrEqual(equipment.y);
-    expect(professions.y + professions.height).toBeLessThanOrEqual(talents.y);
-    expect(equipment.x + equipment.width).toBeLessThanOrEqual(talents.x);
-    expect(talents.y).toBe(equipment.y);
-    expect(professions.x).toBe(talents.x);
+    expect(professions.y + professions.height).toBeLessThanOrEqual(stats.y);
+    expect(equipment.x + equipment.width).toBeLessThanOrEqual(stats.x);
+    expect(stats.y).toBe(equipment.y);
+    expect(professions.x).toBe(stats.x);
     expect(
-      Math.max(equipment.y + equipment.height, talents.y + talents.height),
-    ).toBeLessThanOrEqual(stats.y);
-    expect(stats.x).toBe(equipment.x);
-    expect(stats.x + stats.width).toBe(talents.x + talents.width);
+      Math.max(equipment.y + equipment.height, stats.y + stats.height),
+    ).toBeLessThanOrEqual(talents.y);
+    expect(talents.x).toBe(equipment.x);
+    expect(talents.x + talents.width).toBe(stats.x + stats.width);
 
-    // Wowhead's three trees fit beside the equipment, with no scrolling sideways to reach the last.
+    // Wowhead's three trees fit across the panel, with no scrolling sideways to reach the last.
     const calc = page.locator('.talent-trees-window');
     const { scrollWidth, clientWidth } = await calc.evaluate((window) => ({
       scrollWidth: window.scrollWidth,

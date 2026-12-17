@@ -34,29 +34,21 @@
   gap: 1.5rem;
 }
 
-/* Once the sheet can have 30rem beside the 44rem Wowhead's three talent trees need
-   (talent-trees.css), with the 1.5rem gap between: 30 + 1.5 + 44 = 75.5rem. Then the
-   two short sections side by side on top, the sheet and the talents under them at
-   about the same height, the sheet on the left, and the stats across the bottom. */
-@container (min-width: 75.5rem) {
+/* With room for the sheet and two columns of stats side by side, the stats sit beside
+   the character as in the game, and the talents get the whole width under them. */
+@container (min-width: 56rem) {
   .character-panel-layout {
-    grid-template-columns: minmax(0, 1fr) minmax(44rem, 1fr);
-  }
-
-  .character-panel-equipment {
-    grid-column: 1;
-    grid-row: 2;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .character-panel-talents {
-    grid-column: 2;
-    grid-row: 2;
-  }
-
-  .character-panel-stats {
     grid-column: 1 / -1;
-    grid-row: 3;
   }
+}
+
+/* The stats lay out by their own width, not the panel's. */
+.character-panel-stats {
+  container-type: inline-size;
 }
 
 /* A section's name, in gold as the game heads its own panes, a step above the stat
