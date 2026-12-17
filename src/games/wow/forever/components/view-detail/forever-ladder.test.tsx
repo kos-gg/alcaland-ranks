@@ -459,7 +459,7 @@ describe('ForeverLadder', () => {
   it('opens nothing from a ladder to look at only', () => {
     render(
       <ForeverLadder
-        characters={[character('Daxan', 22, { stats: WARRIOR_STATS })]}
+        characters={[character('Daxan', 22)]}
         cachedCharacters={[]}
         pending={[]}
         expandable={false}

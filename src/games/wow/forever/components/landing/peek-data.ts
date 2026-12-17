@@ -35,15 +35,6 @@ const profession = (
   icon: number,
 ) => ({ id, name, skillPoints, maxSkillPoints, icon: `${ICON}${icon}.jpg` });
 
-const NO_WEAPON = { minDamage: 0, maxDamage: 0, speed: 2, dps: 0 };
-
-const stats = (
-  s: Omit<WowStats, 'spellPenetration'> & { spellPenetration?: number },
-): WowStats => ({
-  spellPenetration: 0,
-  ...s,
-});
-
 /** Some of a protection warrior's gear at 60, as Blizzard describes each item. */
 export const WARRIOR_GEAR: WowItem[] = [
   item({
@@ -175,7 +166,7 @@ export const WARRIOR_GEAR: WowItem[] = [
 ];
 
 /** The same warrior's character pane. */
-export const WARRIOR_STATS: WowStats = stats({
+export const WARRIOR_STATS: WowStats = {
   health: 7184,
   resource: { type: 'Rage', value: 100 },
   strength: 250,
@@ -185,7 +176,7 @@ export const WARRIOR_STATS: WowStats = stats({
   spirit: 48,
   attackPower: 716,
   mainHandStats: { minDamage: 193.06572, maxDamage: 254.66571, speed: 2.2, dps: 101.75714 },
-  offHandStats: NO_WEAPON,
+  offHandStats: { minDamage: 0, maxDamage: 0, speed: 2, dps: 0 },
   meleeCrit: 12.6,
   rangedCrit: 6.56,
   spellCrit: 1,
@@ -198,7 +189,8 @@ export const WARRIOR_STATS: WowStats = stats({
   parry: 10.88,
   block: 11.88,
   resistances: { fire: 18, shadow: 8, nature: 8, arcane: 8, frost: 8 },
-});
+  spellPenetration: 0,
+};
 
 /** A hunter's professions at 60. */
 export const HUNTER_PROFESSIONS: WowProfessions = {

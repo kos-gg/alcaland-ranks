@@ -26,9 +26,9 @@ export function ForeverPeeks() {
       </div>
 
       <div className="forever-peeks">
-        <article className="forever-peek forever-peek--gear">
-          <h3 className="forever-peek-title">The gear they wear</h3>
-          <p className="forever-peek-text">
+        <article className="game-intro-card forever-peek--gear">
+          <h3 className="game-intro-card-title">The gear they wear</h3>
+          <p className="game-intro-card-text">
             Every item they have on, framed in its quality. Point at one for its tooltip, as in the
             game.
           </p>
@@ -39,9 +39,9 @@ export function ForeverPeeks() {
           </div>
         </article>
 
-        <article className="forever-peek forever-peek--talents">
-          <h3 className="forever-peek-title">Their talents</h3>
-          <p className="forever-peek-text">
+        <article className="game-intro-card forever-peek--talents">
+          <h3 className="game-intro-card-title">Their talents</h3>
+          <p className="game-intro-card-text">
             Each build in Wowhead&apos;s calculator, to see how they chose to spec.
           </p>
           <img
@@ -52,17 +52,17 @@ export function ForeverPeeks() {
           />
         </article>
 
-        <article className="forever-peek forever-peek--professions">
-          <h3 className="forever-peek-title">Their professions</h3>
-          <p className="forever-peek-text">
+        <article className="game-intro-card forever-peek--professions">
+          <h3 className="game-intro-card-title">Their professions</h3>
+          <p className="game-intro-card-text">
             What each of them gathers and crafts, and how far they are, so you know who to ask.
           </p>
           <Professions character={HUNTER} />
         </article>
 
-        <article className="forever-peek forever-peek--stats">
-          <h3 className="forever-peek-title">Their stats</h3>
-          <p className="forever-peek-text">
+        <article className="game-intro-card forever-peek--stats">
+          <h3 className="game-intro-card-title">Their stats</h3>
+          <p className="game-intro-card-text">
             The numbers of their character pane, coloured by kind.
           </p>
           <CharacterStats character={WARRIOR} />

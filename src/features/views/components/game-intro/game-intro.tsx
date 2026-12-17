@@ -65,12 +65,12 @@ export function GameIntro({
           </h2>
           <ol className="game-intro-steps">
             {steps.map((step, i) => (
-              <li key={step.title} className="game-intro-step">
+              <li key={step.title} className="game-intro-card">
                 <span className="game-intro-step-number num" aria-hidden={true}>
                   {i + 1}
                 </span>
-                <h3 className="game-intro-step-title">{step.title}</h3>
-                <p className="game-intro-step-text">{step.text}</p>
+                <h3 className="game-intro-card-title">{step.title}</h3>
+                <p className="game-intro-card-text">{step.text}</p>
               </li>
             ))}
           </ol>

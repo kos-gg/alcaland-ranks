@@ -44,28 +44,10 @@
   }
 }
 
-.forever-peek {
-  display: flex;
-  flex-direction: column;
-  gap: 0.625rem;
+/* The stats lay their groups out by the room they have. */
+.forever-peek--stats {
   min-width: 0;
-  padding: 1.5rem;
-  border-radius: var(--rad-lg);
-  background: color-mix(in srgb, var(--panel) 70%, transparent);
-  border: 1px solid var(--rule);
   container-type: inline-size;
-}
-
-.forever-peek-title {
-  font-size: 1.25rem;
-  font-weight: 400;
-  color: var(--gold);
-}
-
-.forever-peek-text {
-  margin-bottom: 0.5rem;
-  font-size: 0.875rem;
-  color: var(--ink-2);
 }
 
 .forever-peek-gear {
