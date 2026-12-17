@@ -2,7 +2,11 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi } from 'vitest';
 import { WowItem, WowStats } from '@/games/wow/api/character-types.ts';
-import { ForeverCharacter, WowTalentTree } from '@/games/wow/forever/api/forever-types.ts';
+import {
+  ForeverCharacter,
+  WowTalentGroup,
+  WowTalentTree,
+} from '@/games/wow/forever/api/forever-types.ts';
 import { ForeverLadder } from './forever-ladder.tsx';
 
 // Only the Orc has race art here, as if just its files had been added.
@@ -35,7 +39,7 @@ const character = (
   lastLogin: '2026-11-05T20:00:00Z',
   alias: null,
   items: [],
-  talents: [],
+  talentGroups: [{ active: true, specializations: [] }],
   ...overrides,
 });
 
@@ -76,6 +80,29 @@ const ENHANCEMENT: WowTalentTree = {
     },
   ],
 };
+
+const RESTORATION: WowTalentTree = {
+  name: 'Restoration',
+  points: 5,
+  talents: [
+    {
+      name: 'Improved Healing Wave',
+      spellId: 16182,
+      rank: 5,
+      description: 'Reduces the casting time of your Healing Wave spell by 0.5 sec.',
+      icon: null,
+    },
+  ],
+};
+
+const active = (...specializations: WowTalentTree[]): WowTalentGroup => ({
+  active: true,
+  specializations,
+});
+const inactive = (...specializations: WowTalentTree[]): WowTalentGroup => ({
+  active: false,
+  specializations,
+});
 
 const WARRIOR_STATS: WowStats = {
   health: 388,
@@ -213,7 +240,9 @@ describe('ForeverLadder', () => {
     const user = userEvent.setup();
     render(
       <ForeverLadder
-        characters={[character('Daxan', 22, { characterClass: 'Shaman', talents: [ENHANCEMENT] })]}
+        characters={[
+          character('Daxan', 22, { characterClass: 'Shaman', talentGroups: [active(ENHANCEMENT)] }),
+        ]}
         cachedCharacters={[]}
         pending={[]}
       />,
@@ -231,7 +260,9 @@ describe('ForeverLadder', () => {
     const user = userEvent.setup();
     render(
       <ForeverLadder
-        characters={[character('Daxan', 22, { characterClass: 'Shaman', talents: [ENHANCEMENT] })]}
+        characters={[
+          character('Daxan', 22, { characterClass: 'Shaman', talentGroups: [active(ENHANCEMENT)] }),
+        ]}
         cachedCharacters={[]}
         pending={[]}
       />,
@@ -246,29 +277,87 @@ describe('ForeverLadder', () => {
 
   it('says the talents are loading again when the character comes back with another build', async () => {
     const user = userEvent.setup();
-    const ladder = (talents: WowTalentTree[]) => (
+    const ladder = (tree: WowTalentTree) => (
       <ForeverLadder
-        characters={[character('Daxan', 22, { characterClass: 'Shaman', talents })]}
+        characters={[
+          character('Daxan', 22, { characterClass: 'Shaman', talentGroups: [active(tree)] }),
+        ]}
         cachedCharacters={[]}
         pending={[]}
       />
     );
-    const { rerender } = render(ladder([ENHANCEMENT]));
+    const { rerender } = render(ladder(ENHANCEMENT));
     await user.click(within(rowOf('Daxan')).getByRole('button', { name: /Daxan Test/ }));
     fireEvent.load(screen.getByTitle('Talents of Daxan Test on Wowhead'));
 
     // A point less in Flurry.
     const flurry = { ...ENHANCEMENT.talents[0], rank: 4 };
-    rerender(ladder([{ ...ENHANCEMENT, points: 24, talents: [flurry] }]));
+    rerender(ladder({ ...ENHANCEMENT, points: 24, talents: [flurry] }));
 
     expect(screen.getByRole('status')).toHaveTextContent('Loading the talents from Wowhead…');
+  });
+
+  it('starts on the active spec and switches to the other one under dual spec', async () => {
+    const user = userEvent.setup();
+    render(
+      <ForeverLadder
+        characters={[
+          character('Daxan', 40, {
+            characterClass: 'Shaman',
+            talentGroups: [inactive(RESTORATION), active(ENHANCEMENT)],
+          }),
+        ]}
+        cachedCharacters={[]}
+        pending={[]}
+      />,
+    );
+    await user.click(within(rowOf('Daxan')).getByRole('button', { name: /Daxan Test/ }));
+    const calc = () => screen.getByTitle('Talents of Daxan Test on Wowhead');
+
+    expect(screen.getByRole('button', { name: 'Enhancement · Active' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(calc()).toHaveAttribute('src', expect.stringMatching(/-00000000005$/));
+
+    await user.click(screen.getByRole('button', { name: 'Restoration' }));
+
+    expect(screen.getByRole('button', { name: 'Restoration' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(calc()).toHaveAttribute('src', expect.stringMatching(/--5$/));
+  });
+
+  it('has no spec toggle when the other spec has no points spent', async () => {
+    const user = userEvent.setup();
+    render(
+      <ForeverLadder
+        characters={[
+          character('Daxan', 22, {
+            characterClass: 'Shaman',
+            talentGroups: [active(ENHANCEMENT), inactive()],
+          }),
+        ]}
+        cachedCharacters={[]}
+        pending={[]}
+      />,
+    );
+    await user.click(within(rowOf('Daxan')).getByRole('button', { name: /Daxan Test/ }));
+
+    expect(screen.queryByRole('group', { name: 'Spec' })).not.toBeInTheDocument();
   });
 
   it("says so when the talents aren't in Wowhead's trees for the class", async () => {
     const user = userEvent.setup();
     render(
       <ForeverLadder
-        characters={[character('Daxan', 22, { characterClass: 'Warrior', talents: [ENHANCEMENT] })]}
+        characters={[
+          character('Daxan', 22, {
+            characterClass: 'Warrior',
+            talentGroups: [active(ENHANCEMENT)],
+          }),
+        ]}
         cachedCharacters={[]}
         pending={[]}
       />,
@@ -301,7 +390,7 @@ describe('ForeverLadder', () => {
     const user = userEvent.setup();
     render(
       <ForeverLadder
-        characters={[character('Daxan', 22, { items: null, talents: undefined })]}
+        characters={[character('Daxan', 22, { items: null, talentGroups: undefined })]}
         cachedCharacters={[]}
         pending={[]}
       />,

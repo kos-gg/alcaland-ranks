@@ -27,7 +27,7 @@ export const foreverCharacter = (
   lastLogin: '2026-11-05T20:00:00Z',
   alias: null,
   items: [],
-  talents: [],
+  talentGroups: [{ active: true, specializations: [] }],
   ...overrides,
 });
 
@@ -107,7 +107,7 @@ export async function mockForeverLadder(page: Page) {
               characterClass: 'Mage',
               ruleset: 'PvE',
               items: [BRAWLERS_HOOD],
-              talents: [ARCANE],
+              talentGroups: [{ active: true, specializations: [ARCANE] }],
             }),
           ],
         },
