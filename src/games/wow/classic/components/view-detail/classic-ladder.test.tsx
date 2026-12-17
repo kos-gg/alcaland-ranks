@@ -268,7 +268,8 @@ describe('ClassicLadder', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Compare two' }));
     await userEvent.click(screen.getByText('Yolo'));
-    expect(screen.queryByRole('button', { name: 'Compare' })).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('1 of 2 picked');
+    expect(screen.getByRole('button', { name: 'Compare' })).toBeDisabled();
     await userEvent.click(screen.getByText('Gond'));
     // Two at most: a third is not picked.
     await userEvent.click(screen.getByText('Brakk'));

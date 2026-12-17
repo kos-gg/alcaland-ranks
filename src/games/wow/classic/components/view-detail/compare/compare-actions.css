@@ -6,6 +6,20 @@
   margin-right: auto;
 }
 
+/* While picking, the bar says so in the mode's colour, so the ladder reads as waiting for a pick. */
+.compare-actions--picking {
+  padding: 0.25rem 0.25rem 0.25rem 0.875rem;
+  border: 1px solid var(--beacon-edge);
+  border-radius: var(--rad-md);
+  background: var(--beacon-soft);
+}
+
+/* As tall as the toolbar's other controls, bar and all, so the ladder doesn't jump. */
+.compare-actions--picking .compare-btn {
+  height: 1.75rem;
+  padding: 0 0.75rem;
+}
+
 .compare-btn {
   display: inline-flex;
   align-items: center;
@@ -21,10 +35,11 @@
   cursor: pointer;
   transition:
     background var(--motion-fast),
-    border-color var(--motion-fast);
+    border-color var(--motion-fast),
+    color var(--motion-fast);
 }
 
-.compare-btn:hover {
+.compare-btn:hover:not(:disabled) {
   border-color: var(--beacon-edge);
   background: var(--beacon-soft);
 }
@@ -39,20 +54,49 @@
   height: 1rem;
 }
 
+/* The way in, in the mode's colour like the ladder's own actions above. */
+.compare-btn--start {
+  border-color: var(--beacon-edge);
+  background: var(--beacon-soft);
+  color: var(--beacon);
+}
+
+.compare-btn--start:hover:not(:disabled) {
+  border-color: var(--beacon);
+  background: var(--beacon-hover);
+}
+
 .compare-btn--go,
-.compare-btn--go:hover {
+.compare-btn--go:hover:not(:disabled) {
   border-color: var(--beacon);
   background: var(--beacon);
   color: var(--panel);
 }
 
+.compare-btn--go:disabled {
+  border-color: var(--rule);
+  background: none;
+  color: var(--ink-4);
+  cursor: not-allowed;
+}
+
 .compare-hint {
   font-size: 0.8125rem;
-  color: var(--ink-3);
+  font-weight: 600;
+  color: var(--beacon);
+  white-space: nowrap;
 }
 
 @media (max-width: 640px) {
   .compare-actions {
     margin-right: 0;
+  }
+
+  .compare-actions--picking {
+    flex-wrap: wrap;
+  }
+
+  .compare-hint {
+    flex: 1;
   }
 }
