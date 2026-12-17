@@ -1,0 +1,99 @@
+/* --------------------------------------------------------------------------
+   League of Legends theme — Hextech, as in Riot's own client: a night-blue
+   void, gold for frames, titles and what is chosen, and blue-green for what
+   went well. Only redefines tokens from src/styles/app/theme.css.
+
+   Gold takes over from cyan as the interaction colour; the blue-green is the
+   game's own colour for a win, so --up carries it, and red a loss.
+   -------------------------------------------------------------------------- */
+
+@font-face {
+  font-family: 'Cinzel';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../../assets/fonts/cinzel-latin-700.woff2') format('woff2');
+}
+
+:root[data-game='lol'] {
+  color-scheme: dark;
+
+  /* Surfaces: the client's night blue */
+  --void: #010a13;
+  --void-lift: #091428;
+  --panel: #0a1428;
+  --panel-2: #0e1a2f;
+  --panel-3: #1e2328;
+  --rule: #1e2a38;
+  --rule-soft: rgba(30, 42, 56, 0.6);
+  /* Hextech gold, dimmed: the frame round a panel */
+  --frame: #463714;
+
+  /* Ink: the client's cream, then its greys */
+  --ink: #f0e6d2;
+  --ink-2: #a09b8c;
+  --ink-3: #85888c;
+  --ink-4: #50555b;
+
+  /* Interaction: Hextech gold */
+  --beacon: #c8aa6e;
+  --beacon-soft: rgba(200, 170, 110, 0.1);
+  --beacon-edge: rgba(200, 170, 110, 0.35);
+  --beacon-hover: rgba(200, 170, 110, 0.18);
+  --beacon-bright: #f0e6d2;
+
+  /* Semantic: a win and a loss, as the client colours them */
+  --up: #0ac8b9;
+  --down: #e84057;
+  --gold: #c8aa6e;
+
+  /* Type: the system sans everywhere; Cinzel, a free stand-in for the client's Beaufort, is for
+     titles only. */
+  --font-display: var(--font-ui);
+  --font-data: var(--font-ui);
+}
+
+/* index.html paints the page in the default's blue before the CSS loads: the void here is
+   darker, with the client's blue-green glow at the top. */
+:root[data-game='lol'] {
+  background: var(--void) !important;
+}
+
+:root[data-game='lol'] body {
+  background:
+    radial-gradient(ellipse 60% 420px at 50% -120px, rgba(10, 200, 185, 0.1), transparent 70%),
+    var(--void) !important;
+}
+
+/* Titles in Cinzel, cream fading into gold. */
+:root[data-game='lol'] :is(h1, .lol-title) {
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  background: linear-gradient(180deg, #f0e6d2 20%, #c8aa6e 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+:root[data-game='lol'] .header-view-title {
+  font-size: 2.5rem;
+  line-height: 1.15;
+}
+
+/* The ladder's actions in gold, as in WoW Forever: in grey they sink into the night blue. */
+:root[data-game='lol'] .header-button {
+  background: var(--beacon-soft);
+  border-color: var(--beacon-edge);
+  color: var(--beacon);
+}
+
+:root[data-game='lol'] .header-button:hover:not(:disabled) {
+  background: var(--beacon-hover);
+  border-color: var(--beacon);
+}
+
+:root[data-game='lol'] .header-button-info {
+  color: inherit;
+  opacity: 0.7;
+}
