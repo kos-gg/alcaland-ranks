@@ -19,6 +19,8 @@
   --ink: #eeebf8;
   --ink-2: #aaa5c6;
   --ink-3: #8f89b0;
+  /* As vivid as --up: the default's soft rose fades into the night. */
+  --down: #f0646a;
   --ink-4: #5f5980;
 
   /* Interaction */

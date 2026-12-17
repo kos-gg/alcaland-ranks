@@ -31,6 +31,8 @@
   --ink: #f3eee2; /* beige-200 */
   --ink-2: #b1997f; /* beige-400 */
   --ink-3: #82705b; /* beige-500 */
+  /* As vivid as --up: the default's soft rose fades into the leather. */
+  --down: #f0646a;
   --ink-4: #5f4d40; /* derived */
 
   /* Interaction */

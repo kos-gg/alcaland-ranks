@@ -500,9 +500,9 @@ describe('ForeverLadder', () => {
       />,
     );
 
-    expect(within(rowOf('Riser')).getByText('↑ 1')).toBeInTheDocument();
+    expect(within(rowOf('Riser')).getByText('▲1')).toBeInTheDocument();
     expect(within(rowOf('Riser')).getByText('+8')).toBeInTheDocument();
-    expect(within(rowOf('Faller')).getByText('↓ 1')).toBeInTheDocument();
+    expect(within(rowOf('Faller')).getByText('▼1')).toBeInTheDocument();
   });
 
   it('lists pending characters after the ladder, with their status instead of stats', () => {

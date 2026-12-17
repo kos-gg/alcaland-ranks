@@ -46,7 +46,7 @@ export function ForeverLadderRow({ position, entry }: Readonly<ForeverLadderRowP
             <span
               className={`forever-standing ${standingChange > 0 ? 'forever-standing--up' : 'forever-standing--down'}`}
             >
-              {standingChange > 0 ? `↑ ${standingChange}` : `↓ ${-standingChange}`}
+              {standingChange > 0 ? `▲${standingChange}` : `▼${-standingChange}`}
             </span>
           )}
         </span>

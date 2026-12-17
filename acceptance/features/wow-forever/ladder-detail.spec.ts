@@ -20,10 +20,10 @@ test.describe('WoW Forever ladder detail', () => {
     await expect(rows.nth(0)).toContainText('Daxan Windfury');
     await expect(rows.nth(0)).toContainText('<TSALAB>');
     await expect(rows.nth(0)).toContainText('PvE');
-    await expect(rows.nth(0)).toContainText('↑ 1');
+    await expect(rows.nth(0)).toContainText('▲1');
     await expect(rows.nth(0)).toContainText('+12');
     await expect(rows.nth(1)).toContainText('Siempre Tarde');
-    await expect(rows.nth(1)).toContainText('↓ 1');
+    await expect(rows.nth(1)).toContainText('▼1');
     await expect(rows.nth(1)).not.toContainText('<');
   });
 

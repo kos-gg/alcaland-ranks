@@ -126,7 +126,8 @@
 }
 
 .ladder-position-change {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
+  font-weight: 700;
   line-height: 1.2;
   white-space: nowrap;
 }
