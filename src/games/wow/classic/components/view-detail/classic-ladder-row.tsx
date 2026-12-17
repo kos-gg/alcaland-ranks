@@ -24,11 +24,18 @@ const timeSince = (lastLogin: string) => {
 interface ClassicLadderRowProps {
   position: number;
   entry: LadderEntry;
+  /** False for a row to look at only, like the landing's example: it opens no panel. */
+  expandable: boolean;
   /** While two characters are being picked to compare: whether this is one, and how to pick it. */
   selection: { selected: boolean; onToggle: () => void } | null;
 }
 
-export function ClassicLadderRow({ position, entry, selection }: Readonly<ClassicLadderRowProps>) {
+export function ClassicLadderRow({
+  position,
+  entry,
+  expandable,
+  selection,
+}: Readonly<ClassicLadderRowProps>) {
   const { character, standingChange, levelGain } = entry;
   const [open, setOpen] = useState(false);
   const panelId = useId();
@@ -44,7 +51,14 @@ export function ClassicLadderRow({ position, entry, selection }: Readonly<Classi
         data-dead={character.isDead}
         data-selected={!!selection?.selected}
         style={{ '--class-color': CLASS_TEXT_COLORS[classSlug] } as CSSProperties}
-        onClick={selection ? selection.onToggle : () => setOpen((wasOpen) => !wasOpen)}
+        data-expandable={expandable}
+        onClick={
+          selection
+            ? selection.onToggle
+            : expandable
+              ? () => setOpen((wasOpen) => !wasOpen)
+              : undefined
+        }
       >
         {/* Places moved under the place, as on the other games' ladders. */}
         <td className="classic-cell-position num">
@@ -107,14 +121,16 @@ export function ClassicLadderRow({ position, entry, selection }: Readonly<Classi
               )}
             </button>
           ) : (
-            <button
-              type="button"
-              aria-label={`Details of ${character.name}`}
-              aria-expanded={open}
-              aria-controls={panelId}
-            >
-              <ChevronDown aria-hidden={true} />
-            </button>
+            expandable && (
+              <button
+                type="button"
+                aria-label={`Details of ${character.name}`}
+                aria-expanded={open}
+                aria-controls={panelId}
+              >
+                <ChevronDown aria-hidden={true} />
+              </button>
+            )
           )}
         </td>
       </tr>

@@ -5,12 +5,18 @@ import '@/games/wow/components/create-mode-toggle.css';
 interface ClassicModeToggleProps {
   mode: ClassicMode;
   onSelect: (mode: ClassicMode) => void;
+  /** What the group is called by a screen reader. */
+  label?: string;
 }
 
-/** Which WoW Classic a new ladder follows. It can't be changed later. */
-export function ClassicModeToggle({ mode, onSelect }: Readonly<ClassicModeToggleProps>) {
+/** Which WoW Classic: the one a new ladder follows, or the landing's example shows. */
+export function ClassicModeToggle({
+  mode,
+  onSelect,
+  label = 'Game mode',
+}: Readonly<ClassicModeToggleProps>) {
   return (
-    <div className="create-mode-toggle" role="group" aria-label="Game mode">
+    <div className="create-mode-toggle" role="group" aria-label={label}>
       {VANILLA_MODES.map(({ value, label }) => (
         <button
           key={value}

@@ -32,7 +32,11 @@
   transition: background var(--motion-fast);
 }
 
-.classic-row:hover {
+.classic-row[data-expandable='false'] {
+  cursor: default;
+}
+
+.classic-row[data-expandable='true']:hover {
   background: var(--panel-2);
 }
 

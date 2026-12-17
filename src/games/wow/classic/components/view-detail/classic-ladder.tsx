@@ -38,12 +38,15 @@ interface ClassicLadderProps {
   characters: ClassicCharacter[];
   cachedCharacters: ClassicCharacter[];
   pending: PendingEntity<CharacterRef>[];
+  /** False for a ladder to look at only: its rows open no panel, and nothing is compared. */
+  expandable?: boolean;
 }
 
 export function ClassicLadder({
   characters,
   cachedCharacters,
   pending,
+  expandable = true,
 }: Readonly<ClassicLadderProps>) {
   const entries = useMemo(
     () => buildLadder(characters, cachedCharacters),
@@ -116,7 +119,7 @@ export function ClassicLadder({
             : null
         }
       >
-        {characters.length > 1 && <CompareActions comparison={comparison} />}
+        {expandable && characters.length > 1 && <CompareActions comparison={comparison} />}
         <IconFilter
           label="Class"
           options={VANILLA_CLASSES}
@@ -167,6 +170,7 @@ export function ClassicLadder({
               key={entry.character.id}
               position={position}
               entry={entry}
+              expandable={expandable}
               selection={
                 comparison.isPicking
                   ? {

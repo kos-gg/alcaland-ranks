@@ -1,5 +1,8 @@
 import logo from '@/games/wow/classic/assets/logo.webp';
+import { useAppSelector } from '@/app/hooks.ts';
+import { selectIsAuthenticated } from '@/app/authSlice.ts';
 import { ViewsPage } from '@/features/views/components/views-page/views-page.tsx';
+import { ClassicIntro } from './classic-intro.tsx';
 import { CreateClassicView } from './create-classic-view.tsx';
 
 const CLASSIC_COPY = {
@@ -13,6 +16,10 @@ const CLASSIC_COPY = {
 };
 
 export function ClassicLanding() {
+  const isAuthenticated = useAppSelector(selectIsAuthenticated);
+
+  if (!isAuthenticated) return <ClassicIntro />;
+
   return (
     <ViewsPage
       mark={logo}
