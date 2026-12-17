@@ -1,5 +1,4 @@
 import { ForeverCharacter } from '@/games/wow/forever/api/forever-types.ts';
-import { DRUID, ExampleDetails, HUNTER, MAGE, SHAMAN, WARRIOR } from './example-details.ts';
 
 const HOUR = 60 * 60 * 1000;
 
@@ -14,10 +13,9 @@ interface ExampleCharacter {
   equippedItemLevel: number;
   /** When they last played. */
   hoursAgo: number;
-  details: ExampleDetails;
 }
 
-const character = ({ hoursAgo, details, ...rest }: ExampleCharacter): ForeverCharacter => ({
+const character = ({ hoursAgo, ...rest }: ExampleCharacter): ForeverCharacter => ({
   type: 'wow_forever',
   id: 0,
   region: 'eu',
@@ -28,14 +26,9 @@ const character = ({ hoursAgo, details, ...rest }: ExampleCharacter): ForeverCha
   lastLogin: new Date(Date.now() - hoursAgo * HOUR).toISOString(),
   alias: null,
   ...rest,
-  ...details,
 });
 
-/**
- * A made-up leveling group, as the ladder's data sends it. The names are made up; the gear,
- * talents, stats and professions are real Forever characters', so what opens is what a
- * ladder shows.
- */
+/** A made-up leveling group, with only what the ladder's rows show: nothing to open. */
 export const EXAMPLE_CHARACTERS: ForeverCharacter[] = [
   character({
     name: 'Draka',
@@ -47,7 +40,6 @@ export const EXAMPLE_CHARACTERS: ForeverCharacter[] = [
     experience: 0,
     equippedItemLevel: 62,
     hoursAgo: 1,
-    details: WARRIOR,
   }),
   character({
     name: 'Velkan',
@@ -59,7 +51,6 @@ export const EXAMPLE_CHARACTERS: ForeverCharacter[] = [
     experience: 0,
     equippedItemLevel: 61,
     hoursAgo: 3,
-    details: SHAMAN,
   }),
   character({
     name: 'Rasha',
@@ -71,7 +62,6 @@ export const EXAMPLE_CHARACTERS: ForeverCharacter[] = [
     experience: 0,
     equippedItemLevel: 60,
     hoursAgo: 2,
-    details: HUNTER,
   }),
   character({
     name: 'Lunaria',
@@ -83,7 +73,6 @@ export const EXAMPLE_CHARACTERS: ForeverCharacter[] = [
     experience: 0,
     equippedItemLevel: 55,
     hoursAgo: 5,
-    details: DRUID,
   }),
   character({
     name: 'Mordel',
@@ -95,7 +84,6 @@ export const EXAMPLE_CHARACTERS: ForeverCharacter[] = [
     experience: 14660,
     equippedItemLevel: 30,
     hoursAgo: 1,
-    details: MAGE,
   }),
 ];
 

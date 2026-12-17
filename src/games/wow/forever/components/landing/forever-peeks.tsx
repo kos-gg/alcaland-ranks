@@ -3,22 +3,13 @@ import { CharacterStats } from '@/games/wow/forever/components/view-detail/chara
 import { Professions } from '@/games/wow/forever/components/view-detail/character-panel/professions.tsx';
 import shamanTalents from '@/games/wow/forever/assets/landing/shaman-talents.webp';
 import { EXAMPLE_CHARACTERS } from './example-characters.ts';
+import { HUNTER_PROFESSIONS, WARRIOR_GEAR, WARRIOR_STATS } from './peek-data.ts';
 import './forever-peeks.css';
 
 const byName = (name: string) => EXAMPLE_CHARACTERS.find((c) => c.name === name)!;
 
-const WARRIOR = byName('Draka');
-const HUNTER = byName('Rasha');
-const GEAR_SLOTS = [
-  'Head',
-  'Shoulders',
-  'Chest',
-  'Hands',
-  'Feet',
-  'Ring 2',
-  'Main Hand',
-  'Off Hand',
-];
+const WARRIOR = { ...byName('Draka'), items: WARRIOR_GEAR, stats: WARRIOR_STATS };
+const HUNTER = { ...byName('Rasha'), professions: HUNTER_PROFESSIONS };
 
 /** A glimpse of what opens under a character: the app's own pieces, on the example group. */
 export function ForeverPeeks() {
@@ -42,12 +33,8 @@ export function ForeverPeeks() {
             game.
           </p>
           <div className="forever-peek-gear">
-            {GEAR_SLOTS.map((slot) => (
-              <ItemSlot
-                key={slot}
-                slot={slot}
-                item={WARRIOR.items?.find((item) => item.slot === slot)}
-              />
+            {WARRIOR_GEAR.map((item) => (
+              <ItemSlot key={item.slot} slot={item.slot} item={item} />
             ))}
           </div>
         </article>

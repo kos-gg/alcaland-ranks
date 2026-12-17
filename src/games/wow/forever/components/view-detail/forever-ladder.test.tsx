@@ -456,6 +456,19 @@ describe('ForeverLadder', () => {
     expect(screen.getByTitle('Gained last 24h')).toHaveTextContent('+6');
   });
 
+  it('opens nothing from a ladder to look at only', () => {
+    render(
+      <ForeverLadder
+        characters={[character('Daxan', 22, { stats: WARRIOR_STATS })]}
+        cachedCharacters={[]}
+        pending={[]}
+        expandable={false}
+      />,
+    );
+
+    expect(within(rowOf('Daxan')).queryByRole('button')).not.toBeInTheDocument();
+  });
+
   it('shows no experience bar for a character at max level', () => {
     render(
       <ForeverLadder characters={[character('Daxan', 60)]} cachedCharacters={[]} pending={[]} />,

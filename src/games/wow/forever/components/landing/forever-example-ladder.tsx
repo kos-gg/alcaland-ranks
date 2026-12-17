@@ -2,7 +2,7 @@ import { ForeverLadder } from '@/games/wow/forever/components/view-detail/foreve
 import { EXAMPLE_CHARACTERS, EXAMPLE_SNAPSHOT } from './example-characters.ts';
 import './forever-example-ladder.css';
 
-/** The real ladder, on a made-up leveling group, so a visitor sees what they would get. */
+/** The real ladder, on a made-up leveling group, to look at: its rows open nothing. */
 export function ForeverExampleLadder() {
   return (
     <figure className="forever-example" aria-labelledby="forever-example-name">
@@ -16,6 +16,7 @@ export function ForeverExampleLadder() {
         characters={EXAMPLE_CHARACTERS}
         cachedCharacters={EXAMPLE_SNAPSHOT}
         pending={[]}
+        expandable={false}
       />
     </figure>
   );

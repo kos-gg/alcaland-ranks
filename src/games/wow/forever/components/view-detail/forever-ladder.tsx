@@ -36,12 +36,15 @@ interface ForeverLadderProps {
   characters: ForeverCharacter[];
   cachedCharacters: ForeverCharacter[];
   pending: PendingEntity<CharacterRef>[];
+  /** False for a ladder to look at only: its rows open no panel. */
+  expandable?: boolean;
 }
 
 export function ForeverLadder({
   characters,
   cachedCharacters,
   pending,
+  expandable = true,
 }: Readonly<ForeverLadderProps>) {
   const entries = useMemo(
     () => buildLadder(characters, cachedCharacters),
@@ -143,7 +146,12 @@ export function ForeverLadder({
       </div>
       <ol className="forever-ladder-rows">
         {pageItems.map(({ entry, position }) => (
-          <ForeverLadderRow key={characterKey(entry.character)} position={position} entry={entry} />
+          <ForeverLadderRow
+            key={characterKey(entry.character)}
+            position={position}
+            entry={entry}
+            expandable={expandable}
+          />
         ))}
         {visiblePending.map(({ entity, status }) => (
           <ForeverPendingRow key={characterKey(entity)} character={entity} status={status} />
