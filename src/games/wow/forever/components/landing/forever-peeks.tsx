@@ -1,9 +1,10 @@
 import { ItemSlot } from '@/games/wow/components/character-panel/item-slot.tsx';
 import { CharacterStats } from '@/games/wow/forever/components/view-detail/character-panel/character-stats.tsx';
 import { Professions } from '@/games/wow/forever/components/view-detail/character-panel/professions.tsx';
-import shamanTalents from '@/games/wow/forever/assets/landing/shaman-talents.webp';
+import shamanTalents from '@/games/wow/assets/landing/shaman-talents.webp';
 import { EXAMPLE_CHARACTERS } from './example-characters.ts';
-import { HUNTER_PROFESSIONS, WARRIOR_GEAR, WARRIOR_STATS } from './peek-data.ts';
+import { WARRIOR_GEAR, WARRIOR_STATS } from '@/games/wow/landing/example-warrior.ts';
+import { HUNTER_PROFESSIONS } from './peek-data.ts';
 import './forever-peeks.css';
 
 const byName = (name: string) => EXAMPLE_CHARACTERS.find((c) => c.name === name)!;
