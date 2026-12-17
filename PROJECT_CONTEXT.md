@@ -108,7 +108,7 @@ A game's URL slug and the name the backend expects in `?game=` can differ
 - Per-game themes are opt-in. `GameLayout` sets `<html data-game="<slug>">`, and a game
   that wants its own look adds a `<slug>-theme.css` in its folder with a
   `:root[data-game='<slug>']` block redefining only the tokens it changes, imported in
-  `src/styles/index.css`. Games without one use the default (League of Legends). WoW Retail
+  `src/styles/index.css`. Games without one use the default; today every game has one. WoW Retail
   has one (Midnight: a violet-black ground, violet instead of cyan as `--beacon`, and the
   Sunwell's pale gold as `--gold`), WoW Forever has one
   (leather and parchment, gold instead of cyan as `--beacon`, and two type families only:
@@ -116,7 +116,10 @@ A game's URL slug and the name the backend expects in `?game=` can differ
   numbers included), and WoW Classic one per mode: Hardcore's ash and embers, the default, and
   Era's parchment, set by `data-classic-mode='era'` on `<html>` (`useClassicModeTheme`, from the
   ladder's page and the signed-out landing's example). Era is the only light one, so shared
-  components must take every colour from a token.
+  components must take every colour from a token. League of Legends is Hextech, as Riot's
+  client: night blue, gold as `--beacon` and for frames (`--frame`), the client's blue-green
+  and red as `--up` and `--down` (a win and a loss), and Cinzel as `--font-title` for titles
+  only. Tier colours come from `data-tier` (`lol/components/shared/tier-colors.css`).
   It is on `<html>`, not a wrapper div, so the theme reaches Radix dialogs portalled into
   `<body>`.
 - `src/shared/api/httpClient.ts` — two request tiers:
