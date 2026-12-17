@@ -40,25 +40,26 @@
 }
 
 .stat-line dd {
+  font-weight: 600;
   color: var(--stat-color, var(--ink));
 }
 
 /* As a stats addon colours the game's pane: each group's numbers in its own colour, so the
    eye finds the group before reading the number, and each resistance in its school's. */
 .stat-group--core {
-  --stat-color: #84c97c;
+  --stat-color: #45e04a;
 }
 
 .stat-group--offensive {
-  --stat-color: #e88a5c;
+  --stat-color: #ff6a3d;
 }
 
 .stat-group--defensive {
-  --stat-color: #9fb1c8;
+  --stat-color: #b4ccef;
 }
 
 .stat-group--resources {
-  --stat-color: #72a9e4;
+  --stat-color: #4aa8ff;
 }
 
 .stat-group--resistances {
@@ -66,23 +67,23 @@
 }
 
 .stat-line--arcane {
-  --stat-color: #e08ad9;
+  --stat-color: #ff7cf2;
 }
 
 .stat-line--fire {
-  --stat-color: #ee8d42;
+  --stat-color: #ff8a1c;
 }
 
 .stat-line--nature {
-  --stat-color: #84cf6d;
+  --stat-color: #4ee04e;
 }
 
 .stat-line--frost {
-  --stat-color: #82cde8;
+  --stat-color: #5fdcff;
 }
 
 .stat-line--shadow {
-  --stat-color: #a491ea;
+  --stat-color: #a68aff;
 }
 
 .stat-group--resistances {
