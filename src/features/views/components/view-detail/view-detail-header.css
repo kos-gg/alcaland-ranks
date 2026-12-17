@@ -48,6 +48,14 @@
   min-width: 0;
 }
 
+.header-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.875rem;
+  min-width: 0;
+}
+
 .header-view-title {
   font-family: var(--font-display);
   font-size: 3rem;

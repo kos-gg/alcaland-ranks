@@ -133,6 +133,23 @@
   font-size: 3rem;
 }
 
+/* The ladder's actions in the mode's colour, as in WoW Forever: in grey they sink into the page. */
+:root[data-game='wow-classic'] .header-button {
+  background: var(--beacon-soft);
+  border-color: var(--beacon-edge);
+  color: var(--beacon);
+}
+
+:root[data-game='wow-classic'] .header-button:hover:not(:disabled) {
+  background: var(--beacon-hover);
+  border-color: var(--beacon);
+}
+
+:root[data-game='wow-classic'] .header-button-info {
+  color: inherit;
+  opacity: 0.7;
+}
+
 /* On parchment: a dark veil and white fields to tell a dialog apart. */
 :root[data-game='wow-classic'][data-classic-mode='era'] .dialog-overlay {
   background: rgba(42, 28, 14, 0.55);

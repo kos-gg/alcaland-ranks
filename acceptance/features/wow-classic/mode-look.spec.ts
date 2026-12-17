@@ -40,4 +40,27 @@ test.describe("WoW Classic: a ladder wears its mode's look", () => {
     await expect(page.getByText('Yolo')).toBeVisible();
     await expect(page.locator('html')).not.toHaveAttribute('data-classic-mode');
   });
+
+  test('the header says the mode, how many reached level 60 and how many have died', async ({
+    page,
+  }) => {
+    await mockLadderBackend<ClassicCharacter, ClassicEntity>(page, {
+      game: 'WOW_CLASSIC',
+      ladders: [ladder('WOW_CLASSIC', VALID_VIEW_ID, 'One Life')],
+      members: [
+        classicCharacter('Yolo', 60, { id: 1 }),
+        classicCharacter('Brakk', 14, { id: 2, isDead: true }),
+        classicCharacter('Mirel', 31, { id: 3 }),
+      ],
+      extraArguments: { type: 'wow_classic', mode: 'ERA_HARDCORE', isGuild: false },
+    });
+
+    await page.goto(`/wow-classic/${VALID_VIEW_ID}`);
+
+    const header = page.locator('header', { has: page.getByRole('heading', { name: 'One Life' }) });
+    await expect(header).toContainText('Hardcore');
+    await expect(header).toContainText('3 characters');
+    await expect(header).toContainText('1 at level 60');
+    await expect(header).toContainText('1 dead');
+  });
 });

@@ -14,6 +14,8 @@ import './view-detail-header.css';
 interface ViewDetailHeaderProps {
   viewId: string | undefined;
   title: string;
+  /** What the game marks the ladder with beside its name, such as WoW Classic's mode. */
+  titleBadge?: ReactNode;
   /** What the game says about the ladder under its name: its season, how many it follows. */
   meta?: ReactNode;
   /** Sync, in the header; a game that shows it with its ladder leaves it out. */
@@ -39,6 +41,7 @@ const ownersText = (owners: string[], username: string | null) => {
 export function ViewDetailHeader({
   viewId,
   title,
+  titleBadge,
   meta,
   sync,
   isSyncBlocked = false,
@@ -62,7 +65,10 @@ export function ViewDetailHeader({
 
       <div className="header-main">
         <div className="header-titles">
-          <h1 className="header-view-title">{title}</h1>
+          <div className="header-title-row">
+            <h1 className="header-view-title">{title}</h1>
+            {titleBadge}
+          </div>
           <div className="header-meta">
             {meta}
             {view && view.owners.length > 0 && (
