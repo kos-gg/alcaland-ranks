@@ -1,0 +1,20 @@
+/* Following's shape, in each mode's own colour: embers for Hardcore, o7gg's blue for Era. */
+.classic-mode-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.classic-mode-tag[data-mode='ERA_HARDCORE'] {
+  color: var(--death);
+}
+
+.classic-mode-tag[data-mode='ERA'] {
+  color: #6b93ff;
+}
+
+.classic-mode-tag-icon {
+  width: 0.75rem;
+  height: 0.75rem;
+  stroke-width: 2.4;
+}

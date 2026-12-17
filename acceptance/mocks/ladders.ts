@@ -176,7 +176,7 @@ export async function mockLadderBackend<M, E>(
       return reply(route, { id: 'op-accept', type: 'VIEW_OWNER_TO_BE_JOINED', resourceId: VALID_VIEW_ID });
     }
     if (path === `/views/${VALID_VIEW_ID}/follow`) {
-      backend.followed = method === 'PUT' ? [{ ...ladder(game), owners: ['sanxei'] }] : [];
+      backend.followed = method === 'PUT' ? [{ ...ladder(game), owners: ['sanxei'], extraArguments }] : [];
       return route.fulfill({ status: 204 });
     }
     if (path === `/views/${VALID_VIEW_ID}/data`) {

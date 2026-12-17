@@ -63,4 +63,30 @@ test.describe("WoW Classic: a ladder wears its mode's look", () => {
     await expect(header).toContainText('1 at level 60');
     await expect(header).toContainText('1 dead');
   });
+
+  test('the list says the mode of each ladder, of its own and of those followed', async ({
+    page,
+  }) => {
+    const backend = await mockLadderBackend<ClassicCharacter, ClassicEntity>(page, {
+      game: 'WOW_CLASSIC',
+      ladders: [
+        {
+          ...ladder('WOW_CLASSIC', 'own-ladder', 'One Life'),
+          extraArguments: { type: 'wow_classic', mode: 'ERA_HARDCORE', isGuild: false },
+        },
+      ],
+    });
+    backend.followed = [
+      {
+        ...ladder('WOW_CLASSIC', 'followed-ladder', 'Old Roads'),
+        owners: ['sanxei'],
+        extraArguments: { type: 'wow_classic', mode: 'ERA', isGuild: false },
+      },
+    ];
+
+    await page.goto('/wow-classic');
+
+    await expect(page.getByRole('button', { name: 'One Life Hardcore testuser' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Old Roads Following Era sanxei' })).toBeVisible();
+  });
 });

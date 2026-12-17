@@ -9,10 +9,12 @@ import {
   Loader2,
   Trash2,
 } from 'lucide-react';
+import { ReactNode } from 'react';
 import './views-list.css';
 import { useAppSelector } from '@/app/hooks.ts';
 import { selectUsername } from '@/app/authSlice.ts';
 import { isShared, View } from '@/features/views/model/view.ts';
+import { SimpleView } from '@/features/views/api/view-types.ts';
 import { Pager, Pagination } from '@/features/views/components/shared/pager.tsx';
 import { useToast } from '@/shared/components/toaster/toast.ts';
 
@@ -35,6 +37,8 @@ interface ViewsListProps {
   onDeleteView: (viewId: string) => void;
   onUnfollow: (viewId: string) => void;
   pagination: Pagination;
+  /** What the game marks a ladder with beside its name. */
+  tagOf?: (view: SimpleView) => ReactNode;
 }
 
 export function ViewsList({
@@ -48,6 +52,7 @@ export function ViewsList({
   onDeleteView,
   onUnfollow,
   pagination,
+  tagOf,
 }: Readonly<ViewsListProps>) {
   const username = useAppSelector(selectUsername);
   const { showInfo } = useToast();
@@ -126,6 +131,7 @@ export function ViewsList({
                 <div className="view-row-heading">
                   <h3 className="view-row-title">{view.simpleView.name}</h3>
                   {view.isFollowed && <span className="view-row-tag">Following</span>}
+                  {tagOf?.(view.simpleView)}
                 </div>
 
                 {isPending && <p className="view-row-description">Synchronizing with server...</p>}

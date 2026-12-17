@@ -1,4 +1,4 @@
-import { ComponentType, useEffect, useState } from 'react';
+import { ComponentType, ReactNode, useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { fetchCurrentOwners, viewKeys } from '@/features/views/api/viewQueries.ts';
@@ -11,7 +11,7 @@ import { ApiError } from '@/shared/api/ApiError.ts';
 import { useToast } from '@/shared/components/toaster/toast.ts';
 import { useFollowedViews } from '@/features/views/hooks/useFollowedViews.ts';
 import { isShared, View, withFollowed } from '@/features/views/model/view.ts';
-import { ViewResponse } from '@/features/views/api/view-types.ts';
+import { SimpleView, ViewResponse } from '@/features/views/api/view-types.ts';
 import { LeaveLadderDialog } from '@/features/views/components/shared/leave-ladder-dialog.tsx';
 import { LadderListCopy, ViewsList } from './views-list.tsx';
 import './views-page.css';
@@ -27,9 +27,18 @@ interface ViewsPageProps {
   subtitle?: { label: string; value: string };
   copy: LadderListCopy;
   CreateDialog: ComponentType<CreateDialogProps>;
+  /** What the game marks a ladder with beside its name in the list, such as WoW Classic's mode. */
+  tagOf?: (view: SimpleView) => ReactNode;
 }
 
-export function ViewsPage({ mark, title, subtitle, copy, CreateDialog }: Readonly<ViewsPageProps>) {
+export function ViewsPage({
+  mark,
+  title,
+  subtitle,
+  copy,
+  CreateDialog,
+  tagOf,
+}: Readonly<ViewsPageProps>) {
   const navigate = useNavigate();
   const location = useLocation();
   const game = useGame();
@@ -153,6 +162,7 @@ export function ViewsPage({ mark, title, subtitle, copy, CreateDialog }: Readonl
           views={views}
           isAuthenticated={isAuthenticated}
           copy={copy}
+          tagOf={tagOf}
           isLoadingViews={isLoadingViews}
           deletingViewId={deletingViewId}
           onViewClick={handleViewClick}

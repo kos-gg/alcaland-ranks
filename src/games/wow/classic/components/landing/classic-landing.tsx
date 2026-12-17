@@ -4,6 +4,7 @@ import { selectIsAuthenticated } from '@/app/authSlice.ts';
 import { ViewsPage } from '@/features/views/components/views-page/views-page.tsx';
 import { ClassicIntro } from './classic-intro.tsx';
 import { CreateClassicView } from './create-classic-view.tsx';
+import { ModeTag } from './mode-tag.tsx';
 
 const CLASSIC_COPY = {
   members: 'Characters',
@@ -26,6 +27,7 @@ export function ClassicLanding() {
       title="Classic ladder tracker"
       copy={CLASSIC_COPY}
       CreateDialog={CreateClassicView}
+      tagOf={(view) => <ModeTag view={view} />}
     />
   );
 }
