@@ -1,4 +1,4 @@
-import { ClassicMode } from '@/features/views/api/view-types.ts';
+import { ClassicMode } from '@/games/wow/classic/api/classic-types.ts';
 import { ItemSlot } from '@/games/wow/components/character-panel/item-slot.tsx';
 import { compareStats } from '@/games/wow/classic/model/compare.ts';
 import { CharacterStats } from '@/games/wow/classic/components/view-detail/character-panel/character-stats.tsx';

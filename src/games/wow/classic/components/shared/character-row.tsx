@@ -1,4 +1,4 @@
-import { ClassicMode } from '@/features/views/api/view-types.ts';
+import { ClassicMode } from '@/games/wow/classic/api/classic-types.ts';
 import { CheckStatus } from '@/features/views/components/shared/verification-badge.tsx';
 import { EntityRowActions } from '@/features/views/components/shared/entity-row-actions.tsx';
 import { RealmSelect } from '@/games/wow/components/realm-select.tsx';

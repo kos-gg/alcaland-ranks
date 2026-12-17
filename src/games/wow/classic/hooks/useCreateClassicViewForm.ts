@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { View } from '@/features/views/model/view.ts';
-import { ClassicMode } from '@/features/views/api/view-types.ts';
+import { ClassicMode } from '@/games/wow/classic/api/classic-types.ts';
 import { useCreateWowLadder } from '@/games/wow/hooks/useCreateWowLadder.ts';
 import {
   formatCharacterName,

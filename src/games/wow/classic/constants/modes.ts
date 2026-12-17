@@ -1,5 +1,5 @@
 import { Infinity as InfinityIcon, LucideIcon, Skull } from 'lucide-react';
-import { ClassicMode } from '@/features/views/api/view-types.ts';
+import { ClassicMode } from '@/games/wow/classic/api/classic-types.ts';
 
 /**
  * The modes a ladder can be created for: the vanilla ones, whose talents Wowhead can show.

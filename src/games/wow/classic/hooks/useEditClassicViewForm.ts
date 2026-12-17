@@ -1,4 +1,4 @@
-import { ClassicMode } from '@/features/views/api/view-types.ts';
+import { ClassicMode } from '@/games/wow/classic/api/classic-types.ts';
 import { useEditEntitiesForm } from '@/features/views/hooks/useEditEntitiesForm.ts';
 import {
   CharacterRef,

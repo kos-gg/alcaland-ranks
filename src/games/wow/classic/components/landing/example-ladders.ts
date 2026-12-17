@@ -1,4 +1,4 @@
-import { ClassicMode } from '@/features/views/api/view-types.ts';
+import { ClassicMode } from '@/games/wow/classic/api/classic-types.ts';
 import { ClassicCharacter } from '@/games/wow/classic/api/classic-types.ts';
 import { WARRIOR_GEAR, WARRIOR_STATS } from '@/games/wow/landing/example-warrior.ts';
 

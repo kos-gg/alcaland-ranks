@@ -1,10 +1,10 @@
 import { checkEntity, checkGuild } from '@/features/views/api/entityApi.ts';
+import { GuildVerifyResult, VerifyResult, ViewGroup } from '@/features/views/api/view-types.ts';
 import {
+  ClassicGroup,
   ClassicMode,
-  GuildVerifyResult,
-  VerifyResult,
-  ViewGroup,
-} from '@/features/views/api/view-types.ts';
+  ClassicSettings,
+} from '@/games/wow/classic/api/classic-types.ts';
 import { NewLadder } from '@/features/views/api/viewApi.ts';
 import { CharacterRef, characterKey } from '@/games/wow/classic/model/character.ts';
 
@@ -40,13 +40,13 @@ export const verifyGuild = (
 
 /** The ladder to ask for to join the one a guild already has, in the guild's mode. */
 export const toGuildLadder = (group: ViewGroup, ladderName: string): NewLadder => {
-  const { type, name, region, realm } = group;
   // A Classic guild always comes with the mode it plays.
-  const mode = group.mode!;
+  const { type, name, region, realm, mode } = group as ClassicGroup;
+  const settings: ClassicSettings = { type: 'wow_classic', mode, isGuild: true };
   return {
     name: ladderName,
     entities: [{ type, name, region, realm, mode }],
     game: 'WOW_CLASSIC',
-    extraArguments: { type: 'wow_classic', mode, isGuild: true },
+    extraArguments: settings,
   };
 };

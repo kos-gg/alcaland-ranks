@@ -1,4 +1,4 @@
-import { ClassicMode } from '@/features/views/api/view-types.ts';
+import { ClassicMode } from '@/games/wow/classic/api/classic-types.ts';
 import { VANILLA_MODES } from '@/games/wow/classic/constants/modes.ts';
 import '@/games/wow/components/create-mode-toggle.css';
 

@@ -1,4 +1,4 @@
-import { ClassicMode } from '@/features/views/api/view-types.ts';
+import { ClassicMode } from '@/games/wow/classic/api/classic-types.ts';
 import { ClassicLadder } from '@/games/wow/classic/components/view-detail/classic-ladder.tsx';
 import { ModeBadge } from '@/games/wow/classic/components/view-detail/mode-badge.tsx';
 import { ClassicModeToggle } from './classic-mode-toggle.tsx';

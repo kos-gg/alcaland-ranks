@@ -1,4 +1,4 @@
-import { ClassicMode } from '@/features/views/api/view-types.ts';
+import { ClassicMode } from '@/games/wow/classic/api/classic-types.ts';
 import { FormDialog } from '@/features/views/components/shared/form-dialog.tsx';
 import { EntityRowsList } from '@/features/views/components/shared/entity-rows-list.tsx';
 import { EditMembersList } from '@/features/views/components/shared/edit-members-list.tsx';

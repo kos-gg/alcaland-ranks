@@ -1,5 +1,5 @@
 import { useLayoutEffect } from 'react';
-import { ClassicMode } from '@/features/views/api/view-types.ts';
+import { ClassicMode } from '@/games/wow/classic/api/classic-types.ts';
 
 /**
  * Dresses the page in the look of a ladder's mode. Hardcore's is the game's own, so only Era

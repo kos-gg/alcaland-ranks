@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import logo from '@/games/wow/classic/assets/logo.webp';
-import { ClassicMode } from '@/features/views/api/view-types.ts';
+import { ClassicMode } from '@/games/wow/classic/api/classic-types.ts';
 import { GameIntro } from '@/features/views/components/game-intro/game-intro.tsx';
 import { useClassicModeTheme } from '@/games/wow/classic/hooks/useClassicModeTheme.ts';
 import { ClassicExampleLadder } from './classic-example-ladder.tsx';

@@ -1,29 +1,24 @@
-/** The WoW Classic a ladder follows. Each has its own realms and characters. */
-export type ClassicMode = 'ERA' | 'ERA_HARDCORE' | 'ANNIVERSARY';
-
-export interface WowExtraArguments {
-  type: 'wow';
+/**
+ * What a game keeps with a ladder of its own, sent and read back as is. Shared code only reads
+ * whether it is a guild's; each game reads the rest, by its `type`.
+ */
+export interface ViewExtraArguments {
+  type: string;
   isGuild: boolean;
+  [setting: string]: unknown;
 }
-
-export interface WowClassicExtraArguments {
-  type: 'wow_classic';
-  mode: ClassicMode;
-  isGuild: boolean;
-}
-
-export type ViewExtraArguments = WowExtraArguments | WowClassicExtraArguments;
 
 /** The guild a ladder follows, named as a new ladder of it would be. */
 export interface ViewGroup {
-  type: 'wow' | 'wow_forever';
+  /** The entity type a new ladder of it is asked for with. */
+  type: string;
   name: string;
   region: string;
   /** Not in WoW Forever, whose guilds have none. */
   realm?: string;
-  /** Only in WoW Classic. */
-  mode?: ClassicMode;
   blizzardId: number;
+  /** What else the game names its guilds by, such as WoW Classic's mode. */
+  [setting: string]: unknown;
 }
 
 export interface ViewDataResponse<T> {
