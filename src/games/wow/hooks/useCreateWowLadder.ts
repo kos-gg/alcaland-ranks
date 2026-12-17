@@ -94,7 +94,3 @@ export function useCreateWowLadder<F extends { name: string }>({
     restart,
   };
 }
-
-export type CreateWowLadderForm<F extends { name: string }> = ReturnType<
-  typeof useCreateWowLadder<F>
->;
