@@ -37,6 +37,10 @@
   transition: background var(--motion-base);
 }
 
+.character-run.static {
+  cursor: default;
+}
+
 .character-run.normal:hover {
   background: var(--panel-2);
 }

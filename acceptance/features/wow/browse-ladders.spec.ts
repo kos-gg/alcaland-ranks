@@ -17,6 +17,21 @@ test.describe('unauthenticated', () => {
     await expect(page.getByRole('heading', { name: 'How it works' })).toBeVisible();
   });
 
+  test('gives a glimpse of the rankings and the dungeons', async ({ page }) => {
+    await page.goto('/');
+    const peeks = page.getByRole('region', { name: 'Every key, every ranking' });
+    await expect(peeks.getByText('of all players this season')).toBeVisible();
+    await expect(peeks.getByRole('table')).toBeVisible();
+    await expect(peeks.getByRole('heading', { name: 'Murder Row' })).toBeVisible();
+  });
+
+  test("the glimpse's dungeon runs are to look at only: they open nothing", async ({ page }) => {
+    await page.goto('/');
+    const peeks = page.getByRole('region', { name: 'Every key, every ranking' });
+    await peeks.getByText('Velkan').click();
+    await expect(peeks.getByText('Run details are currently unavailable.')).toHaveCount(0);
+  });
+
   test('shows the current season name from the API', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByText('Midnight Season 1')).toBeVisible();

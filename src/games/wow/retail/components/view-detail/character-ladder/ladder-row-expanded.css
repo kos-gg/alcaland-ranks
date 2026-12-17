@@ -16,16 +16,6 @@
   gap: 0.75rem;
 }
 
-.quantile {
-  font-size: 0.875rem;
-  color: var(--ink-2);
-}
-
-.quantile-value {
-  font-weight: 600;
-  color: var(--tier);
-}
-
 /* Kept at the right even when there is no percentile to its left. */
 .recent-runs-toggle {
   display: inline-flex;

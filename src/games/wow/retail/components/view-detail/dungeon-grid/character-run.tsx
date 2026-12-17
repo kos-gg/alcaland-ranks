@@ -30,6 +30,8 @@ interface CharacterRunProps {
   /** The run a visitor asked to see, from the character's best runs. */
   isShown: boolean;
   cachedProfiles: WowProfile[];
+  /** Opens the run's group on click; off where the run is only to look at. */
+  expandable: boolean;
 }
 
 export function CharacterRun({
@@ -38,6 +40,7 @@ export function CharacterRun({
   isHighest,
   isShown,
   cachedProfiles,
+  expandable,
 }: Readonly<CharacterRunProps>) {
   const [isExpanded, setIsExpanded] = useState(false);
   const run = bestRun?.run;
@@ -51,8 +54,8 @@ export function CharacterRun({
   return (
     <div className="character-run-wrapper">
       <div
-        className={`character-run ${isHighest ? 'highest' : 'normal'} ${isExpanded ? 'expanded' : ''}${isShown ? ' shown' : ''}`}
-        onClick={() => run && setIsExpanded((prev) => !prev)}
+        className={`character-run ${isHighest ? 'highest' : 'normal'} ${isExpanded ? 'expanded' : ''}${isShown ? ' shown' : ''}${expandable ? '' : ' static'}`}
+        onClick={expandable ? () => run && setIsExpanded((prev) => !prev) : undefined}
       >
         <div className="character-run-left">
           {/* The crown's slot stays, so names line up under the best run. */}

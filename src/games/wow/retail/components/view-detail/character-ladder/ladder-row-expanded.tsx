@@ -5,6 +5,7 @@ import './ladder-row-expanded.css';
 import { BestRuns } from './best-runs.tsx';
 import { RecentRuns } from './recent-runs.tsx';
 import { RankingsTable } from './rankings-table.tsx';
+import { Quantile } from './quantile.tsx';
 
 interface LadderRowExpandedProps {
   character: WowProfile;
@@ -26,16 +27,7 @@ export function LadderRowExpanded({
   return (
     <div className="ladder-row-expanded">
       <div className="expanded-top">
-        {isRanked && character.quantile != null && (
-          <p className="quantile">
-            Top{' '}
-            <span className="quantile-value num">
-              {/* 1.2%, not 1.20%; small ones keep their two decimals, as 0.05%. */}
-              {Number(character.quantile.toFixed(2))}%
-            </span>{' '}
-            of all players this season
-          </p>
-        )}
+        {isRanked && character.quantile != null && <Quantile quantile={character.quantile} />}
         <button
           type="button"
           className="recent-runs-toggle"

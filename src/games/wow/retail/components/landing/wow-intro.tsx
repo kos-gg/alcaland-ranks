@@ -1,6 +1,7 @@
 import logo from '@/games/wow/retail/assets/logo.webp';
 import { GameIntro } from '@/features/views/components/game-intro/game-intro.tsx';
 import { ExampleLadder } from './example-ladder.tsx';
+import { WowPeeks } from './wow-peeks.tsx';
 import './wow-intro.css';
 
 const STEPS = [
@@ -35,6 +36,8 @@ export function WowIntro({ season }: Readonly<{ season: string | undefined }>) {
       from="/wow"
       example={<ExampleLadder />}
       steps={STEPS}
-    />
+    >
+      <WowPeeks />
+    </GameIntro>
   );
 }

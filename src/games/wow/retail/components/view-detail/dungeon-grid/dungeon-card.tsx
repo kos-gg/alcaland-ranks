@@ -31,6 +31,8 @@ interface DungeonCardProps {
   /** The run asked for, when it is in this dungeon. */
   shownRun: ShownRun | null;
   onRunShown: () => void;
+  /** Off where the runs are only to look at: none opens its group. */
+  expandable?: boolean;
 }
 
 export function DungeonCard({
@@ -40,6 +42,7 @@ export function DungeonCard({
   cachedProfiles,
   shownRun,
   onRunShown,
+  expandable = true,
 }: Readonly<DungeonCardProps>) {
   const { pageItems, pagination, goToItem } = useEntityPage(characterScores);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -93,6 +96,7 @@ export function DungeonCard({
               isHighest={isHighest}
               isShown={character.id === shownCharacter?.id}
               cachedProfiles={cachedProfiles}
+              expandable={expandable}
             />
           );
         })}
