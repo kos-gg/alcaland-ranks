@@ -34,6 +34,8 @@ export type KdaTier = 'low' | 'good' | 'great';
 export const kdaTier = (ratio: number | 'perfect'): KdaTier =>
   ratio === 'perfect' || ratio >= 5 ? 'great' : ratio >= 3 ? 'good' : 'low';
 
+export const formatPercent = (value: number): string => `${Math.round(value * 100)}%`;
+
 export const winrateTone = (winrate: number): 'up' | 'down' => (winrate >= 0.5 ? 'up' : 'down');
 
 export interface MatchSummary {

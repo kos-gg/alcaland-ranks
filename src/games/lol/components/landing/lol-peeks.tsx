@@ -1,26 +1,28 @@
-import { useState } from 'react';
-import { LolMatch, Queue, QUEUE_KEYS } from '@/games/lol/api/lol-types.ts';
+import { Queue, QUEUE_KEYS } from '@/games/lol/api/lol-types.ts';
 import { buildLadder } from '@/games/lol/model/ladder.ts';
-import { summarize, topChampions, winrateTone } from '@/games/lol/model/match-stats.ts';
+import {
+  formatPercent,
+  summarize,
+  topChampions,
+  winrateTone,
+} from '@/games/lol/model/match-stats.ts';
+import { LpChip } from '@/games/lol/components/shared/lp-chip.tsx';
 import { RecentForm } from '@/games/lol/components/view-detail/recent-form.tsx';
-import { MatchRow } from '@/games/lol/components/view-detail/player-details/match-row.tsx';
-import { MatchupDialog } from '@/games/lol/components/view-detail/player-details/matchup-dialog.tsx';
+import { MatchList } from '@/games/lol/components/view-detail/player-details/match-list.tsx';
 import { MostPlayed } from '@/games/lol/components/view-detail/player-details/most-played.tsx';
 import { RoleSplit } from '@/games/lol/components/view-detail/player-details/role-split.tsx';
 import { EXAMPLE_LADDER, featuredPlayer } from './example-ladder.ts';
-import '@/games/lol/components/shared/chip.css';
 import '@/games/lol/components/shared/stat-tones.css';
 import './lol-peeks.css';
 
 /** A glimpse of what opens under a player: the app's own pieces, on the example's top player. */
 export function LolPeeks({ queue }: Readonly<{ queue: Queue }>) {
-  const [openMatch, setOpenMatch] = useState<LolMatch | null>(null);
   const player = featuredPlayer(queue);
   const { matches } = player.leagues[QUEUE_KEYS[queue]]!;
   const summary = summarize(matches);
   const climbers = buildLadder(EXAMPLE_LADDER.players, EXAMPLE_LADDER.snapshot, queue)
-    .filter((entry) => entry.lpChange)
-    .sort((a, b) => b.lpChange! - a.lpChange!);
+    .flatMap(({ player: p, lpChange }) => (lpChange ? [{ name: p.summonerName, lpChange }] : []))
+    .sort((a, b) => b.lpChange - a.lpChange);
 
   return (
     <section className="game-intro-section" aria-labelledby="lol-peeks-title">
@@ -43,7 +45,7 @@ export function LolPeeks({ queue }: Readonly<{ queue: Queue }>) {
               {summary.wins}W {summary.losses}L
               {summary.winrate !== null && (
                 <span className={`lol-tone--${winrateTone(summary.winrate)}`}>
-                  {Math.round(summary.winrate * 100)}%
+                  {formatPercent(summary.winrate)}
                 </span>
               )}
             </span>
@@ -69,36 +71,22 @@ export function LolPeeks({ queue }: Readonly<{ queue: Queue }>) {
           <p className="game-intro-card-text">
             Score, length and their lane opponent, game by game. Open one to see both sides.
           </p>
-          <ul className="lol-matches">
-            {matches.slice(0, 3).map((match) => (
-              <MatchRow key={match.id} match={match} onOpen={setOpenMatch} />
-            ))}
-          </ul>
+          <MatchList playerName={player.summonerName} matches={matches.slice(0, 3)} />
         </article>
 
         <article className="game-intro-card lol-peek--climb">
           <h3 className="game-intro-card-title">Who climbed today</h3>
           <p className="game-intro-card-text">LP won or lost in the last 24 hours.</p>
           <ul className="lol-peek-list">
-            {climbers.map(({ player: p, lpChange }) => (
-              <li key={p.summonerName}>
-                <span>{p.summonerName}</span>
-                <span className={`lol-chip num${lpChange! < 0 ? ' lol-chip--down' : ''}`}>
-                  {lpChange! > 0 ? `+${lpChange}` : `−${Math.abs(lpChange!)}`}
-                </span>
+            {climbers.map(({ name, lpChange }) => (
+              <li key={name}>
+                <span>{name}</span>
+                <LpChip lp={lpChange} />
               </li>
             ))}
           </ul>
         </article>
       </div>
-
-      {openMatch && (
-        <MatchupDialog
-          playerName={player.summonerName}
-          match={openMatch}
-          onClose={() => setOpenMatch(null)}
-        />
-      )}
     </section>
   );
 }

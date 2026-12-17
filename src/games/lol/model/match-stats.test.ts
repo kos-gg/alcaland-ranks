@@ -9,6 +9,7 @@ import {
   summarize,
   topChampions,
   winrateTone,
+  formatPercent,
 } from './match-stats.ts';
 
 let nextId = 0;
@@ -95,6 +96,13 @@ describe('kdaTier', () => {
     expect(kdaTier(3)).toBe('good');
     expect(kdaTier(5)).toBe('great');
     expect(kdaTier('perfect')).toBe('great');
+  });
+});
+
+describe('formatPercent', () => {
+  it('rounds a share to a whole percent', () => {
+    expect(formatPercent(0.666)).toBe('67%');
+    expect(formatPercent(1)).toBe('100%');
   });
 });
 

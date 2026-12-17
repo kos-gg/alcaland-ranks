@@ -1,21 +1,18 @@
 import { useEffect, useState } from 'react';
-import { Gem, Trophy, Users } from 'lucide-react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useSyncView } from '@/features/views/hooks/useSyncView.ts';
 import { useView } from '@/features/views/hooks/useView.ts';
 import { ViewDetailHeader } from '@/features/views/components/view-detail/view-detail-header.tsx';
-import { LolPlayer, Queue, QUEUE_KEYS } from '@/games/lol/api/lol-types.ts';
+import { LolPlayer, Queue } from '@/games/lol/api/lol-types.ts';
 import { useLadderData } from '@/features/views/hooks/useLadderData.ts';
 import { useSaveEntities } from '@/features/views/hooks/useSaveEntities.ts';
 import { SyncErrorDialog } from '@/features/views/components/shared/sync-error-dialog.tsx';
 import { RiotId, riotIdKey } from '@/games/lol/model/riot-id.ts';
-import { formatTier, highestLeague, isDiamondOrAbove } from '@/games/lol/model/ranked.ts';
+import { QueueBadge } from '@/games/lol/components/shared/queue-badge.tsx';
 import { LolLadder } from './lol-ladder.tsx';
 import { EditLolView } from './actions/edit-lol-view.tsx';
-import { QueueBadge } from './queue-badge.tsx';
+import { LadderMeta } from './ladder-meta.tsx';
 import '@/features/views/components/shared/empty-state.css';
-import '@/games/lol/components/shared/tier-colors.css';
-import './lol-view-detail.css';
 
 const toRiotId = (p: LolPlayer): RiotId => ({
   name: p.summonerName,
@@ -61,10 +58,6 @@ export function LolViewDetail() {
 
   if (isLoading) return null;
 
-  const leagues = players.flatMap((p) => p.leagues[QUEUE_KEYS[queue]] ?? []);
-  const highest = highestLeague(leagues);
-  const diamondOrAbove = leagues.filter(isDiamondOrAbove).length;
-
   return (
     <div className="page">
       <div className="page-inner page-inner--wide">
@@ -72,29 +65,7 @@ export function LolViewDetail() {
           viewId={viewId}
           title={viewName}
           titleBadge={<QueueBadge queue={queue} />}
-          meta={
-            <>
-              <span className="header-meta-item">
-                <Users className="header-meta-icon" aria-hidden={true} />
-                {players.length} {players.length === 1 ? 'player' : 'players'}
-              </span>
-              {highest && (
-                <span className="header-meta-item">
-                  <Trophy className="header-meta-icon" aria-hidden={true} />
-                  Highest{' '}
-                  <strong className="lol-meta-tier" data-tier={highest.tier.toLowerCase()}>
-                    {formatTier(highest)}
-                  </strong>
-                </span>
-              )}
-              {diamondOrAbove > 0 && (
-                <span className="header-meta-item">
-                  <Gem className="header-meta-icon" aria-hidden={true} />
-                  {diamondOrAbove} in Diamond or above
-                </span>
-              )}
-            </>
-          }
+          meta={<LadderMeta players={players} queue={queue} />}
           sync={sync}
           isSyncBlocked={isSaving || isEditOpen}
           onEdit={isOwner ? () => setIsEditOpen(true) : null}

@@ -1,7 +1,7 @@
 import { Queue } from '@/games/lol/api/lol-types.ts';
 import { QueueToggle } from '@/games/lol/components/shared/queue-toggle.tsx';
 import { LolLadder } from '@/games/lol/components/view-detail/lol-ladder.tsx';
-import { QueueBadge } from '@/games/lol/components/view-detail/queue-badge.tsx';
+import { QueueBadge } from '@/games/lol/components/shared/queue-badge.tsx';
 import { EXAMPLE_LADDER } from './example-ladder.ts';
 import './lol-example-ladder.css';
 

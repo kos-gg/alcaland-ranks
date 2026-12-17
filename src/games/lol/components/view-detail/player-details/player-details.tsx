@@ -1,11 +1,14 @@
-import { useState } from 'react';
 import { LolMatch } from '@/games/lol/api/lol-types.ts';
 import { useChampion } from '@/games/lol/api/data-dragon.ts';
-import { MatchRow } from './match-row.tsx';
-import { MatchupDialog } from './matchup-dialog.tsx';
+import { MatchList } from './match-list.tsx';
 import { MostPlayed } from './most-played.tsx';
 import { RoleSplit } from './role-split.tsx';
-import { summarize, topChampions, winrateTone } from '@/games/lol/model/match-stats.ts';
+import {
+  formatPercent,
+  summarize,
+  topChampions,
+  winrateTone,
+} from '@/games/lol/model/match-stats.ts';
 import '@/games/lol/components/shared/stat-tones.css';
 import './player-details.css';
 
@@ -14,10 +17,7 @@ interface PlayerDetailsProps {
   matches: LolMatch[];
 }
 
-const percent = (value: number) => `${Math.round(value * 100)}%`;
-
 export function PlayerDetails({ playerName, matches }: Readonly<PlayerDetailsProps>) {
-  const [openMatch, setOpenMatch] = useState<LolMatch | null>(null);
   const champion = useChampion();
 
   if (matches.length === 0) {
@@ -45,7 +45,7 @@ export function PlayerDetails({ playerName, matches }: Readonly<PlayerDetailsPro
         </span>
         {summary.winrate !== null && (
           <span className={`lol-details-winrate num lol-tone--${winrateTone(summary.winrate)}`}>
-            {percent(summary.winrate)}
+            {formatPercent(summary.winrate)}
           </span>
         )}
         {summary.remakes > 0 && (
@@ -69,20 +69,8 @@ export function PlayerDetails({ playerName, matches }: Readonly<PlayerDetailsPro
 
       <section aria-label="Matches">
         <h4 className="lol-details-heading">Matches</h4>
-        <ul className="lol-matches">
-          {matches.map((match) => (
-            <MatchRow key={match.id} match={match} onOpen={setOpenMatch} />
-          ))}
-        </ul>
+        <MatchList playerName={playerName} matches={matches} />
       </section>
-
-      {openMatch && (
-        <MatchupDialog
-          playerName={playerName}
-          match={openMatch}
-          onClose={() => setOpenMatch(null)}
-        />
-      )}
     </div>
   );
 }

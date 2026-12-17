@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { ChevronDown, ExternalLink } from 'lucide-react';
-import { winrateTone } from '@/games/lol/model/match-stats.ts';
-import { positionOf } from '@/games/lol/model/positions.ts';
-import { profileIconUrl } from '@/games/lol/api/data-dragon.ts';
+import { formatPercent, winrateTone } from '@/games/lol/model/match-stats.ts';
 import { LadderEntry } from '@/games/lol/model/ladder.ts';
+import { LpChip } from '@/games/lol/components/shared/lp-chip.tsx';
 import { PlayerDetails } from './player-details/player-details.tsx';
+import { PlayerIdentity } from './player-identity.tsx';
 import { RankCell } from './rank-cell.tsx';
 import { RecentForm } from './recent-form.tsx';
 import '@/games/lol/components/shared/chip.css';
@@ -28,46 +28,15 @@ export function LolLadderRow({
   const opggUrl = `https://www.op.gg/summoners/euw/${encodeURIComponent(
     `${player.summonerName}-${player.summonerTag}`,
   )}`;
-  const position = league && positionOf(league.teamPosition);
   // Only a ranked player has games in the queue to open.
   const canOpen = expandable && league !== null;
 
-  const playerLabel = (
-    <>
-      {dataDragonVersion ? (
-        <img
-          className="lol-player-icon"
-          src={profileIconUrl(dataDragonVersion, player.summonerIcon)}
-          alt=""
-          aria-hidden={true}
-        />
-      ) : (
-        <span className="lol-player-icon lol-player-icon--empty" aria-hidden={true} />
-      )}
-      <span className="lol-player-id">
-        <span className="lol-player-names">
-          <span className="lol-player-name">{player.summonerName}</span>
-          <span className="lol-player-tag">#{player.summonerTag}</span>
-        </span>
-        {(position || player.alias) && (
-          <span className="lol-player-more">
-            {position && (
-              <img
-                className="lol-player-role"
-                src={position.icon}
-                alt={position.label}
-                title={`Plays mostly ${position.label}`}
-              />
-            )}
-            {player.alias && (
-              <span className="lol-player-alias" title="Alias">
-                {player.alias}
-              </span>
-            )}
-          </span>
-        )}
-      </span>
-    </>
+  const identity = (
+    <PlayerIdentity
+      player={player}
+      teamPosition={league?.teamPosition}
+      dataDragonVersion={dataDragonVersion}
+    />
   );
 
   return (
@@ -96,22 +65,17 @@ export function LolLadderRow({
               className="lol-player lol-player-toggle"
               aria-expanded={isExpanded}
             >
-              {playerLabel}
+              {identity}
             </button>
           ) : (
-            <div className="lol-player">{playerLabel}</div>
+            <div className="lol-player">{identity}</div>
           )}
         </td>
         <td className="lol-cell-secondary num">{player.summonerLevel}</td>
         <RankCell league={league} />
         <td className="lol-cell-change num">
           {lpChange !== null && lpChange !== 0 && (
-            <span
-              className={`lol-chip${lpChange < 0 ? ' lol-chip--down' : ''}`}
-              title="LP gained last 24h"
-            >
-              {lpChange > 0 ? `+${lpChange}` : `−${Math.abs(lpChange)}`}
-            </span>
+            <LpChip lp={lpChange} title="LP gained last 24h" />
           )}
         </td>
         <td className="lol-cell-secondary">{league && <RecentForm matches={league.matches} />}</td>
@@ -119,7 +83,7 @@ export function LolLadderRow({
         <td className="lol-cell-secondary num">
           {league && (
             <span className={`lol-tone--${winrateTone(league.winrate)}`}>
-              {Math.round(league.winrate * 100)}%
+              {formatPercent(league.winrate)}
             </span>
           )}
         </td>
@@ -140,7 +104,7 @@ export function LolLadderRow({
           {canOpen && <ChevronDown className="lol-row-chevron" />}
         </td>
       </tr>
-      {isExpanded && canOpen && league && (
+      {isExpanded && league && (
         <tr className="lol-details-row">
           <td colSpan={10}>
             <PlayerDetails playerName={player.summonerName} matches={league.matches} />
