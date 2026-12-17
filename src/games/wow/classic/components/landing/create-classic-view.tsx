@@ -1,91 +1,29 @@
 import { CreateDialogProps } from '@/features/views/components/views-page/views-page.tsx';
-import { FormDialog } from '@/features/views/components/shared/form-dialog.tsx';
-import { EntityRowsList } from '@/features/views/components/shared/entity-rows-list.tsx';
 import { useCreateClassicViewForm } from '@/games/wow/classic/hooks/useCreateClassicViewForm.ts';
 import { CharacterRow } from '@/games/wow/classic/components/shared/character-row.tsx';
-import { GuildLadderLink } from '@/games/wow/components/guild-ladder-link.tsx';
-import { GuildNotice } from '@/games/wow/components/guild-notice.tsx';
+import { CreateWowLadder } from '@/games/wow/components/create-wow-ladder.tsx';
 import { CreateModeToggle } from '@/games/wow/components/create-mode-toggle.tsx';
 import { ClassicModeToggle } from './classic-mode-toggle.tsx';
 import './create-classic-view.css';
 
 export function CreateClassicView({ onClose, onCreateView }: Readonly<CreateDialogProps>) {
-  const {
-    name,
-    setName,
-    mode,
-    selectMode,
-    contents,
-    selectContents,
-    rows,
-    canSubmit,
-    errorMessage,
-    trackedViewId,
-    isAlreadyOwned,
-    submitLabel,
-    updateRow,
-    verifyRow,
-    removeRow,
-    handleSubmit,
-  } = useCreateClassicViewForm(onClose, onCreateView);
+  const form = useCreateClassicViewForm(onClose, onCreateView);
 
   return (
-    <FormDialog
+    <CreateWowLadder
       title="Create new Classic ladder"
-      submitLabel={submitLabel}
-      canSubmit={canSubmit}
-      blockedHint={
-        contents === 'guild' ? 'Add a guild' : 'Name the ladder and add at least one character'
-      }
-      action={<GuildLadderLink trackedViewId={trackedViewId} isAlreadyOwned={isAlreadyOwned} />}
-      onSubmit={handleSubmit}
-      onClose={onClose}
-    >
-      <div className="classic-create-toggles">
-        <ClassicModeToggle mode={mode} onSelect={selectMode} />
-        <CreateModeToggle mode={contents} onSelect={selectContents} />
-      </div>
-
-      {contents === 'characters' && (
-        <div className="form-field">
-          <label className="form-label" htmlFor="classic-ladder-name">
-            Ladder name
-          </label>
-          <input
-            id="classic-ladder-name"
-            className="form-input"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="e.g., One life crew"
-          />
+      namePlaceholder="e.g., One life crew"
+      toggles={
+        <div className="classic-create-toggles">
+          <ClassicModeToggle mode={form.mode} onSelect={form.selectMode} />
+          <CreateModeToggle mode={form.contents} onSelect={form.selectContents} />
         </div>
+      }
+      form={form}
+      renderRow={(row, slot) => (
+        <CharacterRow character={row} mode={form.mode} status={row.status} {...slot} />
       )}
-
-      <EntityRowsList>
-        {rows.map((row, index) => (
-          <CharacterRow
-            key={row.id}
-            character={row}
-            mode={mode}
-            status={row.status}
-            canRemove={index < rows.length - 1}
-            isGuild={contents === 'guild'}
-            onChange={(changes) => updateRow(row.id, changes)}
-            onVerify={() => verifyRow(row.id)}
-            onRemove={() => removeRow(row.id)}
-          />
-        ))}
-      </EntityRowsList>
-
-      {contents === 'guild' && (
-        <GuildNotice
-          guildName={rows[0].name}
-          trackedViewId={trackedViewId}
-          isAlreadyOwned={isAlreadyOwned}
-        />
-      )}
-
-      {errorMessage && <p className="form-error">{errorMessage}</p>}
-    </FormDialog>
+      onClose={onClose}
+    />
   );
 }

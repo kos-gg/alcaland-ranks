@@ -14,7 +14,7 @@ export function useEditForeverViewForm(
   onClose: () => void,
 ) {
   const entityRows = useCharacterRows();
-  const form = useEditEntitiesForm(members, onSave, onClose, {
+  return useEditEntitiesForm(members, onSave, onClose, {
     entityRows,
     key: characterKey,
     toEntity: toCharacterRef,
@@ -22,12 +22,4 @@ export function useEditForeverViewForm(
     formatRow: formatCharacterName,
     notFoundHint: NOT_FOUND_HINT,
   });
-
-  return {
-    ...form,
-    rows: entityRows.rows,
-    updateRow: entityRows.updateRow,
-    verifyRow: entityRows.verifyRow,
-    removeRow: entityRows.removeRow,
-  };
 }

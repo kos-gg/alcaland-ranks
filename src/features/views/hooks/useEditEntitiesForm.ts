@@ -72,5 +72,9 @@ export function useEditEntitiesForm<E, F extends object>(
     isSubmitting,
     removeMember,
     handleSubmit,
+    rows: entityRows.rows,
+    updateRow: entityRows.updateRow,
+    verifyRow: entityRows.verifyRow,
+    removeRow: entityRows.removeRow,
   };
 }

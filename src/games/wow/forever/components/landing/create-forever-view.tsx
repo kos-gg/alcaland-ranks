@@ -1,80 +1,20 @@
 import { CreateDialogProps } from '@/features/views/components/views-page/views-page.tsx';
-import { FormDialog } from '@/features/views/components/shared/form-dialog.tsx';
-import { EntityRowsList } from '@/features/views/components/shared/entity-rows-list.tsx';
 import { useCreateForeverViewForm } from '@/games/wow/forever/hooks/useCreateForeverViewForm.ts';
 import { CharacterRow } from '@/games/wow/forever/components/shared/character-row.tsx';
-import { GuildLadderLink } from '@/games/wow/components/guild-ladder-link.tsx';
-import { GuildNotice } from '@/games/wow/components/guild-notice.tsx';
+import { CreateWowLadder } from '@/games/wow/components/create-wow-ladder.tsx';
 import { CreateModeToggle } from '@/games/wow/components/create-mode-toggle.tsx';
 
 export function CreateForeverView({ onClose, onCreateView }: Readonly<CreateDialogProps>) {
-  const {
-    name,
-    setName,
-    mode,
-    selectMode,
-    rows,
-    canSubmit,
-    errorMessage,
-    trackedViewId,
-    isAlreadyOwned,
-    submitLabel,
-    updateRow,
-    verifyRow,
-    removeRow,
-    handleSubmit,
-  } = useCreateForeverViewForm(onClose, onCreateView);
+  const form = useCreateForeverViewForm(onClose, onCreateView);
 
   return (
-    <FormDialog
+    <CreateWowLadder
       title="Create new Forever ladder"
-      submitLabel={submitLabel}
-      canSubmit={canSubmit}
-      blockedHint={
-        mode === 'guild' ? 'Add a guild' : 'Name the ladder and add at least one character'
-      }
-      action={<GuildLadderLink trackedViewId={trackedViewId} isAlreadyOwned={isAlreadyOwned} />}
-      onSubmit={handleSubmit}
+      namePlaceholder="e.g., Fresh start crew"
+      toggles={<CreateModeToggle mode={form.mode} onSelect={form.selectMode} />}
+      form={form}
+      renderRow={(row, slot) => <CharacterRow character={row} status={row.status} {...slot} />}
       onClose={onClose}
-    >
-      <CreateModeToggle mode={mode} onSelect={selectMode} />
-
-      {mode === 'characters' && (
-        <div className="form-field">
-          <label className="form-label">Ladder name</label>
-          <input
-            className="form-input"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="e.g., Fresh start crew"
-          />
-        </div>
-      )}
-
-      <EntityRowsList>
-        {rows.map((row, index) => (
-          <CharacterRow
-            key={row.id}
-            character={row}
-            status={row.status}
-            canRemove={index < rows.length - 1}
-            isGuild={mode === 'guild'}
-            onChange={(changes) => updateRow(row.id, changes)}
-            onVerify={() => verifyRow(row.id)}
-            onRemove={() => removeRow(row.id)}
-          />
-        ))}
-      </EntityRowsList>
-
-      {mode === 'guild' && (
-        <GuildNotice
-          guildName={rows[0].name}
-          trackedViewId={trackedViewId}
-          isAlreadyOwned={isAlreadyOwned}
-        />
-      )}
-
-      {errorMessage && <p className="form-error">{errorMessage}</p>}
-    </FormDialog>
+    />
   );
 }

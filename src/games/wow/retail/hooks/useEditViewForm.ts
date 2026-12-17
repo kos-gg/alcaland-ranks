@@ -44,7 +44,7 @@ export function useEditViewForm(
   const saveWithIds = (edited: WowProfile[]) =>
     onSave(edited.map((c, i) => (c.id === NEW_ID ? { ...c, id: -(i + 1) } : c)));
 
-  const form = useEditEntitiesForm(characters, saveWithIds, onClose, {
+  return useEditEntitiesForm(characters, saveWithIds, onClose, {
     entityRows,
     key: characterKey,
     toEntity: toProfile,
@@ -52,12 +52,4 @@ export function useEditViewForm(
     formatRow: formatName,
     notFoundHint: NOT_FOUND_HINT,
   });
-
-  return {
-    ...form,
-    rows: entityRows.rows,
-    updateRow: entityRows.updateRow,
-    verifyRow: entityRows.verifyRow,
-    removeRow: entityRows.removeRow,
-  };
 }

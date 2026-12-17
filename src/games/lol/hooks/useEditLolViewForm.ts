@@ -20,9 +20,6 @@ export function useEditLolViewForm(
 
   return {
     ...form,
-    rows: entityRows.rows,
-    updateRow: (id: string, riotId: string) => entityRows.updateRow(id, { riotId }),
-    verifyRow: entityRows.verifyRow,
-    removeRow: entityRows.removeRow,
+    updateRow: (id: string, riotId: string) => form.updateRow(id, { riotId }),
   };
 }

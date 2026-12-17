@@ -39,9 +39,5 @@ export function useEditClassicViewForm(
     errorMessage: replacement
       ? `${formatCharacterName(replacement)} is being removed: save first, then add the new one.`
       : form.errorMessage,
-    rows: entityRows.rows,
-    updateRow: entityRows.updateRow,
-    verifyRow: entityRows.verifyRow,
-    removeRow: entityRows.removeRow,
   };
 }
