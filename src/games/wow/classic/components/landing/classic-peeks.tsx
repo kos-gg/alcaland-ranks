@@ -2,11 +2,11 @@ import { ClassicMode } from '@/features/views/api/view-types.ts';
 import { ItemSlot } from '@/games/wow/components/character-panel/item-slot.tsx';
 import { compareStats } from '@/games/wow/classic/model/compare.ts';
 import { CharacterStats } from '@/games/wow/classic/components/view-detail/character-panel/character-stats.tsx';
+import { CompareStatsGroup } from '@/games/wow/classic/components/view-detail/compare/compare-stats-group.tsx';
 import { Tombstone } from '@/games/wow/classic/components/view-detail/tombstone.tsx';
 import { levelProgress, MAX_LEVEL } from '@/games/wow/model/experience.ts';
 import shamanTalents from '@/games/wow/assets/landing/shaman-talents.webp';
 import { EXAMPLE_DRUID, EXAMPLE_LADDERS, EXAMPLE_WARRIOR } from './example-ladders.ts';
-import '@/games/wow/classic/components/view-detail/compare/compare-characters.css';
 import './classic-peeks.css';
 
 /** Hardcore's question: who is still alive, and where the others fell. */
@@ -132,36 +132,10 @@ export function ClassicPeeks({ mode }: Readonly<{ mode: ClassicMode }>) {
             Pick two from the ladder and line up their gear, stats and talents. The better of each
             pair stands out.
           </p>
-          <table className="compare-stats-group classic-peek-compare">
-            <thead>
-              <tr>
-                <th scope="col">{EXAMPLE_WARRIOR.name}</th>
-                <td />
-                <th scope="col">{EXAMPLE_DRUID.name}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {comparison.map(({ label, values, winner }) => (
-                <tr key={label}>
-                  <td
-                    className={
-                      winner === 0 ? 'compare-more' : winner === 1 ? 'compare-less' : undefined
-                    }
-                  >
-                    {values[0]}
-                  </td>
-                  <th scope="row">{label}</th>
-                  <td
-                    className={
-                      winner === 1 ? 'compare-more' : winner === 0 ? 'compare-less' : undefined
-                    }
-                  >
-                    {values[1]}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <CompareStatsGroup
+            group={comparison}
+            names={[EXAMPLE_WARRIOR.name, EXAMPLE_DRUID.name]}
+          />
         </article>
       </div>
     </section>

@@ -76,9 +76,10 @@ Spec icons go by Retail's spec names; Forever maps the two Classic trees renamed
 filter, which takes in both, uses one icon per race (`getRaceFilterImage`), alternating
 female and male art across races. Retail doesn't show race art: its data has
 no gender, and its ladder shows none.
-WoW Classic (`classic/`) is o7gg, a site of its own, brought in with its look: a full-width table
-instead of `.page`, in plain CSS with the values its Tailwind classes stood for. A ladder follows
-one mode, Era or Hardcore, set when it is created and sent in `extraArguments`. Both share
+WoW Classic (`classic/`) came from o7gg, a site of its own, and now looks like the other games,
+with a look per mode (see the themes below). A ladder follows one mode, Era or Hardcore, set when
+it is created and sent in `extraArguments`; `/views` and the ladder's `/data` carry it, so its
+page and the list (`ModeTag`) can say which it is to anyone who can see it. Both share
 Blizzard's namespace, so the wrong mode isn't rejected by the backend: `constants/realms.ts` offers
 each its own realms (from Blizzard's realm status; update it by hand if Blizzard opens or closes
 one). `/data` names the realm, requests take its slug: `toRealmSlug`. Its rows go by Blizzard's
@@ -112,9 +113,10 @@ A game's URL slug and the name the backend expects in `?game=` can differ
   Sunwell's pale gold as `--gold`), WoW Forever has one
   (leather and parchment, gold instead of cyan as `--beacon`, and two type families only:
   Marcellus as `--font-display` for names and titles, the system sans for the rest,
-  numbers included), and WoW Classic another (o7gg's: the only light one, so shared components
-  must take every colour from a token). Classic's also restyles a few shared classes, to look as
-  o7gg did: renaming one of them (`.view-row`, `.view-detail-header`...) means looking there too.
+  numbers included), and WoW Classic one per mode: Hardcore's ash and embers, the default, and
+  Era's parchment, set by `data-classic-mode='era'` on `<html>` (`useClassicModeTheme`, from the
+  ladder's page and the signed-out landing's example). Era is the only light one, so shared
+  components must take every colour from a token.
   It is on `<html>`, not a wrapper div, so the theme reaches Radix dialogs portalled into
   `<body>`.
 - `src/shared/api/httpClient.ts` — two request tiers:

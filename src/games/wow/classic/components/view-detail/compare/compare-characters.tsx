@@ -1,12 +1,12 @@
-import { CSSProperties } from 'react';
 import { X } from 'lucide-react';
-import { CLASS_TEXT_COLORS, getClassSlug } from '@/games/wow/class-colors.ts';
 import { ClassicCharacter } from '@/games/wow/classic/api/classic-types.ts';
+import { classColorProps } from '@/games/wow/classic/model/class-color.ts';
 import { compareStats } from '@/games/wow/classic/model/compare.ts';
 import { PanelCard } from '../character-panel/panel-card.tsx';
 import { TalentCalc } from '../character-panel/talent-calc.tsx';
 import { CharacterIcons } from '../character-icons.tsx';
 import { CharacterPortrait } from '../character-portrait.tsx';
+import { CompareStatsGroup } from './compare-stats-group.tsx';
 import { ItemStrip } from './item-strip.tsx';
 import './compare-characters.css';
 
@@ -32,12 +32,7 @@ export function CompareCharacters({ characters, onClose }: Readonly<CompareChara
             <div
               key={character.id}
               className="compare-character"
-              data-class={getClassSlug(character.characterClass)}
-              style={
-                {
-                  '--class-color': CLASS_TEXT_COLORS[getClassSlug(character.characterClass)],
-                } as CSSProperties
-              }
+              {...classColorProps(character.characterClass)}
             >
               <h4 className="compare-name">{character.name}</h4>
               {character.alias && (
@@ -53,17 +48,7 @@ export function CompareCharacters({ characters, onClose }: Readonly<CompareChara
           ))}
           <div className="compare-stats">
             {compareStats(...characters).map((group) => (
-              <table key={group[0].label} className="compare-stats-group">
-                <tbody>
-                  {group.map(({ label, values, winner }) => (
-                    <tr key={label}>
-                      <td className={resultClass(winner, 0)}>{values[0]}</td>
-                      <th scope="row">{label}</th>
-                      <td className={resultClass(winner, 1)}>{values[1]}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <CompareStatsGroup key={group[0].label} group={group} />
             ))}
           </div>
         </div>
@@ -71,8 +56,3 @@ export function CompareCharacters({ characters, onClose }: Readonly<CompareChara
     </div>
   );
 }
-
-const resultClass = (winner: 0 | 1 | null, side: 0 | 1) => {
-  if (winner === null) return undefined;
-  return winner === side ? 'compare-more' : 'compare-less';
-};

@@ -76,39 +76,6 @@
   box-shadow: 0 0 0 1px var(--rule);
 }
 
-.compare-stats-group {
-  width: 100%;
-  table-layout: fixed;
-  border-collapse: collapse;
-  font-size: 0.8125rem;
-  color: var(--ink-2);
-}
-
-.compare-stats-group tr + tr {
-  border-top: 1px solid var(--rule-soft);
-}
-
-.compare-stats-group td,
-.compare-stats-group th {
-  padding: 0.25rem 0;
-  font-variant-numeric: tabular-nums;
-}
-
-.compare-stats-group th {
-  font-weight: 400;
-  color: var(--ink-3);
-}
-
-.compare-more {
-  font-weight: 700;
-  color: var(--up);
-}
-
-.compare-less {
-  font-weight: 700;
-  color: var(--down);
-}
-
 @media (max-width: 1023px) {
   .compare-layout {
     grid-template-columns: minmax(0, 1fr);

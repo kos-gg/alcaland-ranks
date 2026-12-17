@@ -112,8 +112,9 @@
   background: var(--void) !important;
 }
 
-/* Titles. The dark edge is what makes the gold readable on ash and on parchment alike. */
-:root[data-game='wow-classic'] h1 {
+/* Titles, and the names that stand as one. The dark edge is what makes the gold readable on
+   ash and on parchment alike. */
+:root[data-game='wow-classic'] :is(h1, .classic-title) {
   font-family: 'LifeCraft', Georgia, serif;
   font-weight: 400;
   letter-spacing: 0.02em;

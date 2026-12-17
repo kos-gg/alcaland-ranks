@@ -22,16 +22,8 @@
 }
 
 .classic-example-name {
-  font-family: 'LifeCraft', Georgia, serif;
   font-size: 1.75rem;
   line-height: 1;
-  letter-spacing: 0.02em;
-  color: #ffd200;
-  text-shadow:
-    1px 1px 0 #000,
-    -1px -1px 0 #000,
-    1px -1px 0 #000,
-    -1px 1px 0 #000;
 }
 
 /* It says something about the ladder, it isn't something to press. */

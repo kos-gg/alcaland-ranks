@@ -9,7 +9,7 @@ interface PanelCardProps {
   children: ReactNode;
 }
 
-/** A white card under a dark title bar. */
+/** A section of the panel, or of the comparison: its name, and what it holds under it. */
 export function PanelCard({ title, aside, className = '', children }: Readonly<PanelCardProps>) {
   return (
     <div className={`panel-card ${className}`}>

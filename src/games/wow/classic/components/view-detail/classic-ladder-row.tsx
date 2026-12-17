@@ -1,6 +1,6 @@
-import { CSSProperties, useId, useState } from 'react';
+import { useId, useState } from 'react';
 import { CheckSquare, ChevronDown, Square } from 'lucide-react';
-import { CLASS_TEXT_COLORS, getClassSlug } from '@/games/wow/class-colors.ts';
+import { classColorProps } from '@/games/wow/classic/model/class-color.ts';
 import { LadderEntry } from '@/games/wow/classic/model/ladder.ts';
 import { compactTimeSince } from '@/games/wow/model/last-login.ts';
 import { CharacterIcons } from './character-icons.tsx';
@@ -39,7 +39,6 @@ export function ClassicLadderRow({
   const { character, standingChange, levelGain } = entry;
   const [open, setOpen] = useState(false);
   const panelId = useId();
-  const classSlug = getClassSlug(character.characterClass);
 
   return (
     <>
@@ -47,10 +46,9 @@ export function ClassicLadderRow({
       <tr
         className="classic-row"
         data-faction={character.faction === 'Horde' ? 'horde' : 'alliance'}
-        data-class={classSlug}
         data-dead={character.isDead}
         data-selected={!!selection?.selected}
-        style={{ '--class-color': CLASS_TEXT_COLORS[classSlug] } as CSSProperties}
+        {...classColorProps(character.characterClass)}
         data-expandable={expandable}
         onClick={
           selection

@@ -19,7 +19,7 @@ export function ClassicExampleLadder({ mode, onMode }: Readonly<ClassicExampleLa
       <ClassicModeToggle mode={mode} onSelect={onMode} label="Mode of the example" />
       <figure className="classic-example-figure" aria-labelledby="classic-example-name">
         <figcaption className="classic-example-head">
-          <span id="classic-example-name" className="classic-example-name">
+          <span id="classic-example-name" className="classic-title classic-example-name">
             {example.name}
           </span>
           <ModeBadge mode={mode} />
