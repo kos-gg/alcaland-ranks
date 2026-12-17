@@ -1,6 +1,6 @@
 import { GameTooltip } from '@/games/wow/components/character-panel/game-tooltip.tsx';
 import ssf from '@/games/wow/classic/assets/ssf.jpg';
-import rip from '@/games/wow/classic/assets/rip.svg';
+import { Tombstone } from './tombstone.tsx';
 import './character-marks.css';
 
 interface CharacterMarksProps {
@@ -8,11 +8,12 @@ interface CharacterMarksProps {
   isDead: boolean;
 }
 
-/** The marks of a Hardcore run: playing Self-Found, and the tombstone of who has died. */
+/** The marks of a Hardcore run, beside the name: playing Self-Found, and having died. */
 export function CharacterMarks({ isSelfFound, isDead }: Readonly<CharacterMarksProps>) {
+  if (!isSelfFound && !isDead) return null;
   return (
     // A tap on a mark shows its tooltip, not the row's details.
-    <div className="character-marks" onClick={(e) => e.stopPropagation()}>
+    <span className="character-marks" onClick={(e) => e.stopPropagation()}>
       {isSelfFound && (
         <GameTooltip
           label="Self-Found Adventurer"
@@ -27,7 +28,12 @@ export function CharacterMarks({ isSelfFound, isDead }: Readonly<CharacterMarksP
           <img src={ssf} alt="" />
         </GameTooltip>
       )}
-      {isDead && <img className="character-mark" src={rip} alt="Dead" title="Dead" />}
-    </div>
+      {isDead && (
+        <span className="character-dead">
+          <Tombstone />
+          Dead
+        </span>
+      )}
+    </span>
   );
 }

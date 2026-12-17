@@ -134,9 +134,10 @@ export function ClassicLadder({
       <table className="classic-table">
         <thead>
           <tr>
+            <td className="classic-cell-position" />
             <td className="classic-cell-avatar" />
             <SortColumn
-              label="last login"
+              label="last seen"
               sortKey="lastLogin"
               sort={sort}
               onSort={sortBy}
@@ -149,14 +150,21 @@ export function ClassicLadder({
               onSort={sortBy}
               className="classic-cell-class"
             />
-            <SortColumn label="level" sortKey="level" sort={sort} onSort={sortBy} />
+            <SortColumn
+              label="level"
+              sortKey="level"
+              sort={sort}
+              onSort={sortBy}
+              className="level-cell"
+            />
             <td />
           </tr>
         </thead>
         <tbody>
-          {pageItems.map(({ entry }) => (
+          {pageItems.map(({ entry, position }) => (
             <ClassicLadderRow
               key={entry.character.id}
+              position={position}
               entry={entry}
               selection={
                 comparison.isPicking

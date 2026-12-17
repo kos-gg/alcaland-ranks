@@ -66,7 +66,7 @@ test.describe('WoW Classic: editing a ladder', () => {
     await expect(rowOf(page, 'Brakk')).toContainText('<Frontier>');
     await expect(page.getByText(/Syncing…|Deleting…/)).toHaveCount(0);
     await expect(rowOf(page, 'Yolo')).toHaveCount(0);
-    await expect(rowOf(page, 'Fallen').getByRole('img', { name: 'Dead' })).toBeVisible();
+    await expect(rowOf(page, 'Fallen').getByText('Dead', { exact: true })).toBeVisible();
   });
 
   // The backend tells of a character it couldn't sync in two ways: the operation fails, or it

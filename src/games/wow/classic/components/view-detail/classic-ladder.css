@@ -1,39 +1,11 @@
-/* o7gg's table, with its Tailwind classes written as the values they stood for. */
-.classic-ladder .ladder-toolbar {
-  padding: 0.5rem;
-  border: none;
-}
-
-/* The search goes first, away from the icons, with the clear button on their side. */
-.classic-ladder .ladder-toolbar-end {
-  flex-direction: row-reverse;
-  order: -1;
-  width: 18rem;
-  margin-right: auto;
-}
-
-.classic-ladder .ladder-toolbar .form-input {
-  height: 2rem;
-  border-radius: 0;
-}
-
-/* o7gg's icons have no frame: grey until picked. */
-.classic-ladder .ladder-icon-btn {
-  border: none;
-  border-radius: 0;
-  background: none;
-  opacity: 1;
-}
-
-.classic-ladder .ladder-icon-btn img {
-  width: 100%;
-  height: 100%;
-  border-radius: 0;
-}
-
-.classic-ladder .ladder-icon-btn[aria-pressed='false'] {
-  filter: grayscale(1);
-  opacity: 0.5;
+/* The ladder in a card of its own, topped with the mode's colour. */
+.classic-ladder {
+  border: 1px solid var(--rule);
+  border-top: 4px solid var(--beacon);
+  border-radius: var(--rad-lg);
+  background: var(--panel);
+  box-shadow: var(--lift);
+  overflow: hidden;
 }
 
 .classic-table {
@@ -44,37 +16,45 @@
   color: var(--ink-2);
 }
 
-.classic-table thead {
-  background: var(--panel);
-}
-
-.classic-table th,
-.classic-table td {
-  border: 1px solid var(--rule);
+.classic-table thead th,
+.classic-table thead td {
+  padding: 0.625rem 1rem;
+  border-bottom: 1px solid var(--rule);
 }
 
 .classic-table tbody td {
-  padding: 0.5rem 1rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--rule-soft);
 }
 
 .classic-row {
   cursor: pointer;
+  transition: background var(--motion-fast);
 }
 
-.classic-row--horde {
-  background: #fef2f2;
+.classic-row:hover {
+  background: var(--panel-2);
 }
 
-.classic-row--alliance {
-  background: #eff6ff;
+/* The faction, as a spine down the row's edge. */
+.classic-row td:first-child {
+  box-shadow: inset 3px 0 0 var(--faction-color);
 }
 
-.classic-row--selected {
-  background: #fde047;
+.classic-row[data-faction='horde'] {
+  --faction-color: #c0392b;
 }
 
-.classic-row--pending {
-  background: var(--panel);
+.classic-row[data-faction='alliance'] {
+  --faction-color: #2f6fdb;
+}
+
+.classic-row[data-selected='true'] {
+  background: var(--beacon-soft);
+}
+
+.classic-row-pending {
+  background: var(--panel-2);
 }
 
 .classic-pending {
@@ -84,30 +64,50 @@
   gap: 1rem;
 }
 
+.classic-table .classic-cell-position {
+  width: 3rem;
+  padding-right: 0;
+  text-align: center;
+  font-size: 1rem;
+  color: var(--ink-3);
+}
+
+.classic-cell-position .classic-gain {
+  display: block;
+  width: fit-content;
+  margin: 0.25rem auto 0;
+}
+
 .classic-table tbody .classic-cell-avatar {
-  width: 5rem;
-  padding: 0;
+  width: 4rem;
+  padding-right: 0;
 }
 
 .classic-cell-avatar img {
   display: block;
   width: 4rem;
   height: 4rem;
-  margin: 0 auto;
+  border-radius: var(--rad-md);
+  box-shadow: 0 0 0 1px var(--rule);
+  object-fit: cover;
 }
 
-.classic-table tbody .classic-cell-character {
-  padding: 1rem;
+/* Who has died keeps their place, in grey. */
+.classic-row[data-dead='true'] .classic-cell-avatar img {
+  filter: grayscale(1);
+  opacity: 0.7;
 }
 
 .classic-character {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  color: var(--ink-3);
+  gap: 1rem;
 }
 
 .classic-character-who {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -116,28 +116,51 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  column-gap: 0.5rem;
-  margin-bottom: 0.25rem;
+  gap: 0.25rem 0.5rem;
 }
 
 .classic-character-name {
-  font-size: 1.125rem;
-  font-weight: 700;
-  color: var(--ink-2);
+  font-size: 1.1875rem;
+  font-weight: 650;
+  line-height: 1.2;
+  color: var(--class-color, var(--ink));
 }
 
 .classic-character-alias {
   font-style: italic;
+  color: var(--ink-3);
 }
 
-/* What moved since the last snapshot: places beside the name, levels beside the level. */
-.classic-gain {
-  font-size: 0.75rem;
-  font-weight: 700;
-  padding: 0.0625rem 0.25rem;
+.classic-character-guild {
+  font-size: 0.8125rem;
+  color: var(--ink-3);
+}
+
+.classic-character-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.classic-tag {
+  padding: 0.0625rem 0.375rem;
   border-radius: var(--rad-sm);
+  box-shadow: inset 0 0 0 1px var(--rule);
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+}
+
+/* What moved in the last day: places under the place, levels beside the level. */
+.classic-gain {
+  padding: 0.0625rem 0.375rem;
+  border-radius: var(--rad-sm);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1rem;
   color: var(--up);
-  background: color-mix(in srgb, currentColor 12%, transparent);
+  background: color-mix(in srgb, currentColor 14%, transparent);
   white-space: nowrap;
 }
 
@@ -145,55 +168,80 @@
   color: var(--down);
 }
 
-.level-cell .classic-gain {
-  margin-left: 0.375rem;
-}
-
 .classic-last-login {
   display: flex;
   flex-direction: column;
+  gap: 0.125rem;
   flex-shrink: 0;
   margin-left: auto;
   text-align: right;
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+}
+
+.classic-last-login time {
+  font-size: 0.6875rem;
+  color: var(--ink-3);
 }
 
 .classic-cell-class {
-  width: 8.5rem;
+  width: 6rem;
+}
+
+.classic-cell-class .sort-column {
+  justify-content: center;
 }
 
 .classic-cell-chevron {
-  width: 3.5rem;
+  width: 3rem;
 }
 
 .classic-cell-chevron button {
-  display: block;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
   margin: 0 auto;
   border: none;
+  border-radius: var(--rad-sm);
   background: none;
-  color: inherit;
+  color: var(--ink-3);
   cursor: pointer;
 }
 
+.classic-cell-chevron button:hover {
+  color: var(--ink);
+}
+
+.classic-cell-chevron button:focus-visible {
+  outline: 2px solid var(--beacon);
+  outline-offset: 2px;
+}
+
 .classic-cell-chevron svg {
-  display: block;
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  transition: transform var(--motion-base);
 }
 
 .classic-cell-chevron [aria-expanded='true'] svg {
   transform: rotate(180deg);
 }
 
+.classic-cell-chevron [aria-pressed='true'] {
+  color: var(--beacon);
+}
+
 .classic-table tbody .classic-cell-panel {
   padding: 1rem;
-  background: var(--panel);
+  background: var(--panel-2);
 }
 
 .classic-panel-identity {
   display: none;
 }
 
-/* No last login to sort by here, so its header keeps its place but not its arrow. */
+/* No last seen to sort by here, so its header keeps its place but not its arrow. */
 @media (max-width: 1023px) {
   .classic-cell-avatar,
   .classic-last-login,
@@ -203,54 +251,29 @@
 }
 
 @media (max-width: 639px) {
-  .classic-ladder .ladder-toolbar-end {
-    width: 100%;
-  }
-
+  .classic-table thead th,
+  .classic-table thead td,
   .classic-table tbody td {
     padding-right: 0.5rem;
     padding-left: 0.5rem;
   }
 
-  .classic-table tbody .classic-cell-character {
-    padding: 0.5rem;
-  }
-
-  .classic-character {
-    font-size: 0.6875rem;
-  }
-
-  .classic-character-names {
-    column-gap: 0.375rem;
-    margin-bottom: 0.125rem;
-  }
-
-  .classic-character-name {
+  .classic-table .classic-cell-position {
+    width: 2rem;
+    padding-right: 0;
     font-size: 0.875rem;
   }
 
-  .classic-gain {
-    font-size: 0.6875rem;
+  .classic-character-name {
+    font-size: 0.9375rem;
   }
 
-  .level-cell .classic-gain {
-    margin-left: 0.25rem;
-  }
-
-  /* Half the number it goes with. */
-  .level-cell .classic-gain,
-  .classic-panel-ilvl .classic-gain {
-    padding: 0 0.125rem;
-    font-size: 0.5em;
+  .classic-character-guild {
+    font-size: 0.75rem;
   }
 
   .classic-cell-chevron {
     width: 2rem;
-  }
-
-  .classic-cell-chevron svg {
-    width: 1.125rem;
-    height: 1.125rem;
   }
 
   .classic-table tbody .classic-cell-panel {
@@ -260,12 +283,14 @@
   .classic-panel-identity {
     display: flex;
     justify-content: space-around;
+    align-items: center;
     margin-bottom: 0.5rem;
   }
 
   .classic-panel-identity > img {
     width: 4rem;
     height: 4rem;
+    border-radius: var(--rad-md);
   }
 
   .classic-cell-class {

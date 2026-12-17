@@ -160,6 +160,39 @@
   background-color: #fff;
 }
 
+/* The class colours are picked for a dark page: darkened, the names can be read on parchment. */
+:root[data-game='wow-classic'][data-classic-mode='era'] [data-class='shaman'] {
+  --class-color: #0058b0 !important;
+}
+
+:root[data-game='wow-classic'][data-classic-mode='era'] [data-class='mage'] {
+  --class-color: #0a7fa3 !important;
+}
+
+:root[data-game='wow-classic'][data-classic-mode='era'] [data-class='hunter'] {
+  --class-color: #4f7a1f !important;
+}
+
+:root[data-game='wow-classic'][data-classic-mode='era'] [data-class='druid'] {
+  --class-color: #b35400 !important;
+}
+
+:root[data-game='wow-classic'][data-classic-mode='era'] [data-class='rogue'] {
+  --class-color: #7a6a00 !important;
+}
+
+:root[data-game='wow-classic'][data-classic-mode='era'] [data-class='warlock'] {
+  --class-color: #5254b8 !important;
+}
+
+:root[data-game='wow-classic'][data-classic-mode='era'] [data-class='paladin'] {
+  --class-color: #b8467f !important;
+}
+
+:root[data-game='wow-classic'][data-classic-mode='era'] [data-class='priest'] {
+  --class-color: #555555 !important;
+}
+
 /* The games' colours are picked for a dark page: darkened, they can be seen on parchment. */
 :root[data-game='wow-classic'][data-classic-mode='era'] .game-switcher-item .game-icon {
   color: color-mix(in srgb, var(--game-color) 65%, black);

@@ -21,6 +21,7 @@ import {
 import { ClassicLadder } from './classic-ladder.tsx';
 import { EditClassicView } from './actions/edit-classic-view.tsx';
 import { ModeBadge } from './mode-badge.tsx';
+import { Tombstone } from './tombstone.tsx';
 import '@/features/views/components/shared/empty-state.css';
 import './classic-view-detail.css';
 
@@ -92,7 +93,7 @@ export function ClassicViewDetail() {
               )}
               {dead > 0 && (
                 <span className="header-meta-item classic-dead-count">
-                  <span className="classic-rip" aria-hidden={true} />
+                  <Tombstone />
                   {dead} dead
                 </span>
               )}

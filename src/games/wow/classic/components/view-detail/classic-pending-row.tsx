@@ -9,8 +9,8 @@ interface ClassicPendingRowProps {
 
 export function ClassicPendingRow({ character, status }: Readonly<ClassicPendingRowProps>) {
   return (
-    <tr className="classic-row--pending">
-      <td colSpan={5}>
+    <tr className="classic-row-pending">
+      <td colSpan={6}>
         <div className="classic-pending">
           <span className="classic-character-name">{formatCharacterName(character)}</span>
           <PendingStatus status={status} />

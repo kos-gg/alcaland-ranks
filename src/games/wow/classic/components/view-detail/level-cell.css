@@ -1,48 +1,60 @@
 .level-cell {
-  min-width: 6rem;
+  width: 9rem;
 }
 
+/* The gain goes before the number, so the numbers line up down the ladder. */
 .level-cell-level {
   display: flex;
+  flex-direction: row-reverse;
   align-items: center;
-  font-size: 0.875rem;
-  font-weight: 600;
-  white-space: nowrap;
+  justify-content: flex-start;
+  gap: 0.375rem;
 }
 
-.level-cell-xp {
-  font-size: 0.75rem;
-  color: var(--ink-3);
+.level-cell-value {
+  font-size: 1.625rem;
+  font-weight: 650;
+  line-height: 1;
+  color: var(--ink);
 }
 
 .level-cell-track {
-  height: 0.5rem;
-  margin-top: 0.25rem;
+  width: 6rem;
+  height: 0.3125rem;
+  margin: 0.375rem 0 0 auto;
   border-radius: 999px;
   background: var(--panel-2);
+  box-shadow: inset 0 0 0 1px var(--rule);
   overflow: hidden;
 }
 
 .level-cell-fill {
   height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(to bottom, #750970 50%, #4c0949 50%);
+  background: var(--xp);
+}
+
+.level-cell-xp {
+  margin-top: 0.25rem;
+  font-size: 0.6875rem;
+  text-align: right;
+  white-space: nowrap;
+  color: var(--ink-3);
 }
 
 @media (max-width: 639px) {
   .level-cell {
-    min-width: 5rem;
+    width: 6.5rem;
   }
 
-  .level-cell-level {
-    font-size: 0.8125rem;
+  .level-cell-value {
+    font-size: 1.25rem;
+  }
+
+  .level-cell-track {
+    width: 4.5rem;
   }
 
   .level-cell-xp {
     font-size: 0.625rem;
-  }
-
-  .level-cell-track {
-    height: 0.375rem;
   }
 }
