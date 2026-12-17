@@ -45,7 +45,7 @@ export function ClassicViewDetail() {
   const dataSettings = extraArguments?.type === 'wow_classic' ? extraArguments : null;
   const mode = dataSettings?.mode ?? settings?.mode;
   useClassicModeTheme(mode);
-  const { isSaving, pending, failed, save, clearFailed } = useSaveEntities(
+  const { isSaving, pending, settledRows, failed, save, clearFailed } = useSaveEntities(
     viewId,
     viewName,
     characters,
@@ -57,8 +57,6 @@ export function ClassicViewDetail() {
       toRequest: (character) => toEntityRequest(character, editMode!),
     },
   );
-  const pendingKeys = new Set(pending.map((p) => characterKey(p.entity)));
-  const ladderCharacters = characters.filter((c) => !pendingKeys.has(characterKey(fromData(c))));
   const [isEditOpen, setIsEditOpen] = useState(false);
 
   useLeaveInvalidLadder(isValid);
@@ -105,7 +103,7 @@ export function ClassicViewDetail() {
           <LadderEmptyState noun="characters" onAdd={editMode ? () => setIsEditOpen(true) : null} />
         ) : (
           <ClassicLadder
-            characters={ladderCharacters}
+            characters={settledRows}
             cachedCharacters={cachedCharacters}
             pending={pending}
           />

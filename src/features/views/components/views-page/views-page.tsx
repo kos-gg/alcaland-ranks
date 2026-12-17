@@ -2,6 +2,7 @@ import { ComponentType, ReactNode, useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { fetchCurrentOwners, viewKeys } from '@/features/views/api/viewQueries.ts';
+import { whenLeaving } from '@/features/views/model/leaving.ts';
 import { X } from 'lucide-react';
 import { useAppSelector } from '@/app/hooks.ts';
 import { selectIsAuthenticated, selectUsername } from '@/app/authSlice.ts';
@@ -113,10 +114,10 @@ export function ViewsPage({
       if (!isNoLongerOwner) showError('Failed to leave ladder — please try again');
       owners = [];
     }
-    // An admin who is no longer an owner must not go on: for them it deletes the ladder.
-    if (!username || !owners.includes(username)) {
+    const leaving = whenLeaving(owners, username);
+    if (leaving === 'not-an-owner') {
       queryClient.invalidateQueries({ queryKey: viewKeys.ownList() });
-    } else if (owners.length === 1) setViewToLeave(view);
+    } else if (leaving === 'last-owner') setViewToLeave(view);
     else deleteView(id);
   };
 

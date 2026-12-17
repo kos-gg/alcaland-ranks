@@ -36,7 +36,7 @@ export function LolViewDetail() {
   const sync = useSyncView(viewId);
   const { isOwner } = useView(viewId);
   const riotIds = players.map(toRiotId);
-  const { isSaving, pending, failed, save, clearFailed } = useSaveEntities(
+  const { isSaving, pending, settledRows, failed, save, clearFailed } = useSaveEntities(
     viewId,
     viewName,
     players,
@@ -48,8 +48,6 @@ export function LolViewDetail() {
       toRequest: (riotId) => ({ type: 'lol', ...riotId }),
     },
   );
-  const pendingKeys = new Set(pending.map((p) => riotIdKey(p.entity)));
-  const ladderPlayers = players.filter((_, i) => !pendingKeys.has(riotIdKey(riotIds[i])));
   const [isEditOpen, setIsEditOpen] = useState(false);
 
   useLeaveInvalidLadder(isValid);
@@ -74,7 +72,7 @@ export function LolViewDetail() {
           <LadderEmptyState noun="players" onAdd={isOwner ? () => setIsEditOpen(true) : null} />
         ) : (
           <LolLadder
-            players={ladderPlayers}
+            players={settledRows}
             cachedPlayers={cachedPlayers}
             pending={pending}
             queue={queue}

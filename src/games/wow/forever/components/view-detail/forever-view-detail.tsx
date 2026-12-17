@@ -34,7 +34,7 @@ export function ForeverViewDetail() {
   const { view, isOwner } = useView(viewId);
   // A guild ladder's members are managed by the backend, following the roster.
   const canEdit = isOwner && !view?.extraArguments?.isGuild;
-  const { isSaving, pending, failed, save, clearFailed } = useSaveEntities(
+  const { isSaving, pending, settledRows, failed, save, clearFailed } = useSaveEntities(
     viewId,
     viewName,
     characters,
@@ -46,8 +46,6 @@ export function ForeverViewDetail() {
       toRequest: toEntityRequest,
     },
   );
-  const pendingKeys = new Set(pending.map((p) => characterKey(p.entity)));
-  const ladderCharacters = characters.filter((c) => !pendingKeys.has(characterKey(c)));
   const [isEditOpen, setIsEditOpen] = useState(false);
   const atMaxLevel = characters.filter((c) => c.level === MAX_LEVEL).length;
 
@@ -86,7 +84,7 @@ export function ForeverViewDetail() {
           <LadderEmptyState noun="characters" onAdd={canEdit ? () => setIsEditOpen(true) : null} />
         ) : (
           <ForeverLadder
-            characters={ladderCharacters}
+            characters={settledRows}
             cachedCharacters={cachedCharacters}
             pending={pending}
           />
