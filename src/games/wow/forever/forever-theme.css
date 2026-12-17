@@ -67,3 +67,21 @@
   color: var(--gold);
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
 }
+
+/* The ladder's actions in the gold of the logo: in the default's grey they sink into the
+   leather and the firelight behind the title. */
+:root[data-game='wow-forever'] .header-button {
+  background: var(--beacon-soft);
+  border-color: var(--beacon-edge);
+  color: var(--beacon);
+}
+
+:root[data-game='wow-forever'] .header-button:hover:not(:disabled) {
+  background: var(--beacon-hover);
+  border-color: var(--beacon);
+}
+
+:root[data-game='wow-forever'] .header-button-info {
+  color: inherit;
+  opacity: 0.7;
+}
