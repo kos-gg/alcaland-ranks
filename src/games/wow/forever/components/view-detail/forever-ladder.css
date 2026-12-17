@@ -212,7 +212,11 @@ button.forever-row:hover {
   width: 0.5rem;
 }
 
+/* On a chip as the gains are, so a move and a gain read as one family. */
 .forever-standing {
+  margin-top: 0.125rem;
+  padding: 0.0625rem 0.3125rem;
+  border-radius: var(--rad-sm);
   font-size: 0.75rem;
   font-weight: 700;
   white-space: nowrap;
@@ -220,10 +224,12 @@ button.forever-row:hover {
 
 .forever-standing--up {
   color: var(--up);
+  background: color-mix(in srgb, var(--up) 10%, transparent);
 }
 
 .forever-standing--down {
   color: var(--down);
+  background: color-mix(in srgb, var(--down) 12%, transparent);
 }
 
 .forever-level-gain {
@@ -464,6 +470,7 @@ button.forever-row[aria-expanded='true'] .forever-row-chevron {
   }
 
   .forever-standing {
+    padding: 0 0.1875rem;
     font-size: 0.625rem;
   }
 
