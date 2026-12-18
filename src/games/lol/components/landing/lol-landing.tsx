@@ -4,6 +4,7 @@ import { selectIsAuthenticated } from '@/app/authSlice.ts';
 import { ViewsPage } from '@/features/views/components/views-page/views-page.tsx';
 import { CreateLolView } from './create-lol-view.tsx';
 import { LolIntro } from './lol-intro.tsx';
+import { LolFirstLadder } from './lol-first-ladder.tsx';
 
 const LOL_COPY = {
   members: 'Players',
@@ -24,6 +25,7 @@ export function LolLanding() {
       title="Ranked ladder tracker"
       copy={LOL_COPY}
       CreateDialog={CreateLolView}
+      EmptyState={LolFirstLadder}
     />
   );
 }

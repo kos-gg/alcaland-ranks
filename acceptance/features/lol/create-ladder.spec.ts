@@ -20,7 +20,7 @@ test.describe('League of Legends: creating a ladder', () => {
     backend.operationStatus = 'PENDING';
 
     await page.goto('/lol');
-    await page.getByRole('button', { name: 'Create your first ladder' }).click();
+    await page.getByRole('button', { name: 'Track your friends' }).click();
     await page.getByPlaceholder('e.g., Friday Flex Squad').fill('Solo Grinders');
     await page.getByLabel('Riot ID').fill('Faker#KR1');
     await page.getByRole('button', { name: 'Add', exact: true }).click();
