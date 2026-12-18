@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { WowTalentTree } from '@/games/wow/forever/api/forever-types.ts';
+import { WowTalentGroup, WowTalentTree } from '@/games/wow/forever/api/forever-types.ts';
 import talentTrees from './talent-trees.json';
-import { wowheadTalentCalc } from './talents.ts';
+import { activeSpecIndex, specName, specsToShow, wowheadTalentCalc } from './talents.ts';
 
 const tree = (name: string, talents: [spellId: number, rank: number][]): WowTalentTree => ({
   name,
@@ -65,5 +65,42 @@ describe('wowheadTalentCalc', () => {
 
   it("is null for a class Wowhead's trees don't have", () => {
     expect(wowheadTalentCalc('Death Knight', [])).toBeNull();
+  });
+});
+
+describe('the specs of a character with dual spec', () => {
+  const trees = (...points: [name: string, points: number][]): WowTalentTree[] =>
+    points.map(([name, spent]) => ({ name, points: spent, talents: [] }));
+  const spec = (active: boolean, ...points: [name: string, points: number][]): WowTalentGroup => ({
+    active,
+    specializations: trees(...points),
+  });
+
+  it('are named after the tree with the most points', () => {
+    const elemental = spec(true, ['Elemental', 31], ['Enhancement', 5], ['Restoration', 15]);
+
+    expect(specName(elemental, 0)).toBe('Elemental');
+  });
+
+  it('take the first tree on a tie', () => {
+    expect(specName(spec(true, ['Arcane', 20], ['Fire', 20], ['Frost', 11]), 0)).toBe('Arcane');
+  });
+
+  it('are named by their place while they have no points', () => {
+    expect(specName(spec(false, ['Arcane', 0], ['Fire', 0], ['Frost', 0]), 1)).toBe('Spec 2');
+  });
+
+  it('leave out the other spec until it has points spent', () => {
+    const active = spec(true, ['Arcane', 10]);
+    const empty = spec(false, ['Arcane', 0]);
+    const spent = spec(false, ['Fire', 3]);
+
+    expect(specsToShow([active, empty])).toEqual([active]);
+    expect(specsToShow([spent, active])).toEqual([spent, active]);
+  });
+
+  it('show the active one first, or the first when none says it is', () => {
+    expect(activeSpecIndex([spec(false, ['Fire', 3]), spec(true, ['Arcane', 10])])).toBe(1);
+    expect(activeSpecIndex([spec(false, ['Fire', 3])])).toBe(0);
   });
 });
