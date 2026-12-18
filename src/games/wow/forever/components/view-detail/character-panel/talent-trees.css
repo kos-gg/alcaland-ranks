@@ -39,19 +39,16 @@
   margin-bottom: 0.75rem;
 }
 
-/* The spec's tree icon before its name, under the dual spec toggle or alone over the trees. */
+/* The spec's tree icon before its name, in the dual spec toggle's frame even when it is alone. */
 .talent-spec {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
 }
 
-p.talent-spec {
-  font-family: var(--font-display);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  color: var(--ink-2);
+/* Alone, it is only a label: nothing to switch to. */
+.talent-spec--alone {
+  cursor: default;
 }
 
 /* A talent's frame; the spec not in use is dimmed, as a spell that can't be cast. */

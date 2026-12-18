@@ -65,9 +65,11 @@ export function TalentTrees({ character }: Readonly<{ character: ForeverCharacte
         </div>
       )}
       {groups?.length === 1 && (
-        <p className="talent-spec talent-trees-specs">
-          <SpecLabel characterClass={character.characterClass} spec={groups[0]} position={0} />
-        </p>
+        <div className="create-mode-toggle talent-trees-specs">
+          <span className="create-mode-btn create-mode-btn--active talent-spec talent-spec--alone">
+            <SpecLabel characterClass={character.characterClass} spec={groups[0]} position={0} />
+          </span>
+        </div>
       )}
       {!shown && <p className="character-panel-missing">Talents haven't synced yet.</p>}
       {shown && !spent && <p className="character-panel-missing">No talent points spent yet.</p>}
