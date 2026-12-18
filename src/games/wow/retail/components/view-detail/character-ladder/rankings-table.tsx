@@ -1,60 +1,94 @@
+import { useId } from 'react';
 import { WowProfile } from '@/games/wow/retail/api/wow-types.ts';
 import { CLASS_TEXT_COLORS, getClassSlug } from '@/games/wow/class-colors.ts';
-import { getRankChange, formatRankChange } from '@/games/wow/retail/utils.ts';
+import { CLASS_IMAGES, getClassImageKey } from '@/games/wow/class-images.ts';
+import { SPEC_IMAGES, getSpecImageKey, getSpecName } from '@/games/wow/retail/spec-images.ts';
+import { RankingRow } from './ranking-row.tsx';
 import './rankings-table.css';
+
+const REGION_NAMES: Record<string, string> = {
+  eu: 'Europe',
+  us: 'Americas',
+  kr: 'Korea',
+  tw: 'Taiwan',
+};
 
 interface RankingsTableProps {
   character: WowProfile;
   cachedProfile: WowProfile | undefined;
 }
 
+/**
+ * Where the character stands, overall, in their class and in each spec they play: one table,
+ * so world, region and realm line up down every row.
+ */
 export function RankingsTable({ character, cachedProfile }: Readonly<RankingsTableProps>) {
+  const titleId = useId();
+  const specs = character.mythicPlusRanks.specs.filter((s) => s.score > 0);
+  const classColor = CLASS_TEXT_COLORS[getClassSlug(character.class)];
+
   return (
-    <div className="rankings-section">
-      <h4 className="rankings-section-title">Rankings</h4>
+    <section className="rankings-section" aria-labelledby={titleId}>
+      <h4 id={titleId} className="expanded-section-title">
+        Rankings
+      </h4>
       <div className="table-scroll">
         <table className="rankings-table">
           <thead>
             <tr>
-              <th className="rankings-th rankings-th--label" />
-              <th className="rankings-th">World</th>
-              <th className="rankings-th">Region</th>
-              <th className="rankings-th">Realm</th>
+              <th scope="col" className="rankings-th rankings-th--label">
+                <span className="sr-only">Ranking</span>
+              </th>
+              <th scope="col" className="rankings-th">
+                Score
+              </th>
+              <th scope="col" className="rankings-th">
+                World
+              </th>
+              <th scope="col" className="rankings-th">
+                {REGION_NAMES[character.region] ?? character.region.toUpperCase()}
+              </th>
+              <th scope="col" className="rankings-th">
+                {character.realm}
+              </th>
             </tr>
           </thead>
           <tbody>
-            {(['overall', 'class'] as const).map((rankType) => (
-              <tr key={rankType} className="rankings-tr">
-                <td
-                  className="rankings-td-label"
-                  style={
-                    rankType === 'class'
-                      ? { color: CLASS_TEXT_COLORS[getClassSlug(character.class)] ?? 'var(--ink)' }
-                      : undefined
-                  }
-                >
-                  {rankType === 'overall' ? 'Overall' : character.class}
-                </td>
-                {(['world', 'region', 'realm'] as const).map((key) => {
-                  const current = character.mythicPlusRanks[rankType][key];
-                  const previous = cachedProfile?.mythicPlusRanks[rankType][key];
-                  const change = getRankChange(current, previous);
-                  return (
-                    <td key={key} className="rankings-td">
-                      <span className="ranking-value">#{Math.round(current).toLocaleString()}</span>
-                      {change !== null && change !== 0 && (
-                        <span className={`rank-change ${change > 0 ? 'improved' : 'declined'}`}>
-                          {formatRankChange(change)}
-                        </span>
-                      )}
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
+            <RankingRow
+              label="Overall"
+              score={character.score}
+              ranks={character.mythicPlusRanks.overall}
+              before={cachedProfile?.mythicPlusRanks.overall}
+            />
+            <RankingRow
+              label={character.class}
+              color={classColor}
+              icon={CLASS_IMAGES[getClassImageKey(character.class)]}
+              ranks={character.mythicPlusRanks.class}
+              before={cachedProfile?.mythicPlusRanks.class}
+            />
           </tbody>
+          {specs.length > 0 && (
+            <tbody>
+              <tr>
+                <th scope="rowgroup" colSpan={5} className="rankings-group">
+                  By spec
+                </th>
+              </tr>
+              {specs.map((spec) => (
+                <RankingRow
+                  key={spec.name}
+                  label={getSpecName(character.class, spec.name)}
+                  icon={SPEC_IMAGES[getSpecImageKey(character.class, spec.name)]}
+                  score={spec.score}
+                  ranks={spec}
+                  before={cachedProfile?.mythicPlusRanks.specs.find((s) => s.name === spec.name)}
+                />
+              ))}
+            </tbody>
+          )}
         </table>
       </div>
-    </div>
+    </section>
   );
 }

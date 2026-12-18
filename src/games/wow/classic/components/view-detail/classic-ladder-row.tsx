@@ -1,6 +1,9 @@
 import { useId, useState } from 'react';
 import { CheckSquare, ChevronDown, Square } from 'lucide-react';
+import { formatPlacesMoved } from '@/features/views/model/places-moved.ts';
+import { classColorProps } from '@/games/wow/classic/model/class-color.ts';
 import { LadderEntry } from '@/games/wow/classic/model/ladder.ts';
+import { compactTimeSince } from '@/games/wow/model/last-login.ts';
 import { CharacterIcons } from './character-icons.tsx';
 import { CharacterMarks } from './character-marks.tsx';
 import { CharacterPortrait } from './character-portrait.tsx';
@@ -8,39 +11,66 @@ import { LevelCell } from './level-cell.tsx';
 import { CharacterPanel } from './character-panel/character-panel.tsx';
 
 const formatLastLogin = (lastLogin: string) =>
-  new Date(lastLogin).toLocaleString('en-GB', {
-    year: 'numeric',
-    month: 'long',
+  new Date(lastLogin).toLocaleDateString('en-GB', {
     day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
+    month: 'short',
+    year: 'numeric',
   });
 
+const timeSince = (lastLogin: string) => {
+  const since = compactTimeSince(new Date(lastLogin), new Date());
+  return since === 'now' ? 'Online now' : `${since} ago`;
+};
+
 interface ClassicLadderRowProps {
+  position: number;
   entry: LadderEntry;
+  /** False for a row to look at only, like the landing's example: it opens no panel. */
+  expandable: boolean;
   /** While two characters are being picked to compare: whether this is one, and how to pick it. */
   selection: { selected: boolean; onToggle: () => void } | null;
 }
 
-export function ClassicLadderRow({ entry, selection }: Readonly<ClassicLadderRowProps>) {
+export function ClassicLadderRow({
+  position,
+  entry,
+  expandable,
+  selection,
+}: Readonly<ClassicLadderRowProps>) {
   const { character, standingChange, levelGain } = entry;
   const [open, setOpen] = useState(false);
   const panelId = useId();
-
-  const color = selection?.selected
-    ? 'selected'
-    : character.faction === 'Horde'
-      ? 'horde'
-      : 'alliance';
 
   return (
     <>
       {/* Clicking anywhere on the row opens it; the chevron is its button for the keyboard. */}
       <tr
-        className={`classic-row classic-row--${color}`}
-        onClick={selection ? selection.onToggle : () => setOpen((wasOpen) => !wasOpen)}
+        className="classic-row"
+        data-faction={character.faction === 'Horde' ? 'horde' : 'alliance'}
+        data-dead={character.isDead}
+        data-selected={!!selection?.selected}
+        {...classColorProps(character.characterClass)}
+        data-expandable={expandable}
+        onClick={
+          selection
+            ? selection.onToggle
+            : expandable
+              ? () => setOpen((wasOpen) => !wasOpen)
+              : undefined
+        }
       >
+        {/* Places moved under the place, as on the other games' ladders. */}
+        <td className="classic-cell-position num">
+          {position}
+          {standingChange !== null && standingChange !== 0 && (
+            <span
+              className={`classic-gain${standingChange < 0 ? ' classic-gain--down' : ''}`}
+              title="Places moved last 24h"
+            >
+              {formatPlacesMoved(standingChange)}
+            </span>
+          )}
+        </td>
         <td className="classic-cell-avatar">
           <CharacterPortrait character={character} />
         </td>
@@ -49,26 +79,21 @@ export function ClassicLadderRow({ entry, selection }: Readonly<ClassicLadderRow
             <div className="classic-character-who">
               <div className="classic-character-names">
                 <span className="classic-character-name">{character.name}</span>
-                {standingChange !== null && standingChange !== 0 && (
-                  <span
-                    className={`classic-gain${standingChange < 0 ? ' classic-gain--down' : ''}`}
-                    title="Places moved since the last snapshot"
-                  >
-                    {standingChange > 0 ? `↑ ${standingChange}` : `↓ ${-standingChange}`}
-                  </span>
-                )}
+                <CharacterMarks isSelfFound={character.isSelfFound} isDead={character.isDead} />
                 {character.alias && (
                   <span className="classic-character-alias">{character.alias}</span>
                 )}
-                {character.guild && <span>&lt;{character.guild}&gt;</span>}
               </div>
-              <span>
-                ({character.region.toUpperCase()}) {character.realm}
+              {character.guild && (
+                <span className="classic-character-guild">&lt;{character.guild}&gt;</span>
+              )}
+              <span className="classic-character-tags">
+                <span className="classic-tag">{character.region.toUpperCase()}</span>
+                <span className="classic-tag">{character.realm}</span>
               </span>
             </div>
-            <CharacterMarks isSelfFound={character.isSelfFound} isDead={character.isDead} />
             <div className="classic-last-login">
-              <span>Last logged in</span>
+              <span>{timeSince(character.lastLogin)}</span>
               <time dateTime={character.lastLogin}>{formatLastLogin(character.lastLogin)}</time>
             </div>
           </div>
@@ -95,20 +120,22 @@ export function ClassicLadderRow({ entry, selection }: Readonly<ClassicLadderRow
               )}
             </button>
           ) : (
-            <button
-              type="button"
-              aria-label={`Details of ${character.name}`}
-              aria-expanded={open}
-              aria-controls={panelId}
-            >
-              <ChevronDown aria-hidden={true} />
-            </button>
+            expandable && (
+              <button
+                type="button"
+                aria-label={`Details of ${character.name}`}
+                aria-expanded={open}
+                aria-controls={panelId}
+              >
+                <ChevronDown aria-hidden={true} />
+              </button>
+            )
           )}
         </td>
       </tr>
       {open && (
         <tr>
-          <td colSpan={5} className="classic-cell-panel">
+          <td colSpan={6} className="classic-cell-panel">
             {/* What a phone has no columns for. */}
             <div className="classic-panel-identity">
               <CharacterPortrait character={character} />

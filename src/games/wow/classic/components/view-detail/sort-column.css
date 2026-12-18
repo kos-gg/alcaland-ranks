@@ -1,16 +1,29 @@
 .sort-column {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem;
   width: 100%;
-  padding: 0 0.5rem;
+  padding: 0;
   border: none;
   background: none;
-  font-size: 1.125rem;
-  line-height: 1.75rem;
-  text-align: right;
-  color: #9ca3af;
+  white-space: nowrap;
   cursor: pointer;
+  transition: color var(--motion-fast);
 }
 
+.sort-column:hover,
 .sort-column[data-active='true'] {
-  color: #1f2937;
+  color: var(--ink);
+}
+
+.sort-column-arrow {
+  flex-shrink: 0;
+  width: 0.75rem;
+  height: 0.75rem;
+  color: var(--ink-4);
+}
+
+.sort-column[data-active='true'] .sort-column-arrow {
+  color: var(--beacon);
 }

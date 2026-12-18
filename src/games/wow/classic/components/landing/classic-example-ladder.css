@@ -1,0 +1,51 @@
+.classic-example {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.classic-example .create-mode-toggle {
+  align-self: flex-start;
+}
+
+.classic-example-figure {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.classic-example-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.classic-example-name {
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+/* It says something about the ladder, it isn't something to press. */
+.classic-example-badge {
+  margin-left: auto;
+  padding: 0.25rem 0.625rem;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--gold) 14%, transparent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--gold);
+}
+
+/* Beside the pitch there's no room for the toolbar or when each was last seen: the rows say enough. */
+.classic-example .ladder-toolbar,
+.classic-example .classic-last-login,
+.classic-example .classic-head-character .sort-column,
+.classic-example .classic-table tr > :last-child,
+.classic-example .pager {
+  display: none;
+}
+
+.classic-example .classic-ladder {
+  box-shadow: var(--lift-lg);
+}

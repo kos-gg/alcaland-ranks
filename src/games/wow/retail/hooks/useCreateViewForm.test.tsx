@@ -516,6 +516,14 @@ describe('useCreateViewForm', () => {
       return rowId;
     };
 
+    it('starts in it when asked to', () => {
+      const { result } = renderHook(() => useCreateViewForm(onClose, onCreateView, 'guild'), {
+        wrapper,
+      });
+
+      expect(result.current.isGuild).toBe(true);
+    });
+
     it('clears the rows but keeps the ladder name', async () => {
       const { result } = renderForm();
       act(() => result.current.setName('My Ladder'));

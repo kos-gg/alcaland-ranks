@@ -19,12 +19,14 @@ export function useDataDragonVersion(): string | undefined {
 }
 
 interface ChampionSummary {
-  data: Record<string, { key: string; name: string; image: { full: string } }>;
+  data: Record<string, { id: string; key: string; name: string; image: { full: string } }>;
 }
 
 export interface Champion {
   name: string;
   iconUrl: string;
+  /** The art of their base skin, wide: what the client shows behind them. */
+  splashUrl: string;
 }
 
 const fetchChampions = async (version: string): Promise<Map<number, Champion>> => {
@@ -34,7 +36,11 @@ const fetchChampions = async (version: string): Promise<Map<number, Champion>> =
   return new Map(
     Object.values(data).map((c) => [
       Number(c.key),
-      { name: c.name, iconUrl: `${DDRAGON}/cdn/${version}/img/champion/${c.image.full}` },
+      {
+        name: c.name,
+        iconUrl: `${DDRAGON}/cdn/${version}/img/champion/${c.image.full}`,
+        splashUrl: `${DDRAGON}/cdn/img/champion/splash/${c.id}_0.jpg`,
+      },
     ]),
   );
 };

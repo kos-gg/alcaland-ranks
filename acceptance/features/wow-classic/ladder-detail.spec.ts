@@ -42,11 +42,11 @@ test.describe('WoW Classic ladder detail', () => {
     await expect(rows).toHaveCount(2);
     await expect(rows.nth(0)).toContainText('Yolo');
     await expect(rows.nth(0)).toContainText('<Olympus>');
-    await expect(rows.nth(0)).toContainText("(EU) Nek'Rosh");
-    await expect(rows.nth(0)).toContainText('↑ 1');
+    await expect(rows.nth(0)).toContainText("EUNek'Rosh");
+    await expect(rows.nth(0)).toContainText('▲1');
     await expect(rows.nth(0)).toContainText('+12');
     await expect(rows.nth(1)).toContainText('Brakk');
-    await expect(rows.nth(1)).toContainText('↓ 1');
+    await expect(rows.nth(1)).toContainText('▼1');
   });
 
   test('picking a class leaves only its characters', async ({ page }) => {

@@ -15,6 +15,8 @@ export function useComparison(characters: ClassicCharacter[]) {
   return {
     isPicking: pickedIds !== null,
     isPicked: (id: number) => ids.includes(id),
+    /** How many are picked so far, out of two. */
+    pickedCount: ids.length,
     /** The two picked, once there are two. */
     pair,
     isOpen: isOpen && pair !== null,

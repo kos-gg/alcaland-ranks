@@ -1,6 +1,5 @@
+import { CreateMode } from '@/games/wow/model/create-mode.ts';
 import './create-mode-toggle.css';
-
-export type CreateMode = 'characters' | 'guild';
 
 interface CreateModeToggleProps {
   mode: CreateMode;

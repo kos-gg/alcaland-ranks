@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -6,7 +6,10 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { ApiError } from '@/shared/api/ApiError.ts';
 import { ToastProvider } from '@/shared/components/toaster/ToastProvider.tsx';
 import { GameContext } from '@/shared/game/game.ts';
+import { ViewGroup } from '@/features/views/api/view-types.ts';
+import { NewLadder } from '@/features/views/api/viewApi.ts';
 import { LadderAction } from './ladder-action.tsx';
+import { LadderMenu } from './ladder-menu.tsx';
 
 const VIEW_ID = '4aec2617-403e-46dd-9456-ee2350ca5df9';
 const forbidden = () => Promise.reject(new ApiError(403, 'x', 'FORBIDDEN'));
@@ -44,6 +47,16 @@ function Address() {
   return <p>At {pathname + search}</p>;
 }
 
+const GUILD = { type: 'wow_forever', name: 'tsalab', region: 'eu', blizzardId: 1 } as const;
+
+// What a game asks for to join the ladder of its guild.
+const toGuildLadder = (group: ViewGroup, name: string): NewLadder => ({
+  name,
+  entities: [{ type: group.type, name: group.name, region: group.region }],
+  game: 'WOW_FOREVER',
+  extraArguments: { type: 'wow', isGuild: true },
+});
+
 const renderButton = (search = '?queue=flex') =>
   render(
     <QueryClientProvider
@@ -57,7 +70,9 @@ const renderButton = (search = '?queue=flex') =>
                 path="/lol/:id"
                 element={
                   <>
-                    <LadderAction viewId={VIEW_ID} />
+                    {/* The header's ways in, then its menu, as it puts them. */}
+                    <LadderAction viewId={VIEW_ID} toGuildLadder={toGuildLadder} />
+                    <LadderMenu viewId={VIEW_ID} />
                     <Address />
                   </>
                 }
@@ -71,7 +86,27 @@ const renderButton = (search = '?queue=flex') =>
     </QueryClientProvider>,
   );
 
-const GUILD = { type: 'wow_forever', name: 'tsalab', region: 'eu', blizzardId: 1 };
+/** Opens the header's "⋯" menu. */
+const openMenu = async () =>
+  userEvent.click(await screen.findByRole('button', { name: 'More actions' }));
+
+/** Picks one of the actions in the header's "⋯" menu. */
+const choose = async (action: string) => {
+  await openMenu();
+  await userEvent.click(await screen.findByRole('menuitem', { name: action }));
+};
+
+/** Only Copy link, which anyone has: the ladder's own actions aren't shown yet. */
+const showsOnlyCopyLink = () =>
+  expect(screen.getAllByRole('button')).toEqual([
+    screen.getByRole('button', { name: 'Copy link' }),
+  ]);
+
+/** Only the "⋯" menu, as its owners have it when there is nothing else to show. */
+const showsOnlyTheMenu = () =>
+  expect(screen.getAllByRole('button')).toEqual([
+    screen.getByRole('button', { name: 'More actions' }),
+  ]);
 
 describe('LadderAction', () => {
   beforeEach(() => {
@@ -117,6 +152,16 @@ describe('LadderAction', () => {
     expect(await screen.findByRole('button', { name: 'Follow' })).toBeEnabled();
   });
 
+  it('marks a followed ladder as such, pressed', async () => {
+    mockFollowed.mockResolvedValue({ records: [{ id: VIEW_ID }] });
+    renderButton();
+
+    expect(await screen.findByRole('button', { name: 'Following' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+
   it('unfollows a followed ladder', async () => {
     mockFollowed.mockResolvedValueOnce({ records: [{ id: VIEW_ID }] });
     mockFollowed.mockResolvedValueOnce({ records: [] });
@@ -142,7 +187,7 @@ describe('LadderAction', () => {
     renderButton();
 
     await waitFor(() => expect(mockData).toHaveBeenCalled());
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    showsOnlyCopyLink();
   });
 
   it('shows nothing until it knows whether it is followed', async () => {
@@ -150,7 +195,7 @@ describe('LadderAction', () => {
     renderButton();
 
     await waitFor(() => expect(mockDetail).toHaveBeenCalled());
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    showsOnlyCopyLink();
   });
 
   it('shows nothing until it knows whether it is of a guild', async () => {
@@ -158,7 +203,7 @@ describe('LadderAction', () => {
     renderButton();
 
     await waitFor(() => expect(mockDetail).toHaveBeenCalled());
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    showsOnlyCopyLink();
   });
 
   it("invites someone to the user's own ladder with a new link each time", async () => {
@@ -167,12 +212,12 @@ describe('LadderAction', () => {
     mockCreate.mockResolvedValueOnce({ token: 'tok2', expiresAt: '2026-12-15T11:00:00Z' });
     renderButton();
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Invite' }));
+    await choose('Invite an owner…');
     const link = await screen.findByRole('textbox', { name: 'Invitation link' });
     expect(link).toHaveValue(`${window.location.origin}/lol/${VIEW_ID}?invite=tok%2F1`);
 
     await userEvent.click(screen.getByRole('button', { name: 'Done' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Invite' }));
+    await choose('Invite an owner…');
     expect(await screen.findByRole('textbox', { name: 'Invitation link' })).toHaveValue(
       `${window.location.origin}/lol/${VIEW_ID}?invite=tok2`,
     );
@@ -184,7 +229,8 @@ describe('LadderAction', () => {
     mockCreate.mockResolvedValue({ token: 'tok', expiresAt: '2026-12-15T11:00:00Z' });
     renderButton();
 
-    await user.click(await screen.findByRole('button', { name: 'Invite' }));
+    await user.click(await screen.findByRole('button', { name: 'More actions' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Invite an owner…' }));
     await user.click(await screen.findByRole('button', { name: 'Copy link' }));
 
     expect(await screen.findByRole('button', { name: 'Copied' })).toBeInTheDocument();
@@ -198,10 +244,74 @@ describe('LadderAction', () => {
     mockCreate.mockRejectedValue(new ApiError(400, 'x', 'VIEW_NOT_PUBLISHED'));
     renderButton();
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Invite' }));
+    await choose('Invite an owner…');
 
     expect(await screen.findByText('Publish the ladder to invite someone.')).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('deletes a ladder only the user owns, once they confirm it, and goes to their list', async () => {
+    mockDetail.mockResolvedValue({ owners: ['eric'] });
+    renderButton();
+
+    await choose('Delete');
+
+    const dialog = await screen.findByRole('alertdialog');
+    expect(dialog).toHaveTextContent('Delete Tsalab?');
+    expect(mockLeave).not.toHaveBeenCalled();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
+
+    expect(await screen.findByText('Tsalab deleted')).toBeInTheDocument();
+    expect(screen.getByText('Your ladders')).toBeInTheDocument();
+    expect(mockLeave).toHaveBeenCalledWith(`/views/${VIEW_ID}`);
+  });
+
+  it('keeps the ladder when its owner cancels deleting it', async () => {
+    mockDetail.mockResolvedValue({ owners: ['eric'] });
+    renderButton();
+
+    await choose('Delete');
+    await userEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
+
+    expect(await screen.findByRole('button', { name: 'More actions' })).toBeEnabled();
+    expect(mockLeave).not.toHaveBeenCalled();
+  });
+
+  it('leaves, not deletes, a ladder the user owns with others', async () => {
+    mockDetail.mockResolvedValue({ owners: ['kakoshi', 'eric'] });
+    renderButton();
+
+    await openMenu();
+    expect(await screen.findByRole('menuitem', { name: 'Invite an owner…' })).toBeInTheDocument();
+    expect(await screen.findByRole('menuitem', { name: 'Leave' })).toBeInTheDocument();
+    expect(screen.queryByRole('menuitem', { name: 'Delete' })).not.toBeInTheDocument();
+  });
+
+  it("copies the ladder's link, without what the address carries", async () => {
+    const user = userEvent.setup();
+    renderButton('?queue=flex');
+
+    await user.click(await screen.findByRole('button', { name: 'Copy link' }));
+
+    expect(await screen.findByText('Link copied')).toBeInTheDocument();
+    expect(await navigator.clipboard.readText()).toBe(`${window.location.origin}/lol/${VIEW_ID}`);
+  });
+
+  it("offers someone else's ladder its link as a button, with no menu for it alone", async () => {
+    renderButton();
+
+    expect(await screen.findByRole('button', { name: 'Copy link' })).toBeEnabled();
+    expect(screen.queryByRole('button', { name: 'More actions' })).not.toBeInTheDocument();
+  });
+
+  it('keeps Copy link in the menu when its owners have more there', async () => {
+    mockDetail.mockResolvedValue({ owners: ['eric'] });
+    renderButton();
+
+    await openMenu();
+
+    expect(await screen.findByRole('menuitem', { name: 'Copy link' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Copy link' })).not.toBeInTheDocument();
   });
 
   it("accepts an invitation to someone else's ladder, and then offers to invite others", async () => {
@@ -214,7 +324,8 @@ describe('LadderAction', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Accept' }));
 
     expect(await screen.findByText("You're now an owner of Tsalab")).toBeInTheDocument();
-    expect(await screen.findByRole('button', { name: 'Invite' })).toBeEnabled();
+    await openMenu();
+    expect(await screen.findByRole('menuitem', { name: 'Invite an owner…' })).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByText(`At /lol/${VIEW_ID}?queue=flex`)).toBeInTheDocument();
     expect(mockCreate).toHaveBeenCalledWith({ token: 'tok' });
@@ -299,7 +410,8 @@ describe('LadderAction', () => {
     mockDetail.mockResolvedValue({ owners: ['eric'] });
     renderButton('?queue=flex&invite=tok');
 
-    expect(await screen.findByRole('button', { name: 'Invite' })).toBeEnabled();
+    await openMenu();
+    expect(await screen.findByRole('menuitem', { name: 'Invite an owner…' })).toBeInTheDocument();
     expect(await screen.findByText(`At /lol/${VIEW_ID}?queue=flex`)).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(mockCreate).not.toHaveBeenCalled();
@@ -326,8 +438,9 @@ describe('LadderAction', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Join' }));
 
     expect(await screen.findByText('You joined Tsalab')).toBeInTheDocument();
-    expect(await screen.findByRole('button', { name: 'Leave' })).toBeEnabled();
-    expect(screen.getAllByRole('button')).toHaveLength(1);
+    await waitFor(() => showsOnlyTheMenu());
+    await openMenu();
+    expect(await screen.findByRole('menuitem', { name: 'Leave' })).toBeInTheDocument();
     expect(mockCreate).toHaveBeenCalledWith(
       expect.objectContaining({
         name: 'Tsalab',
@@ -356,7 +469,7 @@ describe('LadderAction', () => {
     });
     renderButton();
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Leave' }));
+    await choose('Leave');
 
     expect(await screen.findByText('You left Tsalab')).toBeInTheDocument();
     expect(await screen.findByRole('button', { name: 'Join' })).toBeEnabled();
@@ -369,7 +482,7 @@ describe('LadderAction', () => {
     mockDetail.mockResolvedValue({ owners: ['eric'] });
     renderButton();
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Leave' }));
+    await choose('Leave');
 
     const confirm = await screen.findByRole('button', { name: 'Leave and delete' });
     expect(mockLeave).not.toHaveBeenCalled();
@@ -384,10 +497,10 @@ describe('LadderAction', () => {
     mockDetail.mockResolvedValue({ owners: ['eric'] });
     renderButton();
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Leave' }));
+    await choose('Leave');
     await userEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
 
-    expect(await screen.findByRole('button', { name: 'Leave' })).toBeEnabled();
+    expect(await screen.findByRole('button', { name: 'More actions' })).toBeEnabled();
     expect(mockLeave).not.toHaveBeenCalled();
   });
 
@@ -397,7 +510,7 @@ describe('LadderAction', () => {
     mockDetail.mockResolvedValue({ owners: ['kakoshi'] });
     renderButton();
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Leave' }));
+    await choose('Leave');
 
     expect(await screen.findByRole('button', { name: 'Join' })).toBeEnabled();
     expect(mockLeave).not.toHaveBeenCalled();
@@ -409,9 +522,9 @@ describe('LadderAction', () => {
     mockOperation.mockResolvedValue({ id: 'op-leave', status: 'FAILED' });
     renderButton();
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Leave' }));
+    await choose('Leave');
 
     expect(await screen.findByText(/Failed to leave ladder/)).toBeInTheDocument();
-    expect(await screen.findByRole('button', { name: 'Leave' })).toBeEnabled();
+    expect(await screen.findByRole('button', { name: 'More actions' })).toBeEnabled();
   });
 });

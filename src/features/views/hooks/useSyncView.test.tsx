@@ -13,9 +13,15 @@ vi.mock('@/features/views/api/taskApi', () => ({
   pollSyncTask: (...args: unknown[]) => mockPollSyncTask(...args),
 }));
 
+const mockShowInfo = vi.fn();
+const mockShowError = vi.fn();
+
+vi.mock('@/shared/components/toaster/toast.ts', () => ({
+  useToast: () => ({ showInfo: mockShowInfo, showError: mockShowError }),
+}));
+
 const VIEW_ID = '11111111-1111-1111-1111-111111111111';
 const COOLDOWN_KEY = `alcaland:cooldown:${VIEW_ID}`;
-const LAST_SYNCED_KEY = `alcaland:lastSyncedAt:${VIEW_ID}`;
 
 const makeTask = (
   status: 'SUCCESSFUL' | 'ERROR',
@@ -46,14 +52,6 @@ describe('useSyncView', () => {
   // ---------------------------------------------------------------------------
   // Initial state
   // ---------------------------------------------------------------------------
-
-  it('reads lastSyncedAt from localStorage on init', () => {
-    const ts = '2026-01-01T00:00:00.000Z';
-    localStorage.setItem(LAST_SYNCED_KEY, ts);
-    const { wrapper } = makeWrapper();
-    const { result } = renderHook(() => useSyncView(VIEW_ID), { wrapper });
-    expect(result.current.lastSyncedAt).toBe(ts);
-  });
 
   it('is disabled and shows a countdown when an active cooldown is stored', () => {
     const future = new Date(Date.now() + 90_000).toISOString();
@@ -155,7 +153,7 @@ describe('useSyncView', () => {
     expect(result.current.statusMessage).toBe('Synced successfully');
   });
 
-  it('stores lastSyncedAt in localStorage after a successful sync', async () => {
+  it('tells the user the ladder synced', async () => {
     mockCreateSyncTask.mockResolvedValue({ id: 'task-1' });
     mockPollSyncTask.mockResolvedValue(makeTask('SUCCESSFUL'));
     const { wrapper } = makeWrapper();
@@ -165,8 +163,8 @@ describe('useSyncView', () => {
       result.current.triggerSync();
     });
 
-    expect(result.current.lastSyncedAt).not.toBeNull();
-    expect(localStorage.getItem(LAST_SYNCED_KEY)).not.toBeNull();
+    expect(mockShowInfo).toHaveBeenCalledWith('Ladder synced');
+    expect(mockShowError).not.toHaveBeenCalled();
   });
 
   it('invalidates the view data query after a successful sync', async () => {
@@ -229,6 +227,8 @@ describe('useSyncView', () => {
     });
 
     expect(result.current.statusMessage).toBe('Sync failed');
+    expect(mockShowError).toHaveBeenCalledWith('Ladder sync failed');
+    expect(mockShowInfo).not.toHaveBeenCalled();
   });
 
   it('sets statusMessage to "Sync failed — please try again" on network error', async () => {

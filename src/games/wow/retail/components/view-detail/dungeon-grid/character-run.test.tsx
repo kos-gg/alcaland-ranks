@@ -8,7 +8,7 @@ vi.mock('./run-details-panel.tsx', () => ({
   RunDetailsPanel: () => <div data-testid="run-details-panel" />,
 }));
 
-vi.mock('@/games/wow/spec-images.ts', () => ({
+vi.mock('@/games/wow/retail/spec-images.ts', () => ({
   SPEC_IMAGES: {} as Record<string, string>,
   getSpecImageKey: () => 'warrior_arms',
 }));
@@ -59,8 +59,10 @@ describe('CharacterRun', () => {
       <CharacterRun
         character={makeProfile()}
         bestRun={undefined}
+        isShown={false}
         isHighest={false}
         cachedProfiles={[]}
+        expandable
       />,
     );
     expect(screen.getByText('No run')).toBeInTheDocument();
@@ -71,11 +73,28 @@ describe('CharacterRun', () => {
       <CharacterRun
         character={makeProfile()}
         bestRun={makeBestRun(215.7)}
+        isShown={false}
         isHighest={false}
         cachedProfiles={[]}
+        expandable
       />,
     );
     expect(screen.getByText('216')).toBeInTheDocument();
+  });
+
+  it("shows the character's place in the dungeon", () => {
+    render(
+      <CharacterRun
+        character={makeProfile()}
+        bestRun={makeBestRun()}
+        rank={7}
+        isShown={false}
+        isHighest={false}
+        cachedProfiles={[]}
+        expandable
+      />,
+    );
+    expect(screen.getByText('7')).toBeInTheDocument();
   });
 
   it('crowns only the highest run', () => {
@@ -83,8 +102,10 @@ describe('CharacterRun', () => {
       <CharacterRun
         character={makeProfile()}
         bestRun={makeBestRun()}
+        isShown={false}
         isHighest
         cachedProfiles={[]}
+        expandable
       />,
     );
     expect(container.querySelector('.crown-icon')).toBeInTheDocument();
@@ -93,8 +114,10 @@ describe('CharacterRun', () => {
       <CharacterRun
         character={makeProfile()}
         bestRun={makeBestRun()}
+        isShown={false}
         isHighest={false}
         cachedProfiles={[]}
+        expandable
       />,
     );
     expect(container.querySelector('.crown-icon')).not.toBeInTheDocument();
@@ -105,8 +128,10 @@ describe('CharacterRun', () => {
       <CharacterRun
         character={makeProfile()}
         bestRun={undefined}
+        isShown={false}
         isHighest={false}
         cachedProfiles={[]}
+        expandable
       />,
     );
     await userEvent.click(screen.getByText('No run'));
@@ -118,13 +143,30 @@ describe('CharacterRun', () => {
       <CharacterRun
         character={makeProfile()}
         bestRun={makeBestRun()}
+        isShown={false}
         isHighest={false}
         cachedProfiles={[]}
+        expandable
       />,
     );
     expect(screen.queryByTestId('run-details-panel')).not.toBeInTheDocument();
     await userEvent.click(container.querySelector('.character-run')!);
     expect(screen.getByTestId('run-details-panel')).toBeInTheDocument();
+    await userEvent.click(container.querySelector('.character-run')!);
+    expect(screen.queryByTestId('run-details-panel')).not.toBeInTheDocument();
+  });
+
+  it('opens nothing on click when the run is only to look at', async () => {
+    const { container } = render(
+      <CharacterRun
+        character={makeProfile()}
+        bestRun={makeBestRun()}
+        isShown={false}
+        isHighest={false}
+        cachedProfiles={[]}
+        expandable={false}
+      />,
+    );
     await userEvent.click(container.querySelector('.character-run')!);
     expect(screen.queryByTestId('run-details-panel')).not.toBeInTheDocument();
   });
@@ -151,10 +193,12 @@ describe('CharacterRun', () => {
       <CharacterRun
         character={profile}
         bestRun={makeBestRun(200)}
+        isShown={false}
         isHighest={false}
         cachedProfiles={[cachedProfile]}
+        expandable
       />,
     );
-    expect(screen.getByText('+20')).toBeInTheDocument();
+    expect(screen.getByText('+20')).toHaveAttribute('title', 'Gained last 24h');
   });
 });

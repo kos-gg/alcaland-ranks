@@ -1,0 +1,66 @@
+/* How to start on the left, what they will get on the right; one under the other on a phone. */
+.first-ladder {
+  display: grid;
+  grid-template-columns: minmax(18rem, 26rem) minmax(0, 1fr);
+  gap: 2.5rem;
+  padding: 1.75rem 2rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--rad-lg);
+  background: var(--panel);
+}
+
+.first-ladder-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.first-ladder-text {
+  margin: 0.5rem 0 1.5rem;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+
+.first-ladder-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The ways to start set the card's height, so it fits a laptop's screen without scrolling: the
+   example only fills it, cut and faded at the bottom, as a glimpse rather than the whole ladder. */
+.first-ladder-example {
+  position: relative;
+  min-width: 0;
+  min-height: 26rem;
+}
+
+.first-ladder-example-frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, #000 80%, transparent);
+}
+
+@media (max-width: 900px) {
+  .first-ladder {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    padding: 1.25rem;
+  }
+
+  /* One under the other there is no height to match: the example shows whole. */
+  .first-ladder-example {
+    min-height: 0;
+  }
+
+  .first-ladder-example-frame {
+    position: static;
+    mask-image: none;
+  }
+}

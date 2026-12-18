@@ -1,12 +1,12 @@
-import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { useGame } from '@/shared/game/game.ts';
+import { useState } from 'react';
+import { useParams } from 'react-router-dom';
+import { Trophy, Users } from 'lucide-react';
 import { useSyncView } from '@/features/views/hooks/useSyncView.ts';
 import { useView } from '@/features/views/hooks/useView.ts';
 import { useSaveEntities } from '@/features/views/hooks/useSaveEntities.ts';
 import { ViewDetailHeader } from '@/features/views/components/view-detail/view-detail-header.tsx';
 import { SyncErrorDialog } from '@/features/views/components/shared/sync-error-dialog.tsx';
-import { toEntityRequest } from '@/games/wow/forever/api/forever-entity-api.ts';
+import { toEntityRequest, toGuildLadder } from '@/games/wow/forever/api/forever-entity-api.ts';
 import { useLadderData } from '@/features/views/hooks/useLadderData.ts';
 import { ForeverCharacter } from '@/games/wow/forever/api/forever-types.ts';
 import {
@@ -15,14 +15,14 @@ import {
   toCharacterRef,
 } from '@/games/wow/forever/model/character.ts';
 import { regionLabel } from '@/games/wow/constants/regions.ts';
+import { MAX_LEVEL } from '@/games/wow/model/experience.ts';
 import { ForeverLadder } from './forever-ladder.tsx';
 import { EditForeverView } from './actions/edit-forever-view.tsx';
-import '@/features/views/components/shared/empty-state.css';
+import { LadderEmptyState } from '@/features/views/components/shared/ladder-empty-state.tsx';
+import { useLeaveInvalidLadder } from '@/features/views/hooks/useLeaveInvalidLadder.ts';
 
 export function ForeverViewDetail() {
   const { viewId } = useParams();
-  const navigate = useNavigate();
-  const game = useGame();
   const {
     isValid,
     isLoading,
@@ -34,7 +34,7 @@ export function ForeverViewDetail() {
   const { view, isOwner } = useView(viewId);
   // A guild ladder's members are managed by the backend, following the roster.
   const canEdit = isOwner && !view?.extraArguments?.isGuild;
-  const { isSaving, pending, failed, save, clearFailed } = useSaveEntities(
+  const { isSaving, pending, settledRows, failed, save, clearFailed } = useSaveEntities(
     viewId,
     viewName,
     characters,
@@ -46,13 +46,10 @@ export function ForeverViewDetail() {
       toRequest: toEntityRequest,
     },
   );
-  const pendingKeys = new Set(pending.map((p) => characterKey(p.entity)));
-  const ladderCharacters = characters.filter((c) => !pendingKeys.has(characterKey(c)));
   const [isEditOpen, setIsEditOpen] = useState(false);
+  const atMaxLevel = characters.filter((c) => c.level === MAX_LEVEL).length;
 
-  useEffect(() => {
-    if (!isValid) navigate(`/${game}`);
-  }, [isValid, navigate, game]);
+  useLeaveInvalidLadder(isValid);
 
   if (isLoading) return null;
 
@@ -61,7 +58,23 @@ export function ForeverViewDetail() {
       <div className="page-inner page-inner--wide">
         <ViewDetailHeader
           viewId={viewId}
+          toGuildLadder={toGuildLadder}
           title={viewName}
+          meta={
+            <>
+              <span className="header-meta-item">
+                <Users className="header-meta-icon" aria-hidden={true} />
+                {characters.length} {characters.length === 1 ? 'character' : 'characters'}
+              </span>
+              {/* The group's goal: how many have reached it. */}
+              {atMaxLevel > 0 && (
+                <span className="header-meta-item">
+                  <Trophy className="header-meta-icon" aria-hidden={true} />
+                  {atMaxLevel} at level {MAX_LEVEL}
+                </span>
+              )}
+            </>
+          }
           sync={sync}
           isSyncBlocked={isSaving || isEditOpen}
           onEdit={canEdit ? () => setIsEditOpen(true) : null}
@@ -69,17 +82,10 @@ export function ForeverViewDetail() {
         />
 
         {characters.length === 0 && pending.length === 0 ? (
-          <div className="empty-state">
-            <h3 className="empty-title">No characters in this ladder</h3>
-            {canEdit && (
-              <button className="empty-add-btn" onClick={() => setIsEditOpen(true)}>
-                + Add
-              </button>
-            )}
-          </div>
+          <LadderEmptyState noun="characters" onAdd={canEdit ? () => setIsEditOpen(true) : null} />
         ) : (
           <ForeverLadder
-            characters={ladderCharacters}
+            characters={settledRows}
             cachedCharacters={cachedCharacters}
             pending={pending}
           />

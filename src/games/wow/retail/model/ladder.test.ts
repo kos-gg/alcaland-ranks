@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { WowProfile } from '@/games/wow/retail/api/wow-types.ts';
-import { PlacedCharacter, sortLadder } from './ladder.ts';
+import { PlacedCharacter, ilvlGained, scoreGained, sortLadder } from './ladder.ts';
 
 const placed = (
   name: string,
@@ -58,5 +58,35 @@ describe('sortLadder', () => {
 
   it('keeps each character’s place in the ladder', () => {
     expect(sortLadder(rows, { key: 'ilvl', direction: 'desc' })[0].index).toBe(1);
+  });
+});
+
+describe('scoreGained', () => {
+  const profile = (score: number | null) => ({ score }) as WowProfile;
+
+  it('counts whole points gained in the last 24 hours', () => {
+    expect(scoreGained(profile(3001.6), profile(3000))).toBe(2);
+  });
+
+  it('counts none for a drop, a character still syncing or one new to the ladder', () => {
+    expect(scoreGained(profile(2990), profile(3000))).toBe(0);
+    expect(scoreGained(profile(null), profile(3000))).toBe(0);
+    expect(scoreGained(profile(3000), undefined)).toBe(0);
+  });
+});
+
+describe('ilvlGained', () => {
+  const profile = (equippedItemLevel: number, score: number | null = 3000) =>
+    ({ score, equippedItemLevel }) as WowProfile;
+
+  it('counts whole item levels, as shown', () => {
+    expect(ilvlGained(profile(336.2), profile(330.9))).toBe(6);
+    expect(ilvlGained(profile(330.9), profile(330.1))).toBe(0);
+  });
+
+  it('counts none for a drop, a character still syncing or one new to the ladder', () => {
+    expect(ilvlGained(profile(328), profile(330))).toBe(0);
+    expect(ilvlGained(profile(336, null), profile(330))).toBe(0);
+    expect(ilvlGained(profile(336), undefined)).toBe(0);
   });
 });

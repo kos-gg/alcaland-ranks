@@ -1,0 +1,60 @@
+/* A glimpse each, not the whole panel. One column on a phone; wide, the gear and the
+   professions stack beside the stats, which are as tall as both, and the talents, three
+   trees side by side, take the whole width under them. */
+.forever-peeks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+@media (min-width: 52rem) {
+  .forever-peeks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      'gear stats'
+      'professions stats'
+      'talents talents';
+  }
+
+  .forever-peek--gear {
+    grid-area: gear;
+  }
+
+  .forever-peek--professions {
+    grid-area: professions;
+  }
+
+  .forever-peek--stats {
+    grid-area: stats;
+  }
+
+  .forever-peek--talents {
+    grid-area: talents;
+  }
+}
+
+/* The stats lay their groups out by the room they have. */
+.forever-peek--stats {
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.forever-peek-gear {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.forever-peek-talents {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--rad-md);
+}
+
+/* A glimpse: the groups that tell a character's role, and the resistances in their schools'
+   colours, not the whole pane. */
+.forever-peek--stats .stat-group--offensive,
+.forever-peek--stats .stat-group--resources {
+  display: none;
+}

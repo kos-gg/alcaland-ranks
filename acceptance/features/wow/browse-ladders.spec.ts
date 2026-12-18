@@ -10,12 +10,26 @@ test.describe('unauthenticated', () => {
     await mockOwnViews(page);
   });
 
-  test('shows the app title and invites the visitor to sign in', async ({ page }) => {
+  test('tells the visitor what the site does, with an example ladder', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByText('Mythic+ ladder tracker')).toBeVisible();
-    await expect(
-      page.getByRole('heading', { name: "Track your group's Mythic+ climb" }),
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Mythic+ ladders for your group' })).toBeVisible();
+    await expect(page.getByRole('figure', { name: 'Alcaland Pushers' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'How it works' })).toBeVisible();
+  });
+
+  test('gives a glimpse of the rankings and the dungeons', async ({ page }) => {
+    await page.goto('/');
+    const peeks = page.getByRole('region', { name: 'Every key, every ranking' });
+    await expect(peeks.getByText('of all players this season')).toBeVisible();
+    await expect(peeks.getByRole('table')).toBeVisible();
+    await expect(peeks.getByRole('heading', { name: 'Murder Row' })).toBeVisible();
+  });
+
+  test("the glimpse's dungeon runs are to look at only: they open nothing", async ({ page }) => {
+    await page.goto('/');
+    const peeks = page.getByRole('region', { name: 'Every key, every ranking' });
+    await peeks.getByText('Velkan').click();
+    await expect(peeks.getByText('Run details are currently unavailable.')).toHaveCount(0);
   });
 
   test('shows the current season name from the API', async ({ page }) => {
@@ -23,9 +37,9 @@ test.describe('unauthenticated', () => {
     await expect(page.getByText('Midnight Season 1')).toBeVisible();
   });
 
-  test('sends the visitor to login from the empty state', async ({ page }) => {
+  test('sends the visitor to login to create a ladder', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: 'Sign in to get started' }).click();
+    await page.getByRole('link', { name: 'Sign in to create a ladder' }).click();
     await expect(page).toHaveURL('/login');
   });
 });

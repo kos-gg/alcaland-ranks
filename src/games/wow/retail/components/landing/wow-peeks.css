@@ -1,0 +1,27 @@
+/* One column on a phone; wide, the rankings take a little more room than the dungeon. */
+.wow-peeks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (min-width: 52rem) {
+  .wow-peeks {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}
+
+/* Saelith's tier, as their row on the ladder. */
+.wow-peek--rankings {
+  --tier: var(--rarity-legendary);
+  min-width: 0;
+}
+
+.wow-peek--rankings .quantile {
+  font-size: 1rem;
+}
+
+.wow-peek--rankings .quantile-value {
+  font-size: 1.5rem;
+}

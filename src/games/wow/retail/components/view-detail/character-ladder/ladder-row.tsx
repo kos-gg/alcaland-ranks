@@ -1,15 +1,17 @@
 import './ladder-row.css';
 import { memo, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { WowProfile, Season } from '@/games/wow/retail/api/wow-types.ts';
 import { EntityStatus } from '@/features/views/hooks/useSaveEntities.ts';
 import { PendingStatus } from '@/features/views/components/shared/pending-status.tsx';
 import { CharacterMenu } from './character-menu.tsx';
 import { LadderRowExpanded } from './ladder-row-expanded.tsx';
 
+import { formatPlacesMoved } from '@/features/views/model/places-moved.ts';
 import { getScoreClass, getScoreTier } from '@/games/wow/retail/utils.ts';
+import { ilvlGained, scoreGained } from '@/games/wow/retail/model/ladder.ts';
 import { CLASS_IMAGES, getClassImageKey } from '@/games/wow/class-images.ts';
 import { getClassSlug } from '@/games/wow/class-colors.ts';
-import { RACE_IMAGES, getRaceImageKey } from '@/games/wow/race-images.ts';
 
 interface LadderRowProps {
   index: number;
@@ -17,6 +19,8 @@ interface LadderRowProps {
   pendingStatus?: EntityStatus;
   cachedCharacters: WowProfile[];
   season: Season | null;
+  /** Takes the visitor to this character's run in a dungeon. */
+  onShowRun: (character: WowProfile, shortName: string) => void;
 }
 
 export const LadderRow = memo(function LadderRow({
@@ -25,6 +29,7 @@ export const LadderRow = memo(function LadderRow({
   pendingStatus,
   cachedCharacters,
   season,
+  onShowRun,
 }: Readonly<LadderRowProps>) {
   const [isExpanded, setIsExpanded] = useState(false);
   const isSyncing = character.score === null;
@@ -34,21 +39,9 @@ export const LadderRow = memo(function LadderRow({
 
   const showPositionChange =
     !isSyncing && hasHistoricalData && positionChange !== null && positionChange !== 0;
-  const raceImage = RACE_IMAGES[getRaceImageKey(character.race)];
   const cachedCharacter = cachedIndex !== -1 ? cachedCharacters[cachedIndex] : undefined;
-  const scoreGain =
-    !isSyncing && cachedCharacter && cachedCharacter.score !== null
-      ? Math.round(character.score! - cachedCharacter.score)
-      : 0;
-  // Compared as shown, whole levels, so 672.4 after 672.0 is no gain. A drop counts as none:
-  // it is a swap, not lost gear.
-  const ilvlGain =
-    !isSyncing && cachedCharacter
-      ? Math.max(
-          0,
-          Math.floor(character.equippedItemLevel) - Math.floor(cachedCharacter.equippedItemLevel),
-        )
-      : 0;
+  const ilvlGain = ilvlGained(character, cachedCharacter);
+  const gained = scoreGained(character, cachedCharacter);
 
   return (
     <div className="ladder-row" data-tier={isSyncing ? undefined : getScoreTier(character.score!)}>
@@ -60,21 +53,26 @@ export const LadderRow = memo(function LadderRow({
           onClick={() => setIsExpanded((prev) => !prev)}
         >
           <div className="ladder-rank">
-            <span className="rank-number num">{index + 1}</span>
+            {/* The movement under the place, so a glance down the column shows who climbed. */}
+            <span className="ladder-place">
+              <span className="rank-number num">{index + 1}</span>
+              {showPositionChange && (
+                <span
+                  className={`ladder-position-change num ${positionChange > 0 ? 'improved' : 'declined'}`}
+                >
+                  <span aria-hidden={true}>{formatPlacesMoved(positionChange)}</span>
+                  <span className="sr-only">
+                    , moved {positionChange > 0 ? 'up' : 'down'} {Math.abs(positionChange)}
+                  </span>
+                </span>
+              )}
+            </span>
             {!isSyncing && (
               <img
                 src={CLASS_IMAGES[getClassImageKey(character.class)]}
                 alt={character.class}
                 title={character.class}
                 className={`class-icon ${getClassSlug(character.class)}`}
-              />
-            )}
-            {!isSyncing && raceImage && (
-              <img
-                src={raceImage}
-                alt={character.race}
-                title={character.race}
-                className="race-icon"
               />
             )}
           </div>
@@ -89,29 +87,15 @@ export const LadderRow = memo(function LadderRow({
                   {character.alias}
                 </span>
               )}
-              {showPositionChange && (
-                <span
-                  className={`ladder-position-change ${positionChange > 0 ? 'improved' : 'declined'}`}
-                >
-                  {positionChange > 0 ? `↑ ${positionChange}` : `↓ ${Math.abs(positionChange)}`}
-                </span>
-              )}
             </div>
-            {/* Name, then guild, then realm: as the Forever ladder reads. Always a guild
-                line, so every row has the same height. */}
-            {!isSyncing &&
-              (character.guild ? (
-                <p className="ladder-character-guild">&lt;{character.guild}&gt;</p>
-              ) : (
-                <p className="ladder-character-guild ladder-character-guild--none">No guild</p>
-              ))}
+            {!isSyncing && character.guild && (
+              <p className="ladder-character-guild">&lt;{character.guild}&gt;</p>
+            )}
             {!isSyncing && (
-              <div className="ladder-character-meta">
-                <span className="ladder-character-realm">{character.realm}</span>
-                <span className={`ladder-region-badge ${character.region}`}>
-                  {character.region === 'us' ? 'NA' : character.region.toUpperCase()}
-                </span>
-              </div>
+              <p className="ladder-character-realm">
+                {character.realm} (
+                {character.region === 'us' ? 'NA' : character.region.toUpperCase()})
+              </p>
             )}
           </div>
 
@@ -124,10 +108,7 @@ export const LadderRow = memo(function LadderRow({
               </span>
             )}
             {ilvlGain > 0 && (
-              <span
-                className="score-improvement ladder-ilvl-gain num"
-                title="Item levels gained since the last snapshot"
-              >
+              <span className="score-improvement ladder-ilvl-gain num" title="Gained last 24h">
                 +{ilvlGain}
               </span>
             )}
@@ -138,23 +119,25 @@ export const LadderRow = memo(function LadderRow({
               <PendingStatus status={pendingStatus ?? 'syncing'} />
             </div>
           ) : (
+            // The gain beside the score it adds to, in a slot of its own so the scores line up.
             <div className="ladder-score">
               <p className={`ladder-score-value num ${getScoreClass(character.score!)}`}>
                 {character.score!.toLocaleString()}
               </p>
-              {scoreGain > 0 && (
-                <span
-                  className="score-improvement ladder-score-gain num"
-                  title="Score gained since the last snapshot"
-                >
-                  +{scoreGain}
+              {gained > 0 && (
+                <span className="score-improvement ladder-score-gain num" title="Gained last 24h">
+                  +{gained}
                 </span>
               )}
             </div>
           )}
         </button>
 
-        {!isSyncing && <CharacterMenu character={character} />}
+        <div className="ladder-row-actions">
+          {!isSyncing && <CharacterMenu character={character} />}
+          {/* Says the row opens; the whole row is the button. */}
+          <ChevronDown className="ladder-row-chevron" aria-hidden={true} />
+        </div>
       </div>
 
       {isExpanded && character.mythicPlusRanks && (
@@ -162,6 +145,7 @@ export const LadderRow = memo(function LadderRow({
           character={character}
           cachedCharacter={cachedCharacter}
           season={season}
+          onShowRun={(shortName) => onShowRun(character, shortName)}
         />
       )}
     </div>

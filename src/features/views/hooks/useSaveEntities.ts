@@ -98,8 +98,12 @@ export function useSaveEntities<D, E>(
     return null;
   };
 
+  const pendingKeys = new Set(pending.map(({ entity }) => key(entity)));
+
   return {
     pending,
+    /** The rows of /data that are not being added or removed: the ladder lists the others apart. */
+    settledRows: data.filter((row) => !pendingKeys.has(key(fromData(row)))),
     failed,
     isSaving: pending.length > 0,
     save,

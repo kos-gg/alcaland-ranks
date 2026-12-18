@@ -26,7 +26,14 @@ export function CharacterStats({ character }: Readonly<{ character: ForeverChara
           <h4 className="stat-group-title">{group.title}</h4>
           <dl>
             {group.lines.map((line) => (
-              <div key={line.label} className="stat-line">
+              <div
+                key={line.label}
+                className={
+                  group.title === 'Resistances'
+                    ? `stat-line stat-line--${line.label.toLowerCase()}`
+                    : 'stat-line'
+                }
+              >
                 <dt>{line.label}</dt>
                 <dd className="num">{line.value}</dd>
               </div>

@@ -132,6 +132,15 @@ describe('useCreateClassicViewForm', () => {
       await addCharacter(result, { name: 'Olympus', realm: 'stitches' });
     };
 
+    it('is where the form starts when asked to', () => {
+      const { result } = renderHook(
+        () => useCreateClassicViewForm(onClose, onCreateView, 'guild'),
+        { wrapper },
+      );
+
+      expect(result.current.isGuild).toBe(true);
+    });
+
     it('is named after the guild, its only entity', async () => {
       mockServiceRequest.mockResolvedValue({ group: OLYMPUS, viewId: null });
       const { result } = renderForm();

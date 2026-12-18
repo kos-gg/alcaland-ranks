@@ -15,7 +15,7 @@
 }
 
 /* Its full height, or it scrolls inside, and the scrollbar pushes the last tree out.
-   44rem fits the three trees; character-panel.css gives the talents column as much. */
+   44rem fits the three trees. */
 .talent-trees-calc {
   display: block;
   width: 100%;
@@ -24,6 +24,70 @@
   border: 0;
 }
 
+/* On a wide screen Wowhead draws the trees bigger, and their seventh row needs more room. */
+@container (min-width: 56rem) {
+  .talent-trees-window {
+    height: 520px;
+  }
+
+  .talent-trees-calc {
+    height: 620px;
+  }
+}
+
 .talent-trees-specs {
   margin-bottom: 0.75rem;
+}
+
+/* The spec's tree icon before its name, in the dual spec toggle's frame even when it is alone. */
+.talent-spec {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Alone, it is only a label: nothing to switch to. */
+.talent-spec--alone {
+  cursor: default;
+}
+
+/* A talent's frame; the spec not in use is dimmed, as a spell that can't be cast. */
+.talent-spec-icon {
+  position: relative;
+  flex-shrink: 0;
+  width: 1.375rem;
+  height: 1.375rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--rad-sm);
+  background: #000;
+}
+
+.talent-spec-icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 2px;
+  filter: grayscale(0.85) brightness(0.7);
+}
+
+/* The spec in use: lit in gold, as an ability glows on the action bar, with a gem in its corner. */
+.talent-spec-icon--active {
+  border-color: var(--beacon);
+  box-shadow: 0 0 6px var(--beacon-edge);
+}
+
+.talent-spec-icon--active img {
+  filter: none;
+}
+
+.talent-spec-icon--active::after {
+  content: '';
+  position: absolute;
+  right: -0.25rem;
+  bottom: -0.25rem;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border: 1px solid #000;
+  border-radius: 50%;
+  background: var(--beacon);
 }

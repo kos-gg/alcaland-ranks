@@ -33,3 +33,23 @@
 .ladder-sort-header[data-active='true'] .ladder-sort-arrow {
   color: var(--beacon);
 }
+
+/* The short label stands in on a phone; the full one is still what is read out. */
+.ladder-sort-label-short {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .ladder-sort-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .ladder-sort-label-short {
+    display: inline;
+  }
+}

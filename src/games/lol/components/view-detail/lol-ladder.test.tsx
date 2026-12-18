@@ -99,9 +99,35 @@ describe('LolLadder', () => {
     expect(screen.getByText('Unranked')).toBeInTheDocument();
   });
 
-  it('shows the LP gained since the last snapshot', () => {
+  it('shows the LP gained in the last 24h', () => {
     renderLadder();
-    expect(screen.getByText('+25')).toBeInTheDocument();
+    expect(screen.getByText('+25')).toHaveAttribute('title', 'LP gained last 24h');
+  });
+
+  it('shows the places each player moved in the last 24h under their place', () => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <LolLadder
+          players={players}
+          cachedPlayers={[
+            player('Silvy', league('GOLD', 'I', 50)),
+            player('Goldie', league('GOLD', 'II', 80)),
+          ]}
+          pending={[]}
+          queue="solo"
+          onQueueChange={vi.fn()}
+        />
+      </QueryClientProvider>,
+    );
+
+    const [goldie, silvy] = screen.getAllByRole('row').slice(1);
+    expect(within(goldie).getByTitle('Places moved last 24h')).toHaveTextContent('▲1');
+    expect(within(silvy).getByTitle('Places moved last 24h')).toHaveTextContent('▼1');
+  });
+
+  it('shows how far each player is from their next division', () => {
+    renderLadder();
+    expect(screen.getByRole('img', { name: '95 LP to Platinum IV' })).toBeInTheDocument();
   });
 
   it('shows the selected queue’s ranks', () => {
@@ -213,6 +239,25 @@ describe('LolLadder', () => {
     expect(rows[0]).toHaveTextContent('Chovy#KR2Syncing…');
     expect(rows[1]).toHaveTextContent('Caps#EUWDeleting…');
     expect(within(rows[0]).queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('opens no player in a ladder to look at only', async () => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <LolLadder
+          players={players}
+          cachedPlayers={[]}
+          pending={[]}
+          queue="solo"
+          onQueueChange={vi.fn()}
+          expandable={false}
+        />
+      </QueryClientProvider>,
+    );
+
+    expect(screen.queryByRole('button', { name: /Goldie/ })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByText('Gold I'));
+    expect(screen.queryByText('Last 1 games')).not.toBeInTheDocument();
   });
 
   it('does not let an unranked player expand', () => {

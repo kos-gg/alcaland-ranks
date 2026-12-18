@@ -1,0 +1,77 @@
+.start-option {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  width: 100%;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--rad-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+/* One that only says how is quieter: there is nothing to press. */
+.start-option:not(.start-option--action) {
+  border-style: dashed;
+}
+
+.start-option--action {
+  cursor: pointer;
+  transition:
+    background var(--motion-fast),
+    border-color var(--motion-fast);
+}
+
+.start-option--action:hover {
+  background: var(--beacon-soft);
+  border-color: var(--beacon-edge);
+}
+
+.start-option--action:focus-visible {
+  outline: 2px solid var(--beacon);
+  outline-offset: 2px;
+}
+
+.start-option-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--rad-md);
+  background: var(--beacon-soft);
+  color: var(--beacon);
+}
+
+.start-option-icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.start-option-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.start-option-title {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.start-option-text {
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+.start-option-chevron {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  margin-left: auto;
+  color: var(--ink-3);
+}

@@ -10,6 +10,7 @@ import {
   pollOperation,
   viewKeys,
 } from '@/features/views/api/viewQueries.ts';
+import { whenLeaving } from '@/features/views/model/leaving.ts';
 import { useGoToOwnLadders } from './useGoToOwnLadders.ts';
 
 /**
@@ -27,11 +28,10 @@ export function useLeaveLadder(viewId: string, name: string) {
 
   const { mutate, isPending } = useMutation({
     mutationFn: async (isConfirmed: boolean) => {
-      // An admin who is no longer an owner must not go on: for them it deletes the ladder.
-      const owners = await fetchCurrentOwners(queryClient, viewId);
-      if (!username || !owners.includes(username)) return;
+      const leaving = whenLeaving(await fetchCurrentOwners(queryClient, viewId), username);
+      if (leaving === 'not-an-owner') return;
 
-      const isLastOwner = owners.length === 1;
+      const isLastOwner = leaving === 'last-owner';
       if (isLastOwner && !isConfirmed) {
         setIsConfirming(true);
         return;
@@ -41,7 +41,7 @@ export function useLeaveLadder(viewId: string, name: string) {
       const { status } = await pollOperation(id, { intervalMs: OWNER_POLL_INTERVAL_MS });
       if (status !== 'COMPLETED') throw new Error('The ladder could not be left');
 
-      showInfo(`You left ${name}`);
+      showInfo(isLastOwner ? `${name} deleted` : `You left ${name}`);
       if (isLastOwner) goToOwnLadders();
       else await queryClient.invalidateQueries({ queryKey: detailKey });
     },

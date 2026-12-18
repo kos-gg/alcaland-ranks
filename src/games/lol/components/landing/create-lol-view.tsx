@@ -1,5 +1,6 @@
 import { CreateDialogProps } from '@/features/views/components/views-page/views-page.tsx';
 import { FormDialog } from '@/features/views/components/shared/form-dialog.tsx';
+import { LadderNameField } from '@/features/views/components/shared/ladder-name-field.tsx';
 import { EntityRowsList } from '@/features/views/components/shared/entity-rows-list.tsx';
 import { useCreateLolViewForm } from '@/games/lol/hooks/useCreateLolViewForm.ts';
 import { RiotIdRow } from '@/games/lol/components/shared/riot-id-row.tsx';
@@ -27,15 +28,7 @@ export function CreateLolView({ onClose, onCreateView }: Readonly<CreateDialogPr
       onSubmit={handleSubmit}
       onClose={onClose}
     >
-      <div className="form-field">
-        <label className="form-label">Ladder name</label>
-        <input
-          className="form-input"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="e.g., Friday Flex Squad"
-        />
-      </div>
+      <LadderNameField value={name} onChange={setName} placeholder="e.g., Friday Flex Squad" />
 
       <EntityRowsList>
         {rows.map((row, index) => (

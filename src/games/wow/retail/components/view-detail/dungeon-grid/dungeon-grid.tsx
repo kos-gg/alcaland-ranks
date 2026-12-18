@@ -1,8 +1,8 @@
 import './dungeon-grid.css';
-import { memo, useMemo } from 'react';
+import { memo, useId, useMemo } from 'react';
 import { MythicPlusRun, WowProfile, Season } from '@/games/wow/retail/api/wow-types.ts';
 import { passesPicks } from '@/features/views/model/picks.ts';
-import { CharacterDungeonScore, DungeonCard } from './dungeon-card.tsx';
+import { CharacterDungeonScore, DungeonCard, ShownRun } from './dungeon-card.tsx';
 
 interface DungeonGridProps {
   profiles: WowProfile[];
@@ -10,6 +10,8 @@ interface DungeonGridProps {
   season: Season;
   /** The classes listed; none picked lists them all. */
   pickedClasses: string[];
+  shownRun: ShownRun | null;
+  onRunShown: () => void;
 }
 
 function getCharacterScoresForDungeon(
@@ -25,7 +27,8 @@ function getCharacterScoresForDungeon(
       const scoreDiff = (b.bestRun?.run.score ?? 0) - (a.bestRun?.run.score ?? 0);
       if (scoreDiff !== 0) return scoreDiff;
       return (a.bestRun?.run.clearTimeMs ?? Infinity) - (b.bestRun?.run.clearTimeMs ?? Infinity);
-    });
+    })
+    .map((score, index) => ({ ...score, rank: score.bestRun ? index + 1 : undefined }));
 }
 
 function getWinningRun(scores: CharacterDungeonScore[]): MythicPlusRun | undefined {
@@ -37,13 +40,17 @@ export const DungeonGrid = memo(function DungeonGrid({
   cachedProfiles,
   season,
   pickedClasses,
+  shownRun,
+  onRunShown,
 }: Readonly<DungeonGridProps>) {
+  const titleId = useId();
   const dungeonData = useMemo(
     () =>
       season.dungeons.map((dungeon) => {
         const characterScores = getCharacterScoresForDungeon(profiles, dungeon.shortName);
         return {
           dungeon,
+          // Ranked before filtering, so a picked class still shows each one's place in the group.
           characterScores: characterScores.filter(({ character }) =>
             passesPicks(pickedClasses, character.class),
           ),
@@ -55,17 +62,27 @@ export const DungeonGrid = memo(function DungeonGrid({
   );
 
   return (
-    <div className="dungeon-grid">
-      {dungeonData.map(({ dungeon, characterScores, winningRun }) => (
-        <DungeonCard
-          // A new filter starts from its first page.
-          key={`${dungeon.dungeonId}-${pickedClasses.join()}`}
-          dungeon={dungeon}
-          characterScores={characterScores}
-          winningRun={winningRun}
-          cachedProfiles={cachedProfiles}
-        />
-      ))}
-    </div>
+    <section className="dungeon-section" aria-labelledby={titleId}>
+      <div className="dungeon-section-head">
+        <h2 id={titleId} className="dungeon-section-title">
+          Dungeons
+        </h2>
+        <p className="dungeon-section-note">Each character's best run, best first</p>
+      </div>
+      <div className="dungeon-grid">
+        {dungeonData.map(({ dungeon, characterScores, winningRun }) => (
+          <DungeonCard
+            // A new filter starts from its first page.
+            key={`${dungeon.dungeonId}-${pickedClasses.join()}`}
+            dungeon={dungeon}
+            characterScores={characterScores}
+            winningRun={winningRun}
+            cachedProfiles={cachedProfiles}
+            shownRun={shownRun?.shortName === dungeon.shortName ? shownRun : null}
+            onRunShown={onRunShown}
+          />
+        ))}
+      </div>
+    </section>
   );
 });

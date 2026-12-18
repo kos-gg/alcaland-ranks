@@ -18,8 +18,7 @@ test.describe('WoW Forever: a guild ladder', () => {
     });
 
     await page.goto('/wow-forever');
-    await page.getByRole('button', { name: 'Create your first ladder' }).click();
-    await page.getByRole('button', { name: 'Guild', exact: true }).click();
+    await page.getByRole('button', { name: 'Add your guild' }).click();
     await expect(page.getByLabel('Surname')).toHaveCount(0);
     await page.getByLabel('Guild name').fill('TSALAB');
     await page.getByRole('button', { name: 'Add', exact: true }).click();
@@ -46,8 +45,7 @@ test.describe('WoW Forever: a guild ladder', () => {
     });
 
     await page.goto('/wow-forever');
-    await page.getByRole('button', { name: 'Create your first ladder' }).click();
-    await page.getByRole('button', { name: 'Guild', exact: true }).click();
+    await page.getByRole('button', { name: 'Add your guild' }).click();
     await page.getByLabel('Guild name').fill('TSALAB');
     await page.getByRole('button', { name: 'Add', exact: true }).click();
     await expect(page.getByText('TSALAB already has a ladder')).toBeVisible();
@@ -83,7 +81,8 @@ test.describe('WoW Forever: a guild ladder', () => {
       extraArguments: { type: 'wow', isGuild: true },
     } satisfies LadderRequest<ForeverGuildEntity>);
 
-    await page.getByRole('button', { name: 'Leave', exact: true }).click();
+    await page.getByRole('button', { name: 'More actions' }).click();
+    await page.getByRole('menuitem', { name: 'Leave' }).click();
     await expect(page.getByText('You left My Ladder')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Join', exact: true })).toBeEnabled();
   });
@@ -97,7 +96,7 @@ test.describe('WoW Forever: a guild ladder', () => {
 
     await page.goto('/wow-forever');
     await expect(page.getByRole('heading', { name: 'TSALAB' })).toBeVisible();
-    await page.getByRole('button', { name: 'Ladder', exact: true }).click();
+    await page.getByRole('button', { name: 'New ladder' }).click();
     await page.getByRole('button', { name: 'Guild', exact: true }).click();
     await page.getByLabel('Guild name').fill('TSALAB');
     await page.getByRole('button', { name: 'Add', exact: true }).click();

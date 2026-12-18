@@ -15,8 +15,7 @@ test.describe('WoW Classic: a guild ladder', () => {
     });
 
     await page.goto('/wow-classic');
-    await page.getByRole('button', { name: 'Create your first ladder' }).click();
-    await page.getByRole('button', { name: 'Guild', exact: true }).click();
+    await page.getByRole('button', { name: 'Add your guild' }).click();
     await expect(page.getByLabel('Ladder name')).toHaveCount(0);
     await page.getByLabel('Guild name').fill('Olympus');
     await page.getByPlaceholder('Realm').fill('sti');
@@ -47,8 +46,7 @@ test.describe('WoW Classic: a guild ladder', () => {
     });
 
     await page.goto('/wow-classic');
-    await page.getByRole('button', { name: 'Create your first ladder' }).click();
-    await page.getByRole('button', { name: 'Guild', exact: true }).click();
+    await page.getByRole('button', { name: 'Add your guild' }).click();
     await page.getByLabel('Guild name').fill('Olympus');
     await page.getByPlaceholder('Realm').fill('sti');
     await page.getByText('Stitches').click();
@@ -86,7 +84,8 @@ test.describe('WoW Classic: a guild ladder', () => {
       extraArguments: { type: 'wow_classic', mode: 'ERA_HARDCORE', isGuild: true },
     } satisfies LadderRequest<ClassicEntity>);
 
-    await page.getByRole('button', { name: 'Leave', exact: true }).click();
+    await page.getByRole('button', { name: 'More actions' }).click();
+    await page.getByRole('menuitem', { name: 'Leave' }).click();
     await expect(page.getByText('You left My Ladder')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Join', exact: true })).toBeEnabled();
   });
@@ -100,7 +99,7 @@ test.describe('WoW Classic: a guild ladder', () => {
 
     await page.goto('/wow-classic');
     await expect(page.getByRole('heading', { name: 'Olympus' })).toBeVisible();
-    await page.getByRole('button', { name: 'Ladder', exact: true }).click();
+    await page.getByRole('button', { name: 'New ladder' }).click();
     await page.getByRole('button', { name: 'Guild', exact: true }).click();
     await page.getByLabel('Guild name').fill('Olympus');
     await page.getByPlaceholder('Realm').fill('sti');

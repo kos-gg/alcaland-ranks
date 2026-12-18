@@ -1,0 +1,63 @@
+import { useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
+import { LogOut, ChevronDown } from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuPortal,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@radix-ui/react-dropdown-menu';
+import { logout } from '@/features/auth/authApi.ts';
+import { viewKeys } from '@/features/views/api/viewQueries.ts';
+import { useGame } from '@/shared/game/game.ts';
+import './account-menu.css';
+
+export function AccountMenu({ username }: Readonly<{ username: string }>) {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const game = useGame();
+
+  const handleLogout = async () => {
+    await logout();
+    queryClient.removeQueries({ queryKey: viewKeys.ownList() });
+    queryClient.removeQueries({ queryKey: viewKeys.followed() });
+    navigate(`/${game}`);
+  };
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button className="user-menu-btn" aria-label={`Account: ${username}`}>
+          <span className="user-menu-avatar" aria-hidden={true}>
+            {username.charAt(0).toUpperCase()}
+          </span>
+          <ChevronDown className="user-menu-chevron" aria-hidden={true} />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuPortal>
+        <DropdownMenuContent
+          className="user-menu-content"
+          align="end"
+          sideOffset={6}
+          collisionPadding={12}
+        >
+          <DropdownMenuLabel className="user-menu-identity">
+            <span className="eyebrow">Signed in as</span>
+            <span className="user-menu-identity-name">{username}</span>
+          </DropdownMenuLabel>
+          <DropdownMenuSeparator className="user-menu-separator" />
+          <DropdownMenuItem
+            className="user-menu-item user-menu-item--danger"
+            onSelect={handleLogout}
+          >
+            <LogOut className="user-menu-item-icon" />
+            Sign out
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenuPortal>
+    </DropdownMenu>
+  );
+}

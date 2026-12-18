@@ -1,8 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { hasErrorCode } from '@/shared/api/ApiError.ts';
 import { useToast } from '@/shared/components/toaster/toast.ts';
-import { ViewGroup } from '@/features/views/api/view-types.ts';
-import { createLadder, toGuildLadder } from '@/features/views/api/viewApi.ts';
+import { createLadder, NewLadder } from '@/features/views/api/viewApi.ts';
 import { pollOperation, viewKeys } from '@/features/views/api/viewQueries.ts';
 import { TOO_MANY_LADDERS_MESSAGE, useBecomeOwner } from './useBecomeOwner.ts';
 import { useGoToOwnLadders } from './useGoToOwnLadders.ts';
@@ -22,8 +21,9 @@ export function useJoinLadder(viewId: string) {
   const refreshOwnLadders = () => queryClient.invalidateQueries({ queryKey: viewKeys.ownList() });
 
   const { mutate, isPending } = useMutation({
-    mutationFn: async ({ group, name }: { group: ViewGroup; name: string }) => {
-      const { view, isJoining } = await createLadder(toGuildLadder(group, name));
+    mutationFn: async (ladder: NewLadder) => {
+      const { name } = ladder;
+      const { view, isJoining } = await createLadder(ladder);
 
       if (!isJoining) {
         showInfo(`That ladder was deleted. Creating a new one for ${name}...`);
@@ -52,7 +52,7 @@ export function useJoinLadder(viewId: string) {
   });
 
   return {
-    join: (group: ViewGroup, name: string) => mutate({ group, name }),
+    join: (ladder: NewLadder) => mutate(ladder),
     isJoining: isPending,
   };
 }

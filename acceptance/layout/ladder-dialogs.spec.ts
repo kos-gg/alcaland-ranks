@@ -42,7 +42,7 @@ test.describe("a ladder dialog's realm list", () => {
       page,
     }) => {
       await page.goto('/');
-      await page.getByRole('button', { name: 'Create your first ladder' }).click();
+      await page.getByRole('button', { name: 'Track your friends' }).click();
 
       const input = page.getByLabel('Realm').first();
       await input.fill('sa');

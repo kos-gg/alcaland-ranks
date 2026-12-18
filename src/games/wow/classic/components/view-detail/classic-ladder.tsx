@@ -38,12 +38,15 @@ interface ClassicLadderProps {
   characters: ClassicCharacter[];
   cachedCharacters: ClassicCharacter[];
   pending: PendingEntity<CharacterRef>[];
+  /** False for a ladder to look at only: its rows open no panel, and nothing is compared. */
+  expandable?: boolean;
 }
 
 export function ClassicLadder({
   characters,
   cachedCharacters,
   pending,
+  expandable = true,
 }: Readonly<ClassicLadderProps>) {
   const entries = useMemo(
     () => buildLadder(characters, cachedCharacters),
@@ -116,6 +119,7 @@ export function ClassicLadder({
             : null
         }
       >
+        {expandable && characters.length > 1 && <CompareActions comparison={comparison} />}
         <IconFilter
           label="Class"
           options={VANILLA_CLASSES}
@@ -134,9 +138,10 @@ export function ClassicLadder({
       <table className="classic-table">
         <thead>
           <tr>
+            <td className="classic-cell-position" />
             <td className="classic-cell-avatar" />
             <SortColumn
-              label="last login"
+              label="last seen"
               sortKey="lastLogin"
               sort={sort}
               onSort={sortBy}
@@ -149,15 +154,23 @@ export function ClassicLadder({
               onSort={sortBy}
               className="classic-cell-class"
             />
-            <SortColumn label="level" sortKey="level" sort={sort} onSort={sortBy} />
+            <SortColumn
+              label="level"
+              sortKey="level"
+              sort={sort}
+              onSort={sortBy}
+              className="level-cell"
+            />
             <td />
           </tr>
         </thead>
         <tbody>
-          {pageItems.map(({ entry }) => (
+          {pageItems.map(({ entry, position }) => (
             <ClassicLadderRow
               key={entry.character.id}
+              position={position}
               entry={entry}
+              expandable={expandable}
               selection={
                 comparison.isPicking
                   ? {
@@ -175,7 +188,6 @@ export function ClassicLadder({
       </table>
       {visibleEntries.length === 0 && visiblePending.length === 0 && <LadderNoResults />}
       <Pager label="Ladder pages" pagination={pagination} pageSize={pageSize} />
-      {characters.length > 1 && <CompareActions comparison={comparison} />}
     </section>
   );
 }

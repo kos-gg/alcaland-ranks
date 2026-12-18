@@ -18,6 +18,23 @@ test.describe('League of Legends ladder detail', () => {
     await expect(page.getByText('40 LP', { exact: true })).toBeVisible();
   });
 
+  test('says above the ladder which queue ranks it and how high its players are', async ({
+    page,
+  }) => {
+    await page.goto(`/lol/${VALID_VIEW_ID}`);
+
+    const header = page.locator('header', { has: page.getByRole('heading', { level: 1 }) });
+    await expect(header).toContainText('Ranked Solo/Duo');
+    await expect(header).toContainText('2 players');
+    await expect(header).toContainText('Highest Challenger');
+    await expect(header).toContainText('2 in Diamond or above');
+
+    await page.getByRole('button', { name: 'Flex' }).click();
+    await expect(header).toContainText('Ranked Flex');
+    await expect(header).toContainText('Highest Gold I');
+    await expect(header).not.toContainText('in Diamond or above');
+  });
+
   test('switching to Flex keeps the queue in the link', async ({ page }) => {
     await page.goto(`/lol/${VALID_VIEW_ID}`);
     await page.getByRole('button', { name: 'Flex' }).click();

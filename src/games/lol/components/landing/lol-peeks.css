@@ -1,0 +1,86 @@
+/* A glimpse each, not the whole details. One column on a phone; wide, three across, the games
+   taking two of them beside who climbed. */
+.lol-peeks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+@media (min-width: 60rem) {
+  .lol-peeks {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .lol-peek--matches {
+    grid-column: span 2;
+  }
+}
+
+.lol-peek-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* The ladder's form, made big enough to read on its own. */
+.lol-peek-form .lol-form {
+  gap: 4px;
+}
+
+.lol-peek-form .lol-form-mark {
+  width: 0.75rem;
+  height: 1.75rem;
+  border-radius: 2px;
+}
+
+.lol-peek-record {
+  display: flex;
+  gap: 0.625rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* The champions list has the width of a card here: no room for the games each. */
+.lol-peek--champions .lol-champion {
+  grid-template-columns: 2.25rem minmax(0, 1fr) 2.75rem 4.25rem;
+  gap: 0.5rem;
+}
+
+.lol-peek--champions .lol-champion-games {
+  display: none;
+}
+
+.lol-peek--champions .lol-champion-icon {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+/* Two cards' width, but not the details': the wards and time dead stay in the matchup. */
+.lol-peek--matches .lol-match {
+  grid-template-columns: 2.5rem 1.25rem 4.5rem 5.5rem 5.5rem minmax(0, 1fr);
+}
+
+.lol-peek--matches .lol-match-extra {
+  display: none;
+}
+
+.lol-peek-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+
+.lol-peek-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--rule-soft);
+  font-weight: 600;
+  color: var(--ink);
+}

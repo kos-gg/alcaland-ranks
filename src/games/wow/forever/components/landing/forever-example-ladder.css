@@ -1,0 +1,34 @@
+.forever-example {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.forever-example-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.forever-example-name {
+  font-family: var(--font-display);
+  font-size: 1.4375rem;
+  color: var(--ink);
+}
+
+/* Gold, not the beacon: it says something about the ladder, it isn't something to press. */
+.forever-example-badge {
+  flex-shrink: 0;
+  padding: 0.25rem 0.625rem;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--gold) 12%, transparent);
+  color: var(--gold);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.forever-example .forever-ladder {
+  box-shadow: var(--lift-lg);
+}

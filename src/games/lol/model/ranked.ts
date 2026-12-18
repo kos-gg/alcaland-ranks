@@ -33,3 +33,25 @@ export const formatTier = ({ tier, rank }: League): string => {
   const name = tier.charAt(0) + tier.slice(1).toLowerCase();
   return isApexTier(tier) ? name : `${name} ${rank}`;
 };
+
+export const isDiamondOrAbove = ({ tier }: League): boolean =>
+  TIERS.indexOf(tier) >= TIERS.indexOf('DIAMOND');
+
+/** The league at the top of the ladder: the most LP, as the ladder ranks them. */
+export const highestLeague = (leagues: League[]): League | null =>
+  leagues.reduce<League | null>(
+    (best, league) => (best && totalLp(best) >= totalLp(league) ? best : league),
+    null,
+  );
+
+/** Where a win of LP takes a player next, and how much it takes: none in the apex tiers. */
+export function nextStep(league: League): { lpToGo: number; name: string } | null {
+  const { tier, rank, leaguePoints } = league;
+  if (isApexTier(tier)) return null;
+  const division = DIVISIONS.indexOf(rank);
+  const next: League =
+    division === DIVISIONS.length - 1
+      ? { ...league, tier: TIERS[TIERS.indexOf(tier) + 1], rank: DIVISIONS[0] }
+      : { ...league, rank: DIVISIONS[division + 1] };
+  return { lpToGo: LP_PER_DIVISION - leaguePoints, name: formatTier(next) };
+}

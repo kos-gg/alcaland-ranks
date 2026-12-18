@@ -1,0 +1,13 @@
+.lol-queue-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3125rem 0.625rem;
+  border: 1px solid var(--beacon-edge);
+  border-radius: var(--rad-sm);
+  background: var(--beacon-soft);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--beacon);
+  white-space: nowrap;
+}

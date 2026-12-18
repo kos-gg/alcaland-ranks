@@ -31,6 +31,8 @@
   --ink: #f3eee2; /* beige-200 */
   --ink-2: #b1997f; /* beige-400 */
   --ink-3: #82705b; /* beige-500 */
+  /* As vivid as --up: the default's soft rose fades into the leather. */
+  --down: #ff4a4a;
   --ink-4: #5f4d40; /* derived */
 
   /* Interaction */
@@ -64,4 +66,22 @@
 :root[data-game='wow-forever'] h1 {
   color: var(--gold);
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+}
+
+/* The ladder's actions in the gold of the logo: in the default's grey they sink into the
+   leather and the firelight behind the title. */
+:root[data-game='wow-forever'] .header-button {
+  background: var(--beacon-soft);
+  border-color: var(--beacon-edge);
+  color: var(--beacon);
+}
+
+:root[data-game='wow-forever'] .header-button:hover:not(:disabled) {
+  background: var(--beacon-hover);
+  border-color: var(--beacon);
+}
+
+:root[data-game='wow-forever'] .header-button-info {
+  color: inherit;
+  opacity: 0.7;
 }

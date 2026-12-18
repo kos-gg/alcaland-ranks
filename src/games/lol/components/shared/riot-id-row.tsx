@@ -1,8 +1,5 @@
-import { Plus, X } from 'lucide-react';
-import {
-  CheckStatus,
-  VerificationBadge,
-} from '@/features/views/components/shared/verification-badge.tsx';
+import { CheckStatus } from '@/features/views/components/shared/verification-badge.tsx';
+import { EntityRowActions } from '@/features/views/components/shared/entity-row-actions.tsx';
 import { parseRiotId } from '@/games/lol/model/riot-id.ts';
 import './riot-id-row.css';
 
@@ -24,7 +21,7 @@ export function RiotIdRow({
   onRemove,
 }: Readonly<RiotIdRowProps>) {
   return (
-    <div className="player-row">
+    <div className="lol-player-row">
       <input
         className="form-input"
         placeholder="Riot ID, e.g. Faker#KR1"
@@ -33,30 +30,14 @@ export function RiotIdRow({
         onChange={(e) => onChange(e.target.value)}
       />
 
-      {status === 'draft' ? (
-        <button
-          type="button"
-          className="btn-icon btn-icon-primary"
-          onClick={onVerify}
-          disabled={!parseRiotId(riotId)}
-          title="Add"
-        >
-          <Plus size={16} />
-        </button>
-      ) : (
-        <VerificationBadge status={status} noun="Player" />
-      )}
-
-      {canRemove && (
-        <button
-          type="button"
-          className="btn-icon btn-icon-outline"
-          onClick={onRemove}
-          title="Remove"
-        >
-          <X size={16} />
-        </button>
-      )}
+      <EntityRowActions
+        status={status}
+        noun="Player"
+        canVerify={parseRiotId(riotId) !== null}
+        onVerify={onVerify}
+        canRemove={canRemove}
+        onRemove={onRemove}
+      />
     </div>
   );
 }

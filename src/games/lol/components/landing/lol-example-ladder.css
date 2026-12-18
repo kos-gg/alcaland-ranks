@@ -1,0 +1,53 @@
+.lol-example {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.lol-example .lol-segmented {
+  align-self: flex-start;
+}
+
+.lol-example-figure {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.lol-example-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.lol-example-name {
+  font-size: 1.5rem;
+  line-height: 1.1;
+}
+
+/* It says something about the ladder, it isn't something to press. */
+.lol-example-badge {
+  margin-left: auto;
+  padding: 0.25rem 0.625rem;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--up) 14%, transparent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--up);
+}
+
+/* Beside the pitch there's no room for the toolbar, the level, the games or the links: the rank,
+   the LP moved and the form say enough. Columns: #, player, level, rank, last 24h, form, games,
+   win rate, op.gg, chevron. */
+.lol-example .lol-toolbar,
+.lol-example .pager,
+.lol-example .lol-table tr > :nth-child(3),
+.lol-example .lol-table tr > :nth-child(n + 7) {
+  display: none;
+}
+
+.lol-example .lol-ladder {
+  box-shadow: var(--lift-lg);
+}

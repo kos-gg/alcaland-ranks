@@ -1,27 +1,19 @@
-import { ComponentType, useState } from 'react';
+import { ComponentType, ReactNode, useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { fetchCurrentOwners, viewKeys } from '@/features/views/api/viewQueries.ts';
-import { Plus, User, LogOut, X, ChevronDown } from 'lucide-react';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuPortal,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@radix-ui/react-dropdown-menu';
+import { whenLeaving } from '@/features/views/model/leaving.ts';
+import { X } from 'lucide-react';
 import { useAppSelector } from '@/app/hooks.ts';
 import { selectIsAuthenticated, selectUsername } from '@/app/authSlice.ts';
-import { logout } from '@/features/auth/authApi.ts';
 import { useViewsData } from '@/features/views/hooks/useViewsData.ts';
 import { useGame } from '@/shared/game/game.ts';
 import { ApiError } from '@/shared/api/ApiError.ts';
 import { useToast } from '@/shared/components/toaster/toast.ts';
 import { useFollowedViews } from '@/features/views/hooks/useFollowedViews.ts';
 import { isShared, View, withFollowed } from '@/features/views/model/view.ts';
-import { ViewResponse } from '@/features/views/api/view-types.ts';
+import { SimpleView, ViewResponse } from '@/features/views/api/view-types.ts';
+import { DeleteLadderDialog } from '@/features/views/components/shared/delete-ladder-dialog.tsx';
 import { LeaveLadderDialog } from '@/features/views/components/shared/leave-ladder-dialog.tsx';
 import { LadderListCopy, ViewsList } from './views-list.tsx';
 import './views-page.css';
@@ -29,6 +21,13 @@ import './views-page.css';
 export interface CreateDialogProps {
   onClose: () => void;
   onCreateView: (view: View) => void;
+  /** How the dialog starts, when the game's empty state asked for one of its ways to start. */
+  start?: string;
+}
+
+export interface EmptyStateProps {
+  /** Opens the game's create dialog, started as the game says. */
+  onCreate: (start?: string) => void;
 }
 
 interface ViewsPageProps {
@@ -37,9 +36,21 @@ interface ViewsPageProps {
   subtitle?: { label: string; value: string };
   copy: LadderListCopy;
   CreateDialog: ComponentType<CreateDialogProps>;
+  /** What a signed-in user with no ladder sees: the game's ways to start one. */
+  EmptyState: ComponentType<EmptyStateProps>;
+  /** What the game marks a ladder with beside its name in the list, such as WoW Classic's mode. */
+  tagOf?: (view: SimpleView) => ReactNode;
 }
 
-export function ViewsPage({ mark, title, subtitle, copy, CreateDialog }: Readonly<ViewsPageProps>) {
+export function ViewsPage({
+  mark,
+  title,
+  subtitle,
+  copy,
+  CreateDialog,
+  EmptyState,
+  tagOf,
+}: Readonly<ViewsPageProps>) {
   const navigate = useNavigate();
   const location = useLocation();
   const game = useGame();
@@ -47,9 +58,11 @@ export function ViewsPage({ mark, title, subtitle, copy, CreateDialog }: Readonl
   const username = useAppSelector(selectUsername);
 
   const queryClient = useQueryClient();
-  const { showError } = useToast();
-  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  const { showError, showInfo } = useToast();
+  /** The create dialog, while open, and how it starts. */
+  const [createDialog, setCreateDialog] = useState<{ start?: string } | null>(null);
   const [viewToLeave, setViewToLeave] = useState<View | null>(null);
+  const [viewToDelete, setViewToDelete] = useState<View | null>(null);
 
   const {
     ownViews,
@@ -91,7 +104,17 @@ export function ViewsPage({ mark, title, subtitle, copy, CreateDialog }: Readonl
     navigate(`/${game}/${viewId}`);
   };
 
-  const handleCreateClick = () => requireAuth(() => setIsCreateDialogOpen(true));
+  const handleCreateClick = (start?: string) => requireAuth(() => setCreateDialog({ start }));
+
+  // "New ladder", in the site's bar, comes here from any page of the game to open the dialog.
+  // The request is taken off the history entry, so going back here doesn't open it again.
+  const isCreateRequested = (location.state as { create?: boolean } | null)?.create === true;
+  useEffect(() => {
+    if (!isCreateRequested) return;
+    navigate(location.pathname, { replace: true, state: null });
+    if (isSyncing) showInfo('Wait for the ladder being created to finish');
+    else setCreateDialog({});
+  }, [isCreateRequested, isSyncing, location.pathname, navigate, showInfo]);
 
   /** Leaving a ladder goes by its owners now: the list may be older than that. */
   const leaveView = async (view: View) => {
@@ -104,26 +127,20 @@ export function ViewsPage({ mark, title, subtitle, copy, CreateDialog }: Readonl
       if (!isNoLongerOwner) showError('Failed to leave ladder — please try again');
       owners = [];
     }
-    // An admin who is no longer an owner must not go on: for them it deletes the ladder.
-    if (!username || !owners.includes(username)) {
+    const leaving = whenLeaving(owners, username);
+    if (leaving === 'not-an-owner') {
       queryClient.invalidateQueries({ queryKey: viewKeys.ownList() });
-    } else if (owners.length === 1) setViewToLeave(view);
+    } else if (leaving === 'last-owner') setViewToLeave(view);
     else deleteView(id);
   };
 
   const handleDeleteView = (viewId: string) =>
     requireAuth(() => {
       const view = views.find((v) => v.simpleView.id === viewId);
-      if (view && isShared(view.simpleView)) leaveView(view);
-      else deleteView(viewId);
+      if (!view) return;
+      if (isShared(view.simpleView)) leaveView(view);
+      else setViewToDelete(view);
     });
-
-  const handleLogout = async () => {
-    await logout();
-    queryClient.removeQueries({ queryKey: viewKeys.ownList() });
-    queryClient.removeQueries({ queryKey: viewKeys.followed() });
-    navigate(`/${game}`);
-  };
 
   return (
     <div className="page">
@@ -141,50 +158,6 @@ export function ViewsPage({ mark, title, subtitle, copy, CreateDialog }: Readonl
               )}
             </div>
           </div>
-
-          <div className="masthead-actions">
-            <button
-              onClick={handleCreateClick}
-              className="create-view-btn"
-              disabled={isSyncing}
-              title={isSyncing ? 'Wait for sync to complete' : undefined}
-            >
-              <Plus className="icon-lg" />
-              <span className="create-view-btn-label">Ladder</span>
-            </button>
-
-            {isAuthenticated && username && (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button className="user-menu-btn" aria-label={`Account: ${username}`}>
-                    <User className="user-menu-icon" />
-                    <ChevronDown className="user-menu-chevron" aria-hidden={true} />
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuPortal>
-                  <DropdownMenuContent
-                    className="user-menu-content"
-                    align="end"
-                    sideOffset={6}
-                    collisionPadding={12}
-                  >
-                    <DropdownMenuLabel className="user-menu-identity">
-                      <span className="eyebrow">Signed in as</span>
-                      <span className="user-menu-identity-name">{username}</span>
-                    </DropdownMenuLabel>
-                    <DropdownMenuSeparator className="user-menu-separator" />
-                    <DropdownMenuItem
-                      className="user-menu-item user-menu-item--danger"
-                      onSelect={handleLogout}
-                    >
-                      <LogOut className="user-menu-item-icon" />
-                      Sign out
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenuPortal>
-              </DropdownMenu>
-            )}
-          </div>
         </header>
 
         {createError && (
@@ -200,22 +173,28 @@ export function ViewsPage({ mark, title, subtitle, copy, CreateDialog }: Readonl
           </div>
         )}
 
-        <ViewsList
-          views={views}
-          isAuthenticated={isAuthenticated}
-          copy={copy}
-          isLoadingViews={isLoadingViews}
-          deletingViewId={deletingViewId}
-          onViewClick={handleViewClick}
-          onCreateView={handleCreateClick}
-          onDeleteView={handleDeleteView}
-          onUnfollow={unfollow}
-          pagination={pagination}
-        />
+        {!isLoadingViews && views.length === 0 ? (
+          <EmptyState onCreate={handleCreateClick} />
+        ) : (
+          <ViewsList
+            views={views}
+            copy={copy}
+            tagOf={tagOf}
+            deletingViewId={deletingViewId}
+            onViewClick={handleViewClick}
+            onDeleteView={handleDeleteView}
+            onUnfollow={unfollow}
+            pagination={pagination}
+          />
+        )}
       </div>
 
-      {isCreateDialogOpen && (
-        <CreateDialog onClose={() => setIsCreateDialogOpen(false)} onCreateView={createView} />
+      {createDialog && (
+        <CreateDialog
+          start={createDialog.start}
+          onClose={() => setCreateDialog(null)}
+          onCreateView={createView}
+        />
       )}
 
       {viewToLeave && (
@@ -226,6 +205,17 @@ export function ViewsPage({ mark, title, subtitle, copy, CreateDialog }: Readonl
             deleteView(viewToLeave.simpleView.id);
           }}
           onClose={() => setViewToLeave(null)}
+        />
+      )}
+
+      {viewToDelete && (
+        <DeleteLadderDialog
+          name={viewToDelete.simpleView.name}
+          onConfirm={() => {
+            setViewToDelete(null);
+            deleteView(viewToDelete.simpleView.id);
+          }}
+          onClose={() => setViewToDelete(null)}
         />
       )}
     </div>

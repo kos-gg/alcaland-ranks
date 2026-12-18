@@ -9,7 +9,7 @@ import {
 import { formatTimeDelta } from '@/games/wow/retail/utils.ts';
 import { KEYSTONE_DISPLAY } from '@/games/wow/retail/constants/keystone.ts';
 import { CLASS_TEXT_COLORS, getClassSlug } from '@/games/wow/class-colors.ts';
-import { SPEC_IMAGES, getSpecImageKey } from '@/games/wow/spec-images.ts';
+import { SPEC_IMAGES, getSpecImageKey } from '@/games/wow/retail/spec-images.ts';
 import { RunDetailsPanel } from './run-details-panel.tsx';
 
 function getScoreImprovement(
@@ -26,15 +26,24 @@ function getScoreImprovement(
 interface CharacterRunProps {
   character: WowProfile;
   bestRun: MythicPlusBestRun | undefined;
+  /** Place in the dungeon among the whole group; none without a run. */
+  rank?: number;
   isHighest: boolean;
+  /** The run a visitor asked to see, from the character's best runs. */
+  isShown: boolean;
   cachedProfiles: WowProfile[];
+  /** Opens the run's group on click; off where the run is only to look at. */
+  expandable: boolean;
 }
 
 export function CharacterRun({
   character,
   bestRun,
+  rank,
   isHighest,
+  isShown,
   cachedProfiles,
+  expandable,
 }: Readonly<CharacterRunProps>) {
   const [isExpanded, setIsExpanded] = useState(false);
   const run = bestRun?.run;
@@ -48,11 +57,13 @@ export function CharacterRun({
   return (
     <div className="character-run-wrapper">
       <div
-        className={`character-run ${isHighest ? 'highest' : 'normal'} ${isExpanded ? 'expanded' : ''}`}
-        onClick={() => run && setIsExpanded((prev) => !prev)}
+        className={`character-run ${isHighest ? 'highest' : 'normal'} ${isExpanded ? 'expanded' : ''}${isShown ? ' shown' : ''}${expandable ? '' : ' static'}`}
+        onClick={expandable ? () => run && setIsExpanded((prev) => !prev) : undefined}
       >
+        <span className="character-run-rank num">{rank}</span>
         <div className="character-run-left">
-          {isHighest && <Crown className="crown-icon" />}
+          {/* The crown's slot stays, so names line up under the best run. */}
+          <span className="crown-slot">{isHighest && <Crown className="crown-icon" />}</span>
           {specImg && <img src={specImg} alt={specName} title={specName} className="spec-icon" />}
           <p
             className={`character-run-name ${isHighest ? 'highest' : 'normal'}`}
@@ -67,12 +78,14 @@ export function CharacterRun({
         {run && keystone ? (
           <>
             <div className="character-run-score-cell">
-              {scoreImprovement > 0 && (
-                <span className="score-improvement num">+{Math.round(scoreImprovement)}</span>
-              )}
               <span className={`character-run-score num ${isHighest ? 'highest' : 'normal'}`}>
                 {Math.round(run.score)}
               </span>
+              {scoreImprovement > 0 && (
+                <span className="character-run-gain num" title="Gained last 24h">
+                  +{Math.round(scoreImprovement)}
+                </span>
+              )}
             </div>
 
             <span className={`character-run-key num ${keystone.className}`}>
@@ -81,7 +94,7 @@ export function CharacterRun({
             </span>
 
             <span className="character-run-time num">
-              {formatClearTime(run.clearTimeMs)}
+              <span className="character-run-clear">{formatClearTime(run.clearTimeMs)}</span>
               {timeDelta && (
                 <span className={timeDelta.timed ? 'time-delta-timed' : 'time-delta-depleted'}>
                   {timeDelta.text}

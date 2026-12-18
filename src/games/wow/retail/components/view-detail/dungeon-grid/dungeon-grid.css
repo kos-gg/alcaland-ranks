@@ -1,3 +1,33 @@
+/* The dungeons under the ladder, with what each card lists. */
+.dungeon-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.dungeon-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.dungeon-section-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.dungeon-section-note {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--ink-3);
+}
+
+/* Two cards across at most: three is too much to take in at once. One on narrower screens. */
 .dungeon-grid {
   display: grid;
   grid-template-columns: 1fr;

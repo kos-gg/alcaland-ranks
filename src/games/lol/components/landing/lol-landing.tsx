@@ -1,22 +1,27 @@
 import logo from '@/games/lol/assets/logo.webp';
+import { useAppSelector } from '@/app/hooks.ts';
+import { selectIsAuthenticated } from '@/app/authSlice.ts';
 import { ViewsPage } from '@/features/views/components/views-page/views-page.tsx';
 import { CreateLolView } from './create-lol-view.tsx';
+import { LolIntro } from './lol-intro.tsx';
+import { LolFirstLadder } from './lol-first-ladder.tsx';
 
 const LOL_COPY = {
   members: 'Players',
-  emptyTitle: 'Start your first ladder',
-  emptyText: 'Add the players you queue with and see who climbs fastest in Solo and Flex.',
-  signedOutTitle: "Track your group's ranked climb",
-  signedOutText: 'Build a ladder from Riot IDs and follow every LP gained and lost this season.',
 };
 
 export function LolLanding() {
+  const isAuthenticated = useAppSelector(selectIsAuthenticated);
+
+  if (!isAuthenticated) return <LolIntro />;
+
   return (
     <ViewsPage
       mark={logo}
       title="Ranked ladder tracker"
       copy={LOL_COPY}
       CreateDialog={CreateLolView}
+      EmptyState={LolFirstLadder}
     />
   );
 }

@@ -1,5 +1,4 @@
-import { ClassicMode } from '@/features/views/api/view-types';
-import { ClassicCharacter } from '@/games/wow/classic/api/classic-types';
+import { ClassicCharacter, ClassicMode } from '@/games/wow/classic/api/classic-types';
 
 export const classicCharacter = (
   name: string,

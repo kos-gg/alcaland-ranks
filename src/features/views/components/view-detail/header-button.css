@@ -1,0 +1,125 @@
+/* A header button: an icon and what it does. */
+.header-button {
+  position: relative;
+}
+
+.header-button-text {
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  /* Even figures, so the button does not twitch as Sync's countdown goes down. */
+  font-variant-numeric: tabular-nums;
+}
+
+/* Can't be used yet, like Edit during a sync. The tooltip stays readable to say why. */
+.header-button:disabled:not([aria-busy='true']) {
+  cursor: not-allowed;
+}
+
+.header-button:disabled:not([aria-busy='true'])
+  > :not(.header-button-tooltip, .header-button-info-tip) {
+  opacity: 0.4;
+}
+
+/* Working on what it was asked: the spinner stays bright. */
+.header-button[aria-busy='true'] {
+  cursor: progress;
+}
+
+/* The button's name: read out always, seen when pointed at or focused. */
+.header-button-tooltip {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + 0.375rem);
+  right: 0;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--rad-sm);
+  background: var(--panel-2);
+  color: var(--ink);
+  font-size: 0.75rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-fast);
+}
+
+.header-button:focus-visible .header-button-tooltip {
+  opacity: 1;
+}
+
+/* Not on touch, where the hover stays after a tap. */
+@media (hover: hover) {
+  .header-button:hover .header-button-tooltip {
+    opacity: 1;
+  }
+}
+
+.header-button-info {
+  width: 0.875rem;
+  height: 0.875rem;
+  margin-left: -0.125rem;
+  color: var(--ink-3);
+}
+
+/* Seen when the info icon is pointed at, or the button focused. */
+.header-button-info-tip {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 0.375rem);
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.625rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--rad-sm);
+  background: var(--panel-2);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-fast);
+}
+
+.header-button:focus-visible .header-button-info-tip {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .header-button-info:hover + .header-button-info-tip {
+    opacity: 1;
+  }
+
+  .header-button-info:hover {
+    color: var(--ink);
+  }
+
+  /* One tooltip at a time: the info takes the place of the button's name. */
+  .header-button:has(.header-button-info:hover) .header-button-tooltip,
+  .header-button:focus-visible:has(.header-button-info-tip) .header-button-tooltip {
+    opacity: 0;
+  }
+}
+
+.header-button-info-icon {
+  width: 0.875rem;
+  height: 0.875rem;
+  color: var(--ink-3);
+}
+
+/* Offered, not pushed: no border until pointed at. */
+.header-button--quiet:not(:hover) {
+  border-color: transparent;
+}
+
+/* A toggle that is on: in the tint of the game's accent, as a selected filter. */
+.header-button--pressed,
+.header-button--pressed:hover:not(:disabled) {
+  background: var(--beacon-soft);
+  border-color: var(--beacon-edge);
+}

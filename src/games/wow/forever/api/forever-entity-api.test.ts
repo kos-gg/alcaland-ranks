@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { verifyCharacter, verifyGuild } from './forever-entity-api.ts';
+import { toGuildLadder, verifyCharacter, verifyGuild } from './forever-entity-api.ts';
 
 const mockServiceRequest = vi.fn();
 
@@ -75,5 +75,18 @@ describe('verifyGuild', () => {
   it('is unverified when the request fails', async () => {
     mockServiceRequest.mockRejectedValue(new Error('503'));
     expect(await verifyGuild(TSALAB)).toEqual({ result: 'unverified', viewId: null });
+  });
+});
+
+describe('toGuildLadder', () => {
+  it('asks for a WoW Forever guild without a realm', () => {
+    const group = { type: 'wow_forever', name: 'tsalab', region: 'eu', blizzardId: 1 } as const;
+
+    expect(toGuildLadder(group, 'TSALAB')).toEqual({
+      name: 'TSALAB',
+      entities: [{ type: 'wow_forever', name: 'tsalab', region: 'eu' }],
+      game: 'WOW_FOREVER',
+      extraArguments: { type: 'wow', isGuild: true },
+    });
   });
 });

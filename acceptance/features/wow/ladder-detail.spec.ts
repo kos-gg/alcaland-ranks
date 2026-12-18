@@ -29,7 +29,7 @@ test.describe('WoW ladder detail', () => {
   test('renders the character ladder and dungeon grid', async ({ page }) => {
     await page.goto(`/wow/${VALID_VIEW_ID}`);
 
-    await expect(page.getByText('Ladder', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Ladder', exact: true })).toBeVisible();
     await expect(page.getByText('Arthas').first()).toBeVisible();
     await expect(page.getByText('Siege of Boralus')).toBeVisible();
   });
@@ -95,5 +95,23 @@ test.describe('WoW ladder detail', () => {
       'Char1',
     ]);
     await expect(ladder.getByText('11–15 of 15')).toBeVisible();
+  });
+
+  test("picking one of a character's best runs shows it in its dungeon, on its page", async ({ page }) => {
+    await page.route(`${API}/views/${VALID_VIEW_ID}/data`, (route) =>
+      route.fulfill({ json: makeLadder(15) }),
+    );
+    await page.goto(`/wow/${VALID_VIEW_ID}`);
+    const dungeon = page.locator('.dungeon-card');
+
+    // Char1 leads the ladder but has the lowest key in the dungeon: last, on its second page.
+    await page.getByText('Char1', { exact: true }).click();
+    await page.getByRole('button', { name: /Siege of Boralus.*show in the dungeons/ }).click();
+
+    await expect(dungeon).toBeInViewport();
+    await expect(dungeon.getByText('11–15 of 15')).toBeVisible();
+    await expect(dungeon.locator('.character-run.shown .character-run-name')).toHaveText('Char1');
+    // Marked for a moment only.
+    await expect(dungeon.locator('.character-run.shown')).toHaveCount(0, { timeout: 5000 });
   });
 });

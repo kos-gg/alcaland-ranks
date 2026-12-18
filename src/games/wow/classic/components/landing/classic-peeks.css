@@ -1,0 +1,105 @@
+/* A glimpse each, not the whole panel. One column on a phone; wide, the mode's question and the
+   gear stack beside the stats, the talents and the comparison share the row under them. */
+.classic-peeks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+@media (min-width: 52rem) {
+  .classic-peeks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      'mode stats'
+      'gear stats'
+      'talents compare';
+  }
+
+  .classic-peek--mode {
+    grid-area: mode;
+  }
+
+  .classic-peek--gear {
+    grid-area: gear;
+  }
+
+  .classic-peek--stats {
+    grid-area: stats;
+  }
+
+  .classic-peek--talents {
+    grid-area: talents;
+  }
+
+  .classic-peek--compare {
+    grid-area: compare;
+  }
+}
+
+/* The stats lay their groups out by the room they have. */
+.classic-peek--stats {
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.classic-peek-tally {
+  display: flex;
+  gap: 1.5rem;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+
+.classic-peek-count {
+  font-size: 1.75rem;
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.classic-peek-dead,
+.classic-peek-dead .classic-peek-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--death);
+}
+
+.classic-peek-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+
+.classic-peek-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--rule-soft);
+  color: var(--ink-2);
+}
+
+.classic-peek-list li > span:first-child {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.classic-peek-max {
+  font-weight: 600;
+  color: var(--gold);
+}
+
+.classic-peek-gear {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.classic-peek-talents {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--rad-md);
+}

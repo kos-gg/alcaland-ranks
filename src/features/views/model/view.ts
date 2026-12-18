@@ -14,7 +14,10 @@ export interface View {
  * Whether deleting the ladder only takes the user out of its owners: a guild's always, any
  * other while it has more than one. The last owner to leave deletes it.
  */
-export const isShared = ({ owners, extraArguments }: SimpleView): boolean =>
+export const isShared = ({
+  owners,
+  extraArguments,
+}: Pick<SimpleView, 'owners' | 'extraArguments'>): boolean =>
   !!extraArguments?.isGuild || owners.length > 1;
 
 /**

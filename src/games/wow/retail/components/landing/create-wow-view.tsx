@@ -1,19 +1,17 @@
+import { CreateDialogProps } from '@/features/views/components/views-page/views-page.tsx';
 import { FormDialog } from '@/features/views/components/shared/form-dialog.tsx';
 import { EntityRowsList } from '@/features/views/components/shared/entity-rows-list.tsx';
-import { View } from '@/features/views/model/view.ts';
+import { LadderNameField } from '@/features/views/components/shared/ladder-name-field.tsx';
 import { CharacterRow } from '@/games/wow/retail/components/shared/character-row.tsx';
 import { useCreateViewForm } from '@/games/wow/retail/hooks/useCreateViewForm.ts';
 import { GuildLadderLink } from '@/games/wow/components/guild-ladder-link.tsx';
 import { GuildNotice } from '@/games/wow/components/guild-notice.tsx';
 import { CreateModeToggle } from '@/games/wow/components/create-mode-toggle.tsx';
+import { createModeOf } from '@/games/wow/model/create-mode.ts';
 
-interface CreateViewDialogProps {
-  onClose: () => void;
-  onCreateView: (newView: View) => void;
-}
-
-export function CreateWowView({ onClose, onCreateView }: Readonly<CreateViewDialogProps>) {
+export function CreateWowView({ onClose, onCreateView, start }: Readonly<CreateDialogProps>) {
   const {
+    isGuild,
     name,
     setName,
     mode,
@@ -28,32 +26,22 @@ export function CreateWowView({ onClose, onCreateView }: Readonly<CreateViewDial
     verifyRow,
     removeRow,
     handleSubmit,
-  } = useCreateViewForm(onClose, onCreateView);
+  } = useCreateViewForm(onClose, onCreateView, createModeOf(start));
 
   return (
     <FormDialog
       title="Create new m+ ladder"
       submitLabel={submitLabel}
       canSubmit={canSubmit}
-      blockedHint={
-        mode === 'guild' ? 'Add a guild' : 'Name the ladder and add at least one character'
-      }
+      blockedHint={isGuild ? 'Add a guild' : 'Name the ladder and add at least one character'}
       action={<GuildLadderLink trackedViewId={trackedViewId} isAlreadyOwned={isAlreadyOwned} />}
       onSubmit={handleSubmit}
       onClose={onClose}
     >
       <CreateModeToggle mode={mode} onSelect={selectMode} />
 
-      {mode === 'characters' && (
-        <div className="form-field">
-          <label className="form-label">Ladder name</label>
-          <input
-            className="form-input"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="e.g., Main Push Team"
-          />
-        </div>
+      {!isGuild && (
+        <LadderNameField value={name} onChange={setName} placeholder="e.g., Main Push Team" />
       )}
 
       <EntityRowsList>
@@ -63,7 +51,7 @@ export function CreateWowView({ onClose, onCreateView }: Readonly<CreateViewDial
             character={row}
             status={row.status}
             canRemove={index < rows.length - 1}
-            isGuild={mode === 'guild'}
+            isGuild={isGuild}
             onChange={(changes) => updateRow(row.id, changes)}
             onVerify={() => verifyRow(row.id)}
             onRemove={() => removeRow(row.id)}
@@ -71,7 +59,7 @@ export function CreateWowView({ onClose, onCreateView }: Readonly<CreateViewDial
         ))}
       </EntityRowsList>
 
-      {mode === 'guild' && (
+      {isGuild && (
         <GuildNotice
           guildName={rows[0].name}
           trackedViewId={trackedViewId}

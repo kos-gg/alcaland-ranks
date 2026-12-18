@@ -5,13 +5,11 @@ export const MockViewsList = ({
   views,
   deletingViewId: _deletingViewId,
   onViewClick,
-  onCreateView,
   onDeleteView,
 }: {
   views: View[];
   deletingViewId: string | null;
   onViewClick: (id: string) => void;
-  onCreateView: () => void;
   onDeleteView: (id: string) => void;
 }) => (
   <div data-testid="views-list">
@@ -33,9 +31,6 @@ export const MockViewsList = ({
         </button>
       </div>
     ))}
-    <button data-testid="list-create-btn" onClick={onCreateView}>
-      Create from list
-    </button>
   </div>
 );
 

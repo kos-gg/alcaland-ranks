@@ -9,24 +9,12 @@
 
 .ladder-row {
   --tier: var(--ink-4);
-  --wash: 12%;
   display: flex;
   flex-direction: column;
   border-bottom: 1px solid var(--rule-soft);
   position: relative;
-  /* The tier wash is a background, not a pseudo-element. A pseudo would have
-     to be stacked above the row content, which meant giving the content its
-     own stacking context — and that trapped the character menu behind the
-     next row. See the ::before note below. */
   background-color: transparent;
-  background-image: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--tier) var(--wash), transparent) 0%,
-    transparent 9rem
-  );
-  transition:
-    background-color var(--motion-base),
-    background-image var(--motion-base);
+  transition: background-color var(--motion-base);
 }
 
 .ladder-row[data-tier='grey'] {
@@ -58,23 +46,27 @@
   left: 0;
   top: 0;
   bottom: 0;
-  width: 4px;
+  width: 3px;
   background: var(--tier);
   pointer-events: none;
 }
 
 .ladder-row:hover,
 .ladder-row:focus-within {
-  --wash: 20%;
   background-color: var(--panel-2);
+}
+
+/* Open: the row and its panel sit on the darker ground, as one. */
+.ladder-row:has(> .ladder-row-inner [aria-expanded='true']) {
+  background-color: var(--void-lift);
 }
 
 .ladder-row-inner {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: var(--col-gap);
   flex: 1;
-  padding: 0.8125rem 1rem;
+  padding: 0.625rem var(--row-pad);
   position: relative;
 }
 
@@ -82,7 +74,7 @@
 .ladder-row-toggle {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: var(--col-gap);
   flex: 1;
   min-width: 0;
   padding: 0;
@@ -111,7 +103,16 @@
 .ladder-rank {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--col-gap);
+  flex-shrink: 0;
+}
+
+/* The place, and under it how far it moved since the last update. */
+.ladder-place {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: var(--col-rank);
   flex-shrink: 0;
 }
 
@@ -119,17 +120,50 @@
    neutral and lets the tier colour do the talking. */
 .rank-number {
   display: block;
-  width: 1.75rem;
-  text-align: right;
   color: var(--ink-3);
-  font-weight: 500;
-  font-size: 1rem;
+  font-size: 0.9375rem;
+  line-height: 1.2;
+}
+
+/* On a chip, so the move stands out from the row as Forever's does. */
+.ladder-position-change {
+  margin-top: 0.125rem;
+  padding: 0.0625rem 0.3125rem;
+  border-radius: var(--rad-sm);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.ladder-position-change.improved {
+  color: var(--up);
+  background: color-mix(in srgb, var(--up) 10%, transparent);
+}
+
+.ladder-position-change.declined {
+  color: var(--down);
+  background: color-mix(in srgb, var(--down) 12%, transparent);
+}
+
+.class-icon {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--rad-md);
+  object-fit: cover;
   flex-shrink: 0;
 }
 
+/* As tall as a name, a guild and a realm, so a row without a guild is no shorter. */
 .ladder-character-info {
+  --name-line: calc(1.1875rem * 1.2);
+  --meta-line: calc(0.8125rem * 1.35);
   flex: 1;
   min-width: 0;
+  min-height: calc(var(--name-line) + 2 * var(--meta-line));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .ladder-character-name-row {
@@ -142,9 +176,8 @@
   font-family: var(--font-display);
   font-weight: 600;
   color: var(--ink);
-  font-size: 1.3125rem;
-  letter-spacing: 0.015em;
-  line-height: 1.15;
+  font-size: 1.1875rem;
+  line-height: 1.2;
 }
 
 /* Fills only the room the name leaves, so the name is never cut for it. The gap before
@@ -167,67 +200,21 @@
   width: 0.5rem;
 }
 
-.class-icon,
-.race-icon {
-  width: 1.875rem;
-  height: 1.875rem;
-  border-radius: var(--rad-sm);
-  object-fit: cover;
-  flex-shrink: 0;
-  box-shadow: 0 0 0 1px var(--rule);
-}
-
-.ladder-syncing-indicator {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-  margin-right: 1rem;
-}
-
-.ladder-position-change {
-  font-family: var(--font-data);
-  font-size: 0.6875rem;
-  font-weight: 500;
-  padding: 0.0625rem 0.3125rem;
-  border-radius: var(--rad-sm);
-  white-space: nowrap;
-}
-
-.ladder-position-change.improved {
-  color: var(--up);
-  background: rgba(74, 222, 128, 0.1);
-}
-
-.ladder-position-change.declined {
-  color: var(--down);
-  background: color-mix(in srgb, var(--down) 10%, transparent);
-}
-
-.ladder-character-meta {
-  display: flex;
-  align-items: center;
-  gap: 0.4375rem;
-  margin-top: 0.25rem;
-}
-
+.ladder-character-guild,
 .ladder-character-realm {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
+  line-height: 1.35;
   color: var(--ink-3);
-}
-
-.ladder-character-guild {
-  font-size: 0.75rem;
-  line-height: 1.3;
-  color: var(--ink-2);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.ladder-character-guild--none {
-  color: var(--ink-3);
+.ladder-character-realm {
+  color: var(--ink-4);
 }
 
+/* Still used by the edit dialog's rows. */
 .ladder-region-badge {
   font-size: 0.5625rem;
   font-weight: 600;
@@ -248,7 +235,13 @@
   border-color: rgba(245, 183, 61, 0.3);
 }
 
-/* The number, then its gain in a slot of its own (character-ladder.css): beside the
+.ladder-syncing-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+/* The item level, then its gain in a slot of its own (character-ladder.css): beside the
    number, the gain reads as its; in a slot, the numbers line up down the ladder. */
 .ladder-ilvl {
   width: var(--col-ilvl);
@@ -258,102 +251,113 @@
   flex-shrink: 0;
 }
 
-.ladder-ilvl-value,
-.ladder-score-value {
+.ladder-ilvl-value {
   grid-column: 1;
   justify-self: end;
+  font-size: 0.875rem;
+  color: var(--ink-2);
 }
 
-.ladder-ilvl-gain,
-.ladder-score-gain {
+.ladder-ilvl-gain {
   grid-column: 2;
   justify-self: start;
-  margin-left: 0.375rem;
+  margin-left: 0.25rem;
 }
 
-.ladder-ilvl-value {
-  font-size: 1.5rem;
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  color: var(--ink-3);
+/* A gain reads as the rank changes beside it: a small figure on the tint of going up. */
+.score-improvement {
+  padding: 0.0625rem 0.25rem;
+  border-radius: var(--rad-sm);
+  font-size: 0.6875rem;
+  color: var(--up);
+  background: color-mix(in srgb, var(--up) 10%, transparent);
+  white-space: nowrap;
 }
 
+/* The score, then its gain in a slot of its own, as the item level. */
 .ladder-score {
   width: var(--col-score);
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--gain-score);
   align-items: center;
-  margin-right: 0.75rem;
   flex-shrink: 0;
 }
 
-.score-improvement {
-  font-size: 0.6875rem;
-  font-weight: 500;
-  color: var(--up);
-  background: rgba(74, 222, 128, 0.1);
-  padding: 0.0625rem 0.3125rem;
-  border-radius: var(--rad-sm);
-  white-space: nowrap;
-}
-
 .ladder-score-value {
-  font-size: 1.5rem;
+  grid-column: 1;
+  justify-self: end;
+  font-size: 1.25rem;
   font-weight: 600;
   line-height: 1.1;
-  letter-spacing: -0.02em;
+}
+
+.ladder-score-gain {
+  grid-column: 2;
+  justify-self: start;
+  margin-left: 0.25rem;
+}
+
+/* The character menu, then the chevron that says the row opens. */
+.ladder-row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  width: var(--col-actions);
+  flex-shrink: 0;
+}
+
+.ladder-row-chevron {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0 0.5rem;
+  color: var(--ink-3);
+  transition:
+    transform var(--motion-base),
+    color var(--motion-base);
+}
+
+.ladder-row:hover .ladder-row-chevron {
+  color: var(--ink);
+}
+
+.ladder-row-inner:has([aria-expanded='true']) .ladder-row-chevron {
+  transform: rotate(180deg);
+  color: var(--beacon-bright);
 }
 
 @media (max-width: 640px) {
   .ladder-row-inner {
-    flex-wrap: nowrap;
-    gap: 0.5rem;
-    padding: 0.4375rem 0.5rem;
-    align-items: center;
-  }
-
-  .ladder-row-toggle {
-    gap: 0.5rem;
-  }
-
-  .ladder-rank {
-    gap: 0.375rem;
+    padding: 0.4375rem var(--row-pad);
   }
 
   .rank-number {
-    width: 1rem;
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
   }
 
-  .ladder-rank .class-icon,
-  .ladder-rank .race-icon {
-    width: 1.0625rem;
-    height: 1.0625rem;
-  }
-
-  .ladder-character-guild {
+  .ladder-position-change {
+    padding: 0 0.1875rem;
     font-size: 0.625rem;
   }
 
-  .ladder-character-info {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-  }
-
-  .ladder-character-name-row {
-    gap: 0.25rem;
-    overflow: hidden;
+  .class-icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: var(--rad-sm);
   }
 
   .ladder-character-name {
-    font-size: 0.875rem;
+    font-size: 0.9375rem;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     min-width: 0;
     flex-shrink: 1;
+  }
+
+  .ladder-character-name-row {
+    gap: 0.25rem;
+    overflow: hidden;
   }
 
   .ladder-character-alias {
@@ -365,50 +369,41 @@
     width: 0.25rem;
   }
 
-  .ladder-position-change {
-    font-size: 0.5625rem;
-    padding: 0.0625rem 0.25rem;
-    flex-shrink: 0;
-  }
-
-  .ladder-character-meta {
-    gap: 0.25rem;
-    margin-top: 0.125rem;
-    flex-wrap: nowrap;
-    overflow: hidden;
-  }
-
+  .ladder-character-guild,
   .ladder-character-realm {
     font-size: 0.625rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    flex-shrink: 1;
-    min-width: 0;
   }
 
-  .ladder-region-badge {
-    font-size: 0.5rem;
-    flex-shrink: 0;
-    white-space: nowrap;
+  .ladder-character-info {
+    --name-line: calc(0.9375rem * 1.2);
+    --meta-line: calc(0.625rem * 1.35);
   }
 
-  .ladder-score {
-    margin-right: 0;
+  .ladder-ilvl-value {
+    font-size: 0.75rem;
   }
 
-  /* Smaller than on desktop, so the gains fit beside them (character-ladder.css). */
-  .ladder-ilvl-value,
   .ladder-score-value {
     font-size: 0.8125rem;
   }
 
-  /* Scoped to the row: character-run.css styles .score-improvement too, and loads later. */
+  /* Under its figure rather than beside it: beside, it only fits at an unreadable size. */
+  .ladder-ilvl,
+  .ladder-score {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .ladder-ilvl .ladder-ilvl-gain,
   .ladder-score .ladder-score-gain {
-    margin-left: 0.125rem;
-    padding: 0 0.125rem;
-    /* Half the number it goes with. */
-    font-size: 0.40625rem;
+    grid-column: 1;
+    justify-self: end;
+    margin-left: 0;
+    font-size: 0.625rem;
+    line-height: 1.1;
+  }
+
+  /* The row still opens on a tap; the chevron has no room. */
+  .ladder-row-chevron {
+    display: none;
   }
 }

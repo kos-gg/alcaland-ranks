@@ -4,7 +4,7 @@ import { selectIsAuthenticated } from '@/app/authSlice.ts';
 import { useRequireLogin } from '@/features/auth/useRequireLogin.ts';
 import { useGame } from '@/shared/game/game.ts';
 import { useFollowedViews } from '@/features/views/hooks/useFollowedViews.ts';
-import { HeaderIconButton } from './header-icon-button.tsx';
+import { HeaderButton } from './header-button.tsx';
 import './follow-ladder-button.css';
 
 interface FollowLadderButtonProps {
@@ -27,16 +27,17 @@ export function FollowLadderButton({ viewId }: Readonly<FollowLadderButtonProps>
     isFollowing || (!isUnfollowing && !!followedViews?.some((v) => v.id === viewId));
 
   return (
-    <HeaderIconButton
+    <HeaderButton
       label={isFollowed ? 'Following' : 'Follow'}
       onClick={() => requireLogin(() => (isFollowed ? unfollow(viewId) : follow(viewId)))}
       isBusy={isSaving}
+      pressed={isFollowed}
     >
       {isFollowed ? (
         <CircleCheck className="header-icon header-icon--followed" />
       ) : (
         <CirclePlus className="header-icon" />
       )}
-    </HeaderIconButton>
+    </HeaderButton>
   );
 }

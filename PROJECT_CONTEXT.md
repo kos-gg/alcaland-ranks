@@ -76,9 +76,10 @@ Spec icons go by Retail's spec names; Forever maps the two Classic trees renamed
 filter, which takes in both, uses one icon per race (`getRaceFilterImage`), alternating
 female and male art across races. Retail doesn't show race art: its data has
 no gender, and its ladder shows none.
-WoW Classic (`classic/`) is o7gg, a site of its own, brought in with its look: a full-width table
-instead of `.page`, in plain CSS with the values its Tailwind classes stood for. A ladder follows
-one mode, Era or Hardcore, set when it is created and sent in `extraArguments`. Both share
+WoW Classic (`classic/`) came from o7gg, a site of its own, and now looks like the other games,
+with a look per mode (see the themes below). A ladder follows one mode, Era or Hardcore, set when
+it is created and sent in `extraArguments`; `/views` and the ladder's `/data` carry it, so its
+page and the list (`ModeTag`) can say which it is to anyone who can see it. Both share
 Blizzard's namespace, so the wrong mode isn't rejected by the backend: `constants/realms.ts` offers
 each its own realms (from Blizzard's realm status; update it by hand if Blizzard opens or closes
 one). `/data` names the realm, requests take its slug: `toRealmSlug`. Its rows go by Blizzard's
@@ -98,18 +99,27 @@ A game's URL slug and the name the backend expects in `?game=` can differ
 - `src/app/App.css` — global layout. The background gradient and footer live in the
   `app-layout` div. **Do not add backgrounds or `min-height: 100vh` to page containers.**
   Pages use the shared `.page` / `.page-inner` wrappers, which grow to fill the shell.
+- `src/shared/game/game-layout.tsx` — the header over every page of a game: the games in a
+  strip (`GameSwitcher`, flush tabs, the current one lit in its colour; it scrolls sideways on
+  a phone) and the site's bar under it (`AppBar`: the brand, then the account menu or Sign in).
 - `src/styles/app/theme.css` — the design system: self-hosted fonts, colour tokens,
   motion tokens, the CSS reset, and the shared `.num` / `.eyebrow` / `.score-*` helpers.
   See "Design system" below. Components consume tokens; they don't hardcode values.
 - Per-game themes are opt-in. `GameLayout` sets `<html data-game="<slug>">`, and a game
   that wants its own look adds a `<slug>-theme.css` in its folder with a
   `:root[data-game='<slug>']` block redefining only the tokens it changes, imported in
-  `src/styles/index.css`. Games without one use the default. WoW Forever has one
+  `src/styles/index.css`. Games without one use the default; today every game has one. WoW Retail
+  has one (Midnight: a violet-black ground, violet instead of cyan as `--beacon`, and the
+  Sunwell's pale gold as `--gold`), WoW Forever has one
   (leather and parchment, gold instead of cyan as `--beacon`, and two type families only:
   Marcellus as `--font-display` for names and titles, the system sans for the rest,
-  numbers included), and WoW Classic another (o7gg's: the only light one, so shared components
-  must take every colour from a token). Classic's also restyles a few shared classes, to look as
-  o7gg did: renaming one of them (`.view-row`, `.view-detail-header`...) means looking there too.
+  numbers included), and WoW Classic one per mode: Hardcore's ash and embers, the default, and
+  Era's parchment, set by `data-classic-mode='era'` on `<html>` (`useClassicModeTheme`, from the
+  ladder's page and the signed-out landing's example). Era is the only light one, so shared
+  components must take every colour from a token. League of Legends is Hextech, as Riot's
+  client: night blue, gold as `--beacon` and for frames (`--frame`), the client's blue-green
+  and red as `--up` and `--down` (a win and a loss), and Cinzel as `--font-title` for titles
+  only. Tier colours come from `data-tier` (`lol/components/shared/tier-colors.css`).
   It is on `<html>`, not a wrapper div, so the theme reaches Radix dialogs portalled into
   `<body>`.
 - `src/shared/api/httpClient.ts` — two request tiers:
@@ -119,8 +129,10 @@ A game's URL slug and the name the backend expects in `?game=` can differ
   concern** (`useViewsData`, `useSyncView`; WoW: `useViewDetail`, `useCreateViewForm`,
   `useEditViewForm`, `useStaticData`; LoL: `useCreateLolViewForm`, `useEditLolViewForm`;
   Forever: `useCreateForeverViewForm`, `useEditForeverViewForm`; Classic:
-  `useCreateClassicViewForm`, `useEditClassicViewForm`). Shared by every game
-  but WoW: `useLadderData` (a ladder's rows and snapshot). Editing a ladder is shared by all:
+  `useCreateClassicViewForm`, `useEditClassicViewForm`). The three Warcraft create forms are
+  built on `useCreateWowLadder` (`src/games/wow/hooks/`); each keeps its own dialog. Shared by every game
+  but WoW: `useLadderData` (a ladder's rows and snapshot). Every game's ladder page leaves a
+  missing ladder with `useLeaveInvalidLadder`. Editing a ladder is shared by all:
   `useEditEntitiesForm` (the dialog) and `useSaveEntities`;
   so are creating one (`createLadder`) and checking that an entity or a guild exists
   (`checkEntity`, `checkGuild`), in `src/features/views/api/`.
@@ -128,7 +140,7 @@ A game's URL slug and the name the backend expects in `?game=` can differ
   (`verification-badge`, `pager`, `name-search` (matching in `model/name-search.ts`, case- and
   accent-insensitive), `form-dialog`, `edit-members-list` (searched and paged past 10),
   `entity-rows-list` (the rows being added, scrolled past 5), `dialog.css` / `dialog.ts`, `form-controls.css`,
-  `empty-state.css`). Not in `hooks/`, which is reserved for screen concerns.
+  `ladder-empty-state`). Not in `hooks/`, which is reserved for screen concerns.
 - `src/features/views/api/viewQueries.ts` — the shared query keys and fetch functions;
   game-only ones live in the game's `api/` (e.g. `wowStatic` in `games/wow/retail/api/wow-static.ts`)
 
@@ -231,8 +243,8 @@ closes the dialog.
 ### Reach for the Radix primitive before hand-rolling a popup
 
 Both menus in the app are `@radix-ui/react-dropdown-menu`: the account menu in
-`views-page.tsx` and the character menu in the ladder. The character menu used to be
-hand-rolled, and the gap showed — it advertised `role="menu"` while having **no arrow-key
+`shared/components/account-menu.tsx` (in the site's bar) and the character menu in the
+ladder. The character menu used to be hand-rolled, and the gap showed — it advertised `role="menu"` while having **no arrow-key
 navigation**, no focus return and no horizontal collision handling. Radix brings all of
 that, plus portalling past `.ladder-card`'s clipping.
 
@@ -328,15 +340,29 @@ this.
 ### Ownership
 
 - **own** — the user's ladders, user JWT; editing requires `username` in `view.owners`. The landing
-  lists only these; logged out it shows a sign-in invitation. (Featured ladders were removed until
-  the backend supports them.)
+  lists only these; logged out each game shows instead what the site does, with a made-up
+  example ladder (`wow-intro.tsx` and the like). (Featured ladders were removed until the backend
+  supports them.) Signed in with no ladder yet, the page shows the game's own `EmptyState`, which
+  every game hands `ViewsPage` (`wow-first-ladder.tsx`, `forever-first-ladder.tsx`,
+  `classic-first-ladder.tsx`, and `lol-first-ladder.tsx`, without a guild): the ways to start as
+  cards (`features/views/components/first-ladder/`) beside the game's example ladder, each card
+  opening the create dialog already in its mode (`CreateDialogProps.start`, read by
+  `createModeOf` in `games/wow/model/create-mode.ts`). Classic's, like its intro, dresses the
+  page in the mode its example shows.
 - **shared** — a guild has a single ladder, with every user who added it as an owner. Creating it
   again joins it (`src/games/wow/hooks/useSubmitLadder.ts`: same `POST /views`, told apart by the
   operation's `type`), and deleting it only takes the user out; the last owner to leave deletes
   it. Nobody can edit one, the backend keeps it in step with the roster.
-  Both can be done from the ladder itself too: `LadderAction`, in its header, offers Join or
-  Leave when `/data` brings a `group` (the guild), and Follow for anyone else's other ladders.
-- **invited** — any other published ladder gets more owners by invitation: Invite, in its header,
+  Both can be done from the ladder itself too. Its header shows one main action per user:
+  Edit for its owners, and `LadderAction` for anyone else, Join when `/data` brings a `group`
+  (the guild) and Follow on other ladders (pressed, as Following, once followed). Only owners get
+  Sync: the backend syncs every ladder on its own. Last is `LadderMenu`: Copy link for anyone,
+  a button of its own when it is all there is; for its owners a "⋯" menu with it, Invite an
+  owner… (not on a guild's) and Leave or Delete as the list does (`isShared`), asking first when
+  it would delete.
+  What Join asks for is the game's: each Warcraft game's `toGuildLadder` (in its `api/`), which
+  its page hands to `ViewDetailHeader`.
+- **invited** — any other published ladder gets more owners by invitation: Invite an owner…, in its menu,
   gives a link `/{game}/{viewId}?invite={token}`, good for one person within the hour. Opening it
   shows `AcceptInvitationDialog` (`POST /views/{id}/invitations/accept`, the same join operation as a guild's).
   Not now only takes the token off the link. From the list, an owner of a ladder others own too

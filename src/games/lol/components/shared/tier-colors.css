@@ -1,0 +1,40 @@
+/* Each tier in the colour of its emblem, for whatever carries data-tier: --tier-color. */
+[data-tier='iron'] {
+  --tier-color: #a19189;
+}
+
+[data-tier='bronze'] {
+  --tier-color: #c98a5e;
+}
+
+[data-tier='silver'] {
+  --tier-color: #b4c3cc;
+}
+
+[data-tier='gold'] {
+  --tier-color: #e6b95c;
+}
+
+[data-tier='platinum'] {
+  --tier-color: #4fc3b4;
+}
+
+[data-tier='emerald'] {
+  --tier-color: #3ccf7e;
+}
+
+[data-tier='diamond'] {
+  --tier-color: #7c9cf0;
+}
+
+[data-tier='master'] {
+  --tier-color: #c473e6;
+}
+
+[data-tier='grandmaster'] {
+  --tier-color: #ef5a50;
+}
+
+[data-tier='challenger'] {
+  --tier-color: #f4d27a;
+}

@@ -116,6 +116,21 @@ describe('useSaveEntities', () => {
     });
   });
 
+  it('leaves out of the settled rows those being removed, until the operation ends', async () => {
+    const finish = holdOperation();
+    const { result } = renderSave();
+    expect(result.current.settledRows).toEqual([row('Faker'), row('Caps')]);
+
+    await act(() => result.current.save(['Faker', 'Chovy']));
+
+    expect(result.current.settledRows).toEqual([row('Faker')]);
+
+    await finish('COMPLETED');
+
+    await waitFor(() => expect(result.current.isSaving).toBe(false));
+    expect(result.current.settledRows).toEqual([row('Faker'), row('Caps')]);
+  });
+
   it('reports the entities that were neither added nor removed when the operation fails', async () => {
     const finish = holdOperation();
     mockServiceGet.mockResolvedValue({ viewName: 'Squad', data: [row('Faker'), row('Caps')] });

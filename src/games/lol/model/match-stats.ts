@@ -19,6 +19,10 @@ export const RESULT_LABEL: Record<MatchResult, string> = {
 
 export const formatMinutes = (seconds: number): string => `${Math.round(seconds / 60)}m`;
 
+/** Minutes and seconds, as a game clock: 1:35. */
+export const formatClock = (seconds: number): string =>
+  `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+
 export const kda = (kills: number, deaths: number, assists: number): number | 'perfect' =>
   deaths === 0 ? 'perfect' : (kills + assists) / deaths;
 
@@ -29,6 +33,8 @@ export type KdaTier = 'low' | 'good' | 'great';
 
 export const kdaTier = (ratio: number | 'perfect'): KdaTier =>
   ratio === 'perfect' || ratio >= 5 ? 'great' : ratio >= 3 ? 'good' : 'low';
+
+export const formatPercent = (value: number): string => `${Math.round(value * 100)}%`;
 
 export const winrateTone = (winrate: number): 'up' | 'down' => (winrate >= 0.5 ? 'up' : 'down');
 

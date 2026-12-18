@@ -17,7 +17,7 @@ test.describe('a WoW Forever ladder on a phone', () => {
     await page.goto(`/wow-forever/${VALID_VIEW_ID}`);
 
     const daxan = page.getByRole('listitem').nth(0);
-    const gain = daxan.getByTitle('Levels gained since the last snapshot');
+    const gain = daxan.getByTitle('Gained last 24h');
     await expect(gain).toHaveText('+12');
     await expect(gain).toBeVisible();
 

@@ -38,13 +38,13 @@ export function Pager({ label, pagination, pageSize }: Readonly<PagerProps>) {
 
   return (
     <nav className="pager" aria-label={label}>
-      <span className="pager-range eyebrow" aria-live="polite">
+      <span className="pager-range pager-label" aria-live="polite">
         {range}
       </span>
       <div className="pager-controls">
         {canPickSize && (
           <label className="pager-size">
-            <span className="eyebrow">Show</span>
+            <span className="pager-label">Show</span>
             <select
               className="form-select pager-size-select"
               value={pageSize.size}

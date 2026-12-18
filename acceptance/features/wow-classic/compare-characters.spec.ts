@@ -23,7 +23,7 @@ test.describe('WoW Classic: comparing characters', () => {
     });
 
     await page.goto(`/wow-classic/${VALID_VIEW_ID}`);
-    await page.getByRole('button', { name: 'Compare Characters' }).click();
+    await page.getByRole('button', { name: 'Compare two' }).click();
     await page.getByText('Yolo').click();
     await page.getByText('Gond').click();
     await page.getByRole('button', { name: 'Compare', exact: true }).click();

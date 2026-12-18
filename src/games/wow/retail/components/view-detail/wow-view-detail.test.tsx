@@ -1,4 +1,8 @@
+import { ReactNode } from 'react';
 import { render, screen } from '@testing-library/react';
+import { Provider } from 'react-redux';
+import { configureStore } from '@reduxjs/toolkit';
+import authReducer from '@/app/authSlice.ts';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { WowViewDetail } from './wow-view-detail.tsx';
@@ -13,6 +17,13 @@ const mockNavigate = vi.fn();
 vi.mock('react-router-dom', () => ({
   useParams: () => ({ viewId: '11111111-1111-1111-1111-111111111111' }),
   useNavigate: () => mockNavigate,
+  Link: ({ children }: { children: ReactNode }) => <a>{children}</a>,
+}));
+
+// The user's own ladder, unless a test says otherwise: only its owners get Sync.
+let mockIsOwner = true;
+vi.mock('@/features/views/hooks/useView.ts', () => ({
+  useView: () => ({ view: null, isOwner: mockIsOwner, isSomeoneElses: !mockIsOwner }),
 }));
 
 const mockUseViewDetail = vi.fn();
@@ -27,6 +38,9 @@ vi.mock('@/features/views/hooks/useSyncView.ts', () => ({
 
 vi.mock('@/features/views/components/view-detail/ladder-action.tsx', () => ({
   LadderAction: () => null,
+}));
+vi.mock('@/features/views/components/view-detail/ladder-menu.tsx', () => ({
+  LadderMenu: () => null,
 }));
 vi.mock('./character-ladder/character-ladder.tsx', () => ({
   CharacterLadder: () => <div data-testid="character-ladder" />,
@@ -50,7 +64,7 @@ vi.mock('@/features/views/components/shared/sync-error-dialog.tsx', () => ({
 // ---------------------------------------------------------------------------
 
 const defaultViewDetail = {
-  profiles: [],
+  profiles: [{ id: 1, name: 'Arthas' }],
   pendingStatuses: new Map(),
   cachedProfiles: [],
   viewName: 'Test View',
@@ -69,7 +83,6 @@ const defaultSyncView: SyncViewResult = {
   isDisabled: false,
   countdownLabel: null,
   statusMessage: null,
-  lastSyncedAt: null,
   triggerSync: vi.fn(),
 };
 
@@ -80,9 +93,11 @@ const renderView = (
   mockUseViewDetail.mockReturnValue({ ...defaultViewDetail, ...viewDetail });
   mockUseSyncView.mockReturnValue({ ...defaultSyncView, ...syncView });
   return render(
-    <GameContext.Provider value="wow">
-      <WowViewDetail />
-    </GameContext.Provider>,
+    <Provider store={configureStore({ reducer: { auth: authReducer } })}>
+      <GameContext.Provider value="wow">
+        <WowViewDetail />
+      </GameContext.Provider>
+    </Provider>,
   );
 };
 
@@ -93,6 +108,20 @@ const renderView = (
 describe('WowViewDetail — sync button', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockIsOwner = true;
+  });
+
+  it("is not offered on someone else's ladder, which syncs on its own", () => {
+    mockIsOwner = false;
+    renderView();
+    expect(screen.queryByRole('button', { name: 'Sync' })).not.toBeInTheDocument();
+  });
+
+  it('says, behind its info icon, that the ladder syncs on its own', () => {
+    renderView();
+    expect(screen.getByRole('button', { name: 'Sync' })).toHaveAccessibleDescription(
+      'Syncs every day automatically',
+    );
   });
 
   it('shows "Syncing..." and is disabled while isRunning is true', () => {

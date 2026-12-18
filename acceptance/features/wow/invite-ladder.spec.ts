@@ -15,7 +15,8 @@ test.describe('WoW Retail: inviting to a ladder', () => {
     await mockLadderBackend<WowProfile, WowEntity>(page, { game: 'WOW', members: [mockCharacter] });
 
     await page.goto(`/wow/${VALID_VIEW_ID}`);
-    await page.getByRole('button', { name: 'Invite' }).click();
+    await page.getByRole('button', { name: 'More actions' }).click();
+    await page.getByRole('menuitem', { name: 'Invite an owner…' }).click();
 
     await expect(page.getByRole('textbox', { name: 'Invitation link' })).toHaveValue(
       new URL(`/wow/${VALID_VIEW_ID}?invite=invite-token`, page.url()).href,
@@ -39,7 +40,9 @@ test.describe('WoW Retail: inviting to a ladder', () => {
 
     await expect(page.getByText("You're now an owner of My Ladder")).toBeVisible();
     await expect(page).toHaveURL(`/wow/${VALID_VIEW_ID}`);
-    await expect(page.getByRole('button', { name: 'Invite' })).toBeVisible();
+    await page.getByRole('button', { name: 'More actions' }).click();
+    await expect(page.getByRole('menuitem', { name: 'Invite an owner…' })).toBeVisible();
+    await page.keyboard.press('Escape');
     expect(backend.accepted()).toEqual({ token: 'invite-token' });
 
     await page.goto('/wow');

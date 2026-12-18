@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, ComponentProps } from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
@@ -57,10 +57,6 @@ vi.mock('react-router-dom', () => ({
 
 vi.mock('@/shared/api/httpClient.ts', () => fetchMocks);
 
-vi.mock('@/features/auth/authApi.ts', () => ({
-  logout: vi.fn().mockResolvedValue(undefined),
-}));
-
 vi.mock('@/features/views/components/views-page/views-list.tsx', () => ({
   ViewsList: (props: Parameters<typeof MockViewsList>[0]) => <MockViewsList {...props} />,
 }));
@@ -89,7 +85,16 @@ const createTestQueryClient = () =>
     },
   });
 
-const renderViewsPage = (authenticated = true, username: string | null = null) => {
+/** A game's ways to start a first ladder: here, only one, a guild. */
+const EmptyState = ({ onCreate }: { onCreate: (start?: string) => void }) => (
+  <button onClick={() => onCreate('guild')}>Add your guild</button>
+);
+
+const renderViewsPage = (
+  authenticated = true,
+  username: string | null = null,
+  props: Partial<ComponentProps<typeof ViewsPage>> = {},
+) => {
   const store = createStore(authenticated, username);
   const testQueryClient = createTestQueryClient();
 
@@ -102,12 +107,10 @@ const renderViewsPage = (authenticated = true, username: string | null = null) =
         title="Ladder tracker"
         copy={{
           members: 'Characters',
-          emptyTitle: 'Start your first ladder',
-          emptyText: '',
-          signedOutTitle: 'Sign in',
-          signedOutText: '',
         }}
         CreateDialog={MockCreateView}
+        EmptyState={EmptyState}
+        {...props}
       />
     );
   }
@@ -148,41 +151,47 @@ describe('ViewsPage', () => {
   describe('fetching views on mount', () => {
     it('fetches no views when unauthenticated', async () => {
       renderViewsPage(false);
-      await waitFor(() => screen.getByTestId('views-list'));
+      await screen.findByRole('button', { name: 'Add your guild' });
       expect(fetchMocks.userRequest).not.toHaveBeenCalled();
       expect(fetchMocks.serviceGet).not.toHaveBeenCalledWith(expect.stringContaining('/views?'));
     });
   });
 
-  describe('Create View dialog', () => {
-    it('opens the create dialog when triggered from ViewsList', async () => {
+  describe("the game's ways to start a first ladder", () => {
+    const CreateDialog = ({ start }: { start?: string }) => (
+      <div role="dialog">Started as {start}</div>
+    );
+
+    it('greets a signed-in user with no ladder', async () => {
       renderViewsPage();
-      await waitFor(() => screen.getByTestId('list-create-btn'));
 
-      await userEvent.click(screen.getByTestId('list-create-btn'));
-
-      expect(screen.getByTestId('create-view-dialog')).toBeInTheDocument();
+      expect(await screen.findByRole('button', { name: 'Add your guild' })).toBeInTheDocument();
+      expect(screen.queryByTestId('views-list')).not.toBeInTheDocument();
     });
 
-    it('redirects unauthenticated users to login when clicking create', async () => {
-      renderViewsPage(false);
-      await waitFor(() => screen.getByTestId('list-create-btn'));
+    it('gives way to the list once they have a ladder', async () => {
+      fetchMocks.userRequest.mockResolvedValue({ records: [makeSimpleView('v1', 'My View')] });
+      renderViewsPage();
 
-      await userEvent.click(screen.getByTestId('list-create-btn'));
+      expect(await screen.findByTestId('view-item-v1')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Add your guild' })).not.toBeInTheDocument();
+    });
+
+    it('opens the create dialog started as it asks', async () => {
+      renderViewsPage(true, null, { CreateDialog });
+
+      await userEvent.click(await screen.findByRole('button', { name: 'Add your guild' }));
+
+      expect(screen.getByRole('dialog')).toHaveTextContent('Started as guild');
+    });
+
+    it('sends a signed-out visitor to sign in first', async () => {
+      renderViewsPage(false);
+
+      await userEvent.click(await screen.findByRole('button', { name: 'Add your guild' }));
 
       expect(navState.path).toBe('/login');
     });
-  });
-
-  it("signing out forgets the user's ladders, own and followed", async () => {
-    const queryClient = renderViewsPage(true, 'eric');
-    const removeQueries = vi.spyOn(queryClient, 'removeQueries');
-
-    await userEvent.click(screen.getByRole('button', { name: 'Account: eric' }));
-    await userEvent.click(await screen.findByRole('menuitem', { name: 'Sign out' }));
-
-    expect(removeQueries).toHaveBeenCalledWith({ queryKey: viewKeys.ownList() });
-    expect(removeQueries).toHaveBeenCalledWith({ queryKey: viewKeys.followed() });
   });
 
   describe('leaving a guild ladder', () => {
@@ -249,7 +258,7 @@ describe('ViewsPage', () => {
     expect(await screen.findByRole('alertdialog')).toHaveTextContent('Leave Squad?');
   });
 
-  it('deletes a ladder of one owner without asking', async () => {
+  it('deletes a ladder of one owner once they confirm it', async () => {
     fetchMocks.userRequest.mockImplementation((method: string) =>
       method === 'DELETE'
         ? Promise.resolve({ id: 'op-delete' })
@@ -260,8 +269,24 @@ describe('ViewsPage', () => {
 
     await userEvent.click(await screen.findByText('Delete Mine'));
 
+    const dialog = await screen.findByRole('alertdialog');
+    expect(dialog).toHaveTextContent('Delete Mine?');
+    expect(fetchMocks.userRequest).not.toHaveBeenCalledWith('DELETE', '/views/v1');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
+
     await waitFor(() => expect(fetchMocks.userRequest).toHaveBeenCalledWith('DELETE', '/views/v1'));
     expect(fetchMocks.userRequest).not.toHaveBeenCalledWith('GET', '/views/v1');
+  });
+
+  it('keeps a ladder of one owner when they cancel deleting it', async () => {
+    fetchMocks.userRequest.mockResolvedValue({ records: [makeSimpleView('v1', 'Mine')] });
+    renderViewsPage(true, 'testuser');
+
+    await userEvent.click(await screen.findByText('Delete Mine'));
+    await userEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
+
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(fetchMocks.userRequest).not.toHaveBeenCalledWith('DELETE', '/views/v1');
   });
 
   describe('handleViewClick', () => {

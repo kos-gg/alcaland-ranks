@@ -1,22 +1,18 @@
 import { CSSProperties } from 'react';
-import { Link, useMatch } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { GAMES, useGame } from '@/shared/game/game.ts';
 import { GameIcon } from './game-icon.tsx';
 import './game-switcher.css';
 
 /**
- * Every game side by side, over every page of a game, with the one you are in marked in its
- * colour. In a ladder it gives its room on a phone to the ladder: only that one is named.
+ * Every game side by side, flush, over the site's bar. The one you are in is lit in its colour
+ * and joins the bar below it; on a phone the row scrolls rather than squeezing the names.
  */
 export function GameSwitcher() {
   const currentGame = useGame();
-  const inLadder = useMatch(`/${currentGame}/:viewId`) !== null;
 
   return (
-    <nav
-      className={`game-switcher${inLadder ? ' game-switcher--in-ladder' : ''}`}
-      aria-label="Games"
-    >
+    <nav className="game-switcher" aria-label="Games">
       {GAMES.map(({ slug, label, icon, color }) => (
         <Link
           key={slug}

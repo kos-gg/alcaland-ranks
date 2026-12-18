@@ -20,7 +20,7 @@
 .stat-group-title {
   margin-bottom: 0.375rem;
   padding-bottom: 0.25rem;
-  border-bottom: 1px solid var(--rule-soft);
+  border-bottom: 1px solid var(--stat-color, var(--rule-soft));
   font-family: var(--font-display);
   font-size: 0.9375rem;
   font-weight: 400;
@@ -40,7 +40,50 @@
 }
 
 .stat-line dd {
-  color: var(--ink);
+  font-weight: 600;
+  color: var(--stat-color, var(--ink));
+}
+
+/* As a stats addon colours the game's pane: each group's numbers in its own colour, so the
+   eye finds the group before reading the number, and each resistance in its school's. */
+.stat-group--core {
+  --stat-color: #45e04a;
+}
+
+.stat-group--offensive {
+  --stat-color: #ff6a3d;
+}
+
+.stat-group--defensive {
+  --stat-color: #ffe03d;
+}
+
+.stat-group--resources {
+  --stat-color: #4aa8ff;
+}
+
+.stat-group--resistances {
+  --stat-color: var(--rule-soft);
+}
+
+.stat-line--arcane {
+  --stat-color: #ff7cf2;
+}
+
+.stat-line--fire {
+  --stat-color: #ff8a1c;
+}
+
+.stat-line--nature {
+  --stat-color: #4ee04e;
+}
+
+.stat-line--frost {
+  --stat-color: #5fdcff;
+}
+
+.stat-line--shadow {
+  --stat-color: #a68aff;
 }
 
 .stat-group--resistances {

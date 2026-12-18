@@ -1,3 +1,4 @@
+import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
 import { LadderSort } from '@/games/wow/classic/model/ladder.ts';
 import './sort-column.css';
 
@@ -9,9 +10,10 @@ interface SortColumnProps {
   className?: string;
 }
 
-/** A column's header: just o7gg's arrow, dark on the column the ladder is sorted by. */
+/** A column's header that sorts the ladder by it: ↕ says it can, ↓ or ↑ that it does. */
 export function SortColumn({ label, sortKey, sort, onSort, className }: Readonly<SortColumnProps>) {
   const direction = sort.key === sortKey ? sort.direction : null;
+  const Arrow = !direction ? ArrowUpDown : direction === 'desc' ? ArrowDown : ArrowUp;
 
   return (
     <th
@@ -20,13 +22,13 @@ export function SortColumn({ label, sortKey, sort, onSort, className }: Readonly
     >
       <button
         type="button"
-        className="sort-column"
+        className="eyebrow sort-column"
         data-active={direction !== null}
         aria-label={`Sort by ${label}`}
-        title={`Sort by ${label}`}
         onClick={() => onSort(sortKey)}
       >
-        {direction === 'asc' ? '⏶' : '⏷'}
+        <Arrow className="sort-column-arrow" aria-hidden={true} />
+        {label}
       </button>
     </th>
   );

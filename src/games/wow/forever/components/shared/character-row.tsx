@@ -1,8 +1,5 @@
-import { Plus, X } from 'lucide-react';
-import {
-  CheckStatus,
-  VerificationBadge,
-} from '@/features/views/components/shared/verification-badge.tsx';
+import { CheckStatus } from '@/features/views/components/shared/verification-badge.tsx';
+import { EntityRowActions } from '@/features/views/components/shared/entity-row-actions.tsx';
 import { CharacterRef, isCompleteCharacter } from '@/games/wow/forever/model/character.ts';
 import { REGIONS } from '@/games/wow/constants/regions.ts';
 import './character-row.css';
@@ -58,30 +55,14 @@ export function CharacterRow({
         ))}
       </select>
 
-      {status === 'draft' ? (
-        <button
-          type="button"
-          className="btn-icon btn-icon-primary"
-          onClick={onVerify}
-          disabled={isGuild ? !character.name.trim() : !isCompleteCharacter(character)}
-          title="Add"
-        >
-          <Plus size={16} />
-        </button>
-      ) : (
-        <VerificationBadge status={status} noun={isGuild ? 'Guild' : 'Character'} />
-      )}
-
-      {canRemove && (
-        <button
-          type="button"
-          className="btn-icon btn-icon-outline"
-          onClick={onRemove}
-          title="Remove"
-        >
-          <X size={16} />
-        </button>
-      )}
+      <EntityRowActions
+        status={status}
+        noun={isGuild ? 'Guild' : 'Character'}
+        canVerify={isGuild ? !!character.name.trim() : isCompleteCharacter(character)}
+        onVerify={onVerify}
+        canRemove={canRemove}
+        onRemove={onRemove}
+      />
     </div>
   );
 }

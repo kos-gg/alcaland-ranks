@@ -77,9 +77,9 @@ describe('ClassicLadder', () => {
     );
 
     expect(order()).toEqual(['Yolo', 'Brakk']);
-    expect(within(rowOf('Yolo')).getByText('↑ 1')).toBeInTheDocument();
+    expect(within(rowOf('Yolo')).getByText('▲1')).toBeInTheDocument();
     expect(within(rowOf('Yolo')).getByText('+12')).toBeInTheDocument();
-    expect(within(rowOf('Brakk')).getByText('↓ 1')).toBeInTheDocument();
+    expect(within(rowOf('Brakk')).getByText('▼1')).toBeInTheDocument();
   });
 
   it('shows who a character is and how far from the next level', () => {
@@ -97,7 +97,8 @@ describe('ClassicLadder', () => {
     const yolo = rowOf('Yolo');
     expect(yolo).toHaveTextContent('Dax');
     expect(yolo).toHaveTextContent('<Olympus>');
-    expect(yolo).toHaveTextContent('(EU) Stitches');
+    expect(within(yolo).getByText('EU')).toBeInTheDocument();
+    expect(within(yolo).getByText('Stitches')).toBeInTheDocument();
     expect(yolo).toHaveTextContent('1,000 / 27,300 XP');
     expect(rowOf('Maxed')).not.toHaveTextContent('XP');
   });
@@ -117,8 +118,8 @@ describe('ClassicLadder', () => {
     expect(
       within(rowOf('Alive')).getByRole('button', { name: 'Self-Found Adventurer' }),
     ).toBeInTheDocument();
-    expect(within(rowOf('Alive')).queryByRole('img', { name: 'Dead' })).not.toBeInTheDocument();
-    expect(within(rowOf('Gone')).getByRole('img', { name: 'Dead' })).toBeInTheDocument();
+    expect(within(rowOf('Alive')).queryByText('Dead')).not.toBeInTheDocument();
+    expect(within(rowOf('Gone')).getByText('Dead')).toBeInTheDocument();
   });
 
   it('filters by several classes at once, and by name or alias', async () => {
@@ -265,9 +266,10 @@ describe('ClassicLadder', () => {
     );
     expect(screen.queryByRole('button', { name: 'Compare Yolo' })).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Compare Characters' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Compare two' }));
     await userEvent.click(screen.getByText('Yolo'));
-    expect(screen.queryByRole('button', { name: 'Compare' })).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('1 of 2 picked');
+    expect(screen.getByRole('button', { name: 'Compare' })).toBeDisabled();
     await userEvent.click(screen.getByText('Gond'));
     // Two at most: a third is not picked.
     await userEvent.click(screen.getByText('Brakk'));

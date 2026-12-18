@@ -1,0 +1,44 @@
+/* --------------------------------------------------------------------------
+   WoW Retail theme — Midnight: the Void pressing on Quel'Thalas. A violet-black
+   ground, violet instead of cyan as the interaction colour, and the pale gold
+   of the Sunwell kept for the season. Only redefines tokens from
+   src/styles/app/theme.css; the rarity ramp stays, as it carries the scores.
+   -------------------------------------------------------------------------- */
+
+:root[data-game='wow'] {
+  /* Surfaces */
+  --void: #0b0918;
+  --void-lift: #100c22;
+  --panel: #141127;
+  --panel-2: #1b1733;
+  --panel-3: #231e40;
+  --rule: #2b2648;
+  --rule-soft: rgba(43, 38, 72, 0.6);
+
+  /* Ink */
+  --ink: #eeebf8;
+  --ink-2: #aaa5c6;
+  --ink-3: #8f89b0;
+  /* As vivid as --up: the default's soft rose fades into the night. */
+  --down: #ff4a4a;
+  --ink-4: #5f5980;
+
+  /* Interaction */
+  --beacon: #a594ff;
+  --beacon-soft: rgba(165, 148, 255, 0.12);
+  --beacon-edge: rgba(165, 148, 255, 0.4);
+  --beacon-hover: rgba(165, 148, 255, 0.2);
+  --beacon-bright: #d6cfff;
+
+  /* The Sunwell's light */
+  --gold: #f2cf7a;
+}
+
+/* The Void rising on one side, the Sunwell's light on the other. */
+:root[data-game='wow'] .app-layout {
+  background:
+    radial-gradient(ellipse 70% 420px at 20% 0%, rgba(122, 96, 255, 0.2), transparent 70%),
+    radial-gradient(ellipse 40% 320px at 88% 0%, rgba(242, 207, 122, 0.08), transparent 70%),
+    linear-gradient(180deg, var(--void) 0%, var(--void-lift) 55%, var(--void) 100%);
+  background-attachment: fixed;
+}

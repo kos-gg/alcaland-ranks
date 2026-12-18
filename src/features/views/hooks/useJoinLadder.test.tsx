@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ToastProvider } from '@/shared/components/toaster/ToastProvider.tsx';
 import { GameContext } from '@/shared/game/game.ts';
 import { ApiError } from '@/shared/api/ApiError.ts';
-import { ViewGroup } from '@/features/views/api/view-types.ts';
+import { NewLadder } from '@/features/views/api/viewApi.ts';
 import { useJoinLadder } from './useJoinLadder.ts';
 
 const mockUserRequest = vi.fn();
@@ -17,7 +17,13 @@ vi.mock('@/shared/api/httpClient.ts', () => ({
   serviceGet: (...args: unknown[]) => mockServiceGet(...args),
 }));
 
-const TSALAB: ViewGroup = { type: 'wow_forever', name: 'tsalab', region: 'eu', blizzardId: 1 };
+// What a game asks for to join the ladder of its guild.
+const TSALAB: NewLadder = {
+  name: 'Tsalab',
+  entities: [{ type: 'wow_forever', name: 'tsalab', region: 'eu' }],
+  game: 'WOW_FOREVER',
+  extraArguments: { type: 'wow', isGuild: true },
+};
 const JOINING = { id: 'op-join', type: 'VIEW_OWNER_TO_BE_JOINED', resourceId: 'view-tsalab' };
 const CREATING = { id: 'op-create', type: 'VIEW_TO_BE_CREATED', resourceId: 'view-new' };
 const LADDER_PATH = '/wow-forever/view-tsalab';
@@ -49,7 +55,7 @@ describe('useJoinLadder', () => {
     mockServiceGet.mockResolvedValue({ id: 'op-join', status: 'COMPLETED' });
     const { result, invalidateQueries } = renderJoin();
 
-    act(() => result.current.join(TSALAB, 'Tsalab'));
+    act(() => result.current.join(TSALAB));
 
     expect(await screen.findByText('You joined Tsalab')).toBeInTheDocument();
     expect(result.current.path).toBe(LADDER_PATH);
@@ -62,7 +68,7 @@ describe('useJoinLadder', () => {
     mockServiceGet.mockResolvedValue({ id: 'op-create', status: 'COMPLETED' });
     const { result, invalidateQueries } = renderJoin();
 
-    act(() => result.current.join(TSALAB, 'Tsalab'));
+    act(() => result.current.join(TSALAB));
 
     expect(
       await screen.findByText('That ladder was deleted. Creating a new one for Tsalab...'),
@@ -78,7 +84,7 @@ describe('useJoinLadder', () => {
     mockServiceGet.mockResolvedValue({ id: 'op-create', status: 'FAILED' });
     const { result } = renderJoin();
 
-    act(() => result.current.join(TSALAB, 'Tsalab'));
+    act(() => result.current.join(TSALAB));
 
     expect(await screen.findByText('Failed to create Tsalab')).toBeInTheDocument();
   });
@@ -88,7 +94,7 @@ describe('useJoinLadder', () => {
     mockServiceGet.mockResolvedValue({ id: 'op-join', status: 'FAILED' });
     const { result } = renderJoin();
 
-    act(() => result.current.join(TSALAB, 'Tsalab'));
+    act(() => result.current.join(TSALAB));
 
     expect(await screen.findByText('That ladder no longer exists.')).toBeInTheDocument();
     expect(result.current.path).toBe('/wow-forever');
@@ -98,7 +104,7 @@ describe('useJoinLadder', () => {
     mockUserRequest.mockRejectedValue(new ApiError(409, 'Conflict', 'ALREADY_VIEW_OWNER'));
     const { result, invalidateQueries } = renderJoin();
 
-    act(() => result.current.join(TSALAB, 'Tsalab'));
+    act(() => result.current.join(TSALAB));
 
     await waitFor(() =>
       expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['view', 'view-tsalab'] }),
@@ -117,7 +123,7 @@ describe('useJoinLadder', () => {
     mockUserRequest.mockRejectedValue(error);
     const { result } = renderJoin();
 
-    act(() => result.current.join(TSALAB, 'Tsalab'));
+    act(() => result.current.join(TSALAB));
 
     expect(await screen.findByText(message)).toBeInTheDocument();
     expect(result.current.path).toBe(LADDER_PATH);

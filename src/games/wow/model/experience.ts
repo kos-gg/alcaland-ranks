@@ -1,3 +1,6 @@
+/** The highest level: there is no experience to gain past it. */
+export const MAX_LEVEL = 60;
+
 const XP_TO_NEXT_LEVEL: Record<number, number> = {
   1: 400,
   2: 900,

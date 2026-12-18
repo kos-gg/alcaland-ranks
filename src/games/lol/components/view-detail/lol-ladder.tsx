@@ -17,6 +17,7 @@ import { togglePick } from '@/features/views/model/picks.ts';
 import { ClearFilters } from '@/features/views/components/shared/clear-filters.tsx';
 import { Pager } from '@/features/views/components/shared/pager.tsx';
 import { RiotId } from '@/games/lol/model/riot-id.ts';
+import { QueueToggle } from '@/games/lol/components/shared/queue-toggle.tsx';
 import { LolLadderRow } from './lol-ladder-row.tsx';
 import { LolPendingRow } from './lol-pending-row.tsx';
 import './lol-ladder.css';
@@ -25,7 +26,7 @@ const COLUMNS: { label: string; sortKey?: SortKey; className?: string }[] = [
   { label: 'Player', sortKey: 'name' },
   { label: 'Level', sortKey: 'level', className: 'lol-cell-secondary' },
   { label: 'Rank', sortKey: 'rank' },
-  { label: 'LP gain', sortKey: 'change' },
+  { label: 'Last 24h', sortKey: 'change', className: 'lol-cell-change' },
   { label: 'Form', className: 'lol-cell-secondary' },
   { label: 'Games', sortKey: 'games', className: 'lol-cell-secondary' },
   { label: 'Winrate', sortKey: 'winrate', className: 'lol-cell-secondary' },
@@ -37,6 +38,8 @@ interface LolLadderProps {
   pending: PendingEntity<RiotId>[];
   queue: Queue;
   onQueueChange: (queue: Queue) => void;
+  /** False for a ladder to look at only, like the landing's example: no player opens. */
+  expandable?: boolean;
 }
 
 export function LolLadder({
@@ -45,6 +48,7 @@ export function LolLadder({
   pending,
   queue,
   onQueueChange,
+  expandable = true,
 }: Readonly<LolLadderProps>) {
   const [sort, setSort] = useState<Sort>({ key: 'rank', descending: true });
   const [positions, setPositions] = useState<Position[]>([]);
@@ -79,22 +83,13 @@ export function LolLadder({
   return (
     <div className="lol-ladder">
       <div className="lol-toolbar">
-        <div className="lol-segmented" role="group" aria-label="Queue">
-          {(['solo', 'flex'] as const).map((q) => (
-            <button
-              key={q}
-              type="button"
-              className={`lol-segmented-btn${queue === q ? ' lol-segmented-btn--active' : ''}`}
-              aria-pressed={queue === q}
-              onClick={() => {
-                onQueueChange(q);
-                pagination.goFirst();
-              }}
-            >
-              {q === 'solo' ? 'Solo/Duo' : 'Flex'}
-            </button>
-          ))}
-        </div>
+        <QueueToggle
+          queue={queue}
+          onSelect={(next) => {
+            onQueueChange(next);
+            pagination.goFirst();
+          }}
+        />
 
         <div className="lol-positions" role="group" aria-label="Position">
           {POSITIONS.map(({ key, label, icon }) => (
@@ -177,6 +172,7 @@ export function LolLadder({
               <th className="lol-cell-link" scope="col">
                 <span className="lol-sr-only">op.gg</span>
               </th>
+              <td className="lol-cell-chevron" />
             </tr>
           </thead>
           <tbody>
@@ -185,6 +181,7 @@ export function LolLadder({
                 key={`${entry.player.summonerName}#${entry.player.summonerTag}`}
                 entry={entry}
                 dataDragonVersion={dataDragonVersion}
+                expandable={expandable}
               />
             ))}
             {pending.map(({ entity, status }) => (

@@ -58,11 +58,6 @@ export const getRankChange = (current: number, previous?: number): number | null
   return previous - current;
 };
 
-export const formatRankChange = (change: number): string => {
-  const formatted = Math.round(Math.abs(change)).toLocaleString();
-  return change > 0 ? `+${formatted}` : `-${formatted}`;
-};
-
 export function formatClearTime(ms: number): string {
   const totalSeconds = Math.floor(ms / 1000);
   const minutes = Math.floor(totalSeconds / 60);

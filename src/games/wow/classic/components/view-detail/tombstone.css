@@ -1,0 +1,8 @@
+.tombstone {
+  display: inline-block;
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  background: currentColor;
+  mask: url('../../assets/rip.svg') center / contain no-repeat;
+}

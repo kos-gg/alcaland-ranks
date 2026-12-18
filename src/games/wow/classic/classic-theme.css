@@ -1,9 +1,9 @@
 /* --------------------------------------------------------------------------
-   WoW Classic theme — the look of o7gg, the site this game comes from: light
-   greys, the LifeCraft title in gold on a dark bar, and blue buttons. Its
-   Tailwind classes are written here as the values they stood for. Only
-   redefines tokens from src/styles/app/theme.css, and dresses the two shared
-   pieces o7gg had its own version of: the ladder list and the ladder's header.
+   WoW Classic theme — one look per mode. Hardcore, the default, is ash and
+   embers: one life, and the ladder keeps the dead. Era, set by
+   data-classic-mode='era' on <html>, is parchment with o7gg's blue, the world
+   as it was. Both keep o7gg's title: LifeCraft in gold with a black edge.
+   Only redefines tokens from src/styles/app/theme.css.
    -------------------------------------------------------------------------- */
 
 @font-face {
@@ -15,29 +15,79 @@
 }
 
 :root[data-game='wow-classic'] {
+  color-scheme: dark;
+
+  /* Surfaces: soot to ash */
+  --void: #120b0a;
+  --void-lift: #1d1311;
+  --panel: #1f1513;
+  --panel-2: #2a1c19;
+  --panel-3: #352421;
+  --rule: #47302b;
+  --rule-soft: rgba(71, 48, 43, 0.6);
+
+  /* Ink: the colour of bone */
+  --ink: #f3e9df;
+  --ink-2: #d2bfb1;
+  --ink-3: #a89081;
+  --ink-4: #6e5a4f;
+
+  /* Interaction: embers */
+  --beacon: #ff6b3d;
+  --beacon-soft: rgba(255, 107, 61, 0.1);
+  --beacon-edge: rgba(255, 107, 61, 0.32);
+  --beacon-hover: rgba(255, 107, 61, 0.18);
+  --beacon-bright: #ffb59c;
+
+  /* Semantic */
+  --down: #ff4a4a;
+  --gold: #ffd200;
+  --danger: #ff6a4d;
+  --danger-soft: rgba(255, 106, 77, 0.09);
+  --danger-edge: rgba(255, 106, 77, 0.3);
+  --danger-ink: #ffb1a1;
+  --danger-bright: #ff8f78;
+  /* The tombstone of who has died. */
+  --death: #ff7a66;
+  --death-soft: rgba(255, 90, 74, 0.14);
+  --xp: #b05ad8;
+
+  /* Type: the system sans everywhere; LifeCraft is for titles only. */
+  --font-display: var(--font-ui);
+  --font-data: var(--font-ui);
+}
+
+:root[data-game='wow-classic'][data-classic-mode='era'] {
   color-scheme: light;
 
-  /* Surfaces: Tailwind's gray-200, -100, -300 and -400 */
-  --void: #e5e7eb;
-  --void-lift: #e5e7eb;
-  --panel: #f3f4f6;
-  --panel-2: #e5e7eb;
-  --panel-3: #d1d5db;
-  --rule: #d1d5db;
-  --rule-soft: rgba(156, 163, 175, 0.4);
+  /* Surfaces: parchment */
+  --void: #efe2c4;
+  --void-lift: #f8efda;
+  --panel: #fbf4e3;
+  --panel-2: #f4e9cf;
+  --panel-3: #e6d6b0;
+  --rule: #d3bd8f;
+  --rule-soft: rgba(211, 189, 143, 0.6);
 
-  /* Ink: gray-900, -700, -600 and -500 */
-  --ink: #111827;
-  --ink-2: #374151;
-  --ink-3: #4b5563;
-  --ink-4: #6b7280;
+  /* Ink: iron gall */
+  --ink: #2a1c0e;
+  --ink-2: #4f3c26;
+  --ink-3: #6b5438;
+  --ink-4: #8a7454;
 
-  /* Interaction: blue-700, the blue of o7gg's buttons dark enough to be read as text */
+  /* Interaction: o7gg's blue, dark enough to be read as text */
   --beacon: #1d4ed8;
-  --beacon-soft: rgba(59, 130, 246, 0.12);
-  --beacon-edge: rgba(59, 130, 246, 0.5);
-  --beacon-hover: rgba(59, 130, 246, 0.22);
+  --beacon-soft: rgba(29, 78, 216, 0.1);
+  --beacon-edge: rgba(29, 78, 216, 0.35);
+  --beacon-hover: rgba(29, 78, 216, 0.18);
   --beacon-bright: #1e3a8a;
+
+  /* Item qualities, dark enough for a light page */
+  --rarity-common: #6b6b6b;
+  --rarity-uncommon: #1a7f00;
+  --rarity-rare: #1d5fc8;
+  --rarity-epic: #7b1fb8;
+  --rarity-legendary: #c2410c;
 
   /* Semantic, dark enough for a light page */
   --up: #15803d;
@@ -48,28 +98,27 @@
   --danger-edge: rgba(185, 28, 28, 0.35);
   --danger-ink: #991b1b;
   --danger-bright: #7f1d1d;
-  --o7gg-gold: #ffd700;
+  --death: #b91c1c;
+  --death-soft: rgba(185, 28, 28, 0.1);
+  --xp: #7e22ce;
 
-  /* Type: the system sans everywhere; LifeCraft is for titles only. */
-  --font-display: var(--font-ui);
-  --font-data: var(--font-ui);
-
-  --lift: 0 10px 24px rgba(0, 0, 0, 0.18);
-  --lift-lg: 0 24px 48px rgba(0, 0, 0, 0.3);
+  --lift: 0 10px 24px rgba(42, 28, 14, 0.16);
+  --lift-lg: 0 24px 48px rgba(42, 28, 14, 0.24);
 }
 
-/* index.html paints both dark inline, which would show past the ends of this light page. */
+/* index.html paints the page dark inline, which would show past the ends of the parchment. */
 :root[data-game='wow-classic'],
 :root[data-game='wow-classic'] body {
   background: var(--void) !important;
 }
 
-/* Titles. The dark edge is what makes the gold readable on o7gg's grey landing. */
-:root[data-game='wow-classic'] h1 {
+/* Titles, and the names that stand as one. The dark edge is what makes the gold readable on
+   ash and on parchment alike. */
+:root[data-game='wow-classic'] :is(h1, .classic-title) {
   font-family: 'LifeCraft', Georgia, serif;
   font-weight: 400;
   letter-spacing: 0.02em;
-  color: var(--o7gg-gold);
+  color: #ffd200;
   text-shadow:
     1px 1px 0 #000,
     -1px -1px 0 #000,
@@ -81,68 +130,92 @@
   font-size: 3rem;
 }
 
-/* A light page needs a dark veil and white fields to tell a dialog apart. */
-:root[data-game='wow-classic'] .dialog-overlay {
-  background: rgba(17, 24, 39, 0.6);
+:root[data-game='wow-classic'] .header-view-title {
+  font-size: 3rem;
 }
 
-:root[data-game='wow-classic'] .form-input,
-:root[data-game='wow-classic'] .form-select {
+/* The ladder's actions in the mode's colour, as in WoW Forever: in grey they sink into the page. */
+:root[data-game='wow-classic'] .header-button {
+  background: var(--beacon-soft);
+  border-color: var(--beacon-edge);
+  color: var(--beacon);
+}
+
+:root[data-game='wow-classic'] .header-button:hover:not(:disabled) {
+  background: var(--beacon-hover);
+  border-color: var(--beacon);
+}
+
+:root[data-game='wow-classic'] .header-button-info {
+  color: inherit;
+  opacity: 0.7;
+}
+
+/* The stat groups' icons are drawn in black, for o7gg's light page: light on the ash. */
+:root[data-game='wow-classic']:not([data-classic-mode='era']) .classic-stats-title img {
+  filter: invert(0.9);
+}
+
+/* On parchment: a dark veil and white fields to tell a dialog apart. */
+:root[data-game='wow-classic'][data-classic-mode='era'] .dialog-overlay {
+  background: rgba(42, 28, 14, 0.55);
+}
+
+:root[data-game='wow-classic'][data-classic-mode='era'] .form-input,
+:root[data-game='wow-classic'][data-classic-mode='era'] .form-select {
   background-color: #fff;
 }
 
-/* The games' colours are picked for a dark page: darkened, they can be seen on this one. */
-:root[data-game='wow-classic'] .game-switcher-item .game-icon {
+/* The class colours are picked for a dark page: darkened, the names can be read on parchment. */
+:root[data-game='wow-classic'][data-classic-mode='era'] [data-class='shaman'] {
+  --class-color: #0058b0 !important;
+}
+
+:root[data-game='wow-classic'][data-classic-mode='era'] [data-class='mage'] {
+  --class-color: #0a7fa3 !important;
+}
+
+:root[data-game='wow-classic'][data-classic-mode='era'] [data-class='hunter'] {
+  --class-color: #4f7a1f !important;
+}
+
+:root[data-game='wow-classic'][data-classic-mode='era'] [data-class='druid'] {
+  --class-color: #b35400 !important;
+}
+
+:root[data-game='wow-classic'][data-classic-mode='era'] [data-class='rogue'] {
+  --class-color: #7a6a00 !important;
+}
+
+:root[data-game='wow-classic'][data-classic-mode='era'] [data-class='warlock'] {
+  --class-color: #5254b8 !important;
+}
+
+:root[data-game='wow-classic'][data-classic-mode='era'] [data-class='paladin'] {
+  --class-color: #b8467f !important;
+}
+
+:root[data-game='wow-classic'][data-classic-mode='era'] [data-class='priest'] {
+  --class-color: #555555 !important;
+}
+
+/* The games' colours are picked for a dark page: darkened, they can be seen on parchment. */
+:root[data-game='wow-classic'][data-classic-mode='era'] .game-switcher-item .game-icon {
   color: color-mix(in srgb, var(--game-color) 65%, black);
 }
 
-:root[data-game='wow-classic'] .game-switcher-item[aria-current='true'] {
-  border-color: color-mix(in srgb, var(--game-color) 65%, black);
-  background: color-mix(in srgb, var(--game-color) 25%, white);
+:root[data-game='wow-classic'][data-classic-mode='era'] .game-switcher-item[aria-current='true'] {
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--game-color) 65%, black);
 }
 
-/* Over --panel-2, which is the page's own grey here. */
-:root[data-game='wow-classic'] .game-switcher-item:not([aria-current='true']):hover {
+/* A light strip over the light bar, as the dark one would be the only dark band left. */
+:root[data-game='wow-classic'][data-classic-mode='era'] .game-switcher {
   background: var(--panel-3);
 }
 
-/* The ladder list: a card per ladder instead of one table. */
-:root[data-game='wow-classic'] .views-list-container-box {
-  border: none;
-  border-radius: 0;
-  background: none;
-}
-
-:root[data-game='wow-classic'] .view-row,
-:root[data-game='wow-classic'] .view-row.with-border {
-  margin: 0.25rem 0;
-  border: 1px solid #9ca3af;
-  border-radius: var(--rad-sm);
-  background: #d1d5db;
-}
-
-:root[data-game='wow-classic'] .view-row:hover {
-  background: #c5cad3;
-}
-
-/* The ladder's header: a dark bar across the page, with the colours inside it turned light. */
-:root[data-game='wow-classic'] .view-detail-header {
-  --rule: #4b5563;
-  --panel-2: #374151;
-  --ink: #fff;
-  --ink-2: #e5e7eb;
-  --ink-3: #d1d5db;
-  --ink-4: #9ca3af;
-  --beacon: var(--o7gg-gold);
-  min-height: 5rem;
-  margin: 0;
-  padding: 0.5rem;
-  border: none;
-  background: #1f2937;
-}
-
-:root[data-game='wow-classic'] .header-view-title {
-  font-size: 3rem;
+/* The dark themes' shadow reads as a smudge on parchment. */
+:root[data-game='wow-classic'][data-classic-mode='era'] .app-bar {
+  box-shadow: 0 1px 3px rgba(42, 28, 14, 0.1);
 }
 
 @media (max-width: 640px) {

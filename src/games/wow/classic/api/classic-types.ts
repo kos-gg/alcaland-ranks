@@ -1,4 +1,24 @@
+import { ViewExtraArguments, ViewGroup } from '@/features/views/api/view-types.ts';
 import { WowAppearance, WowItem, WowStats } from '@/games/wow/api/character-types.ts';
+
+/** The WoW Classic a ladder follows. Each has its own realms and characters. */
+export type ClassicMode = 'ERA' | 'ERA_HARDCORE' | 'ANNIVERSARY';
+
+/** What a Classic ladder is kept with: the mode its characters are looked up in. */
+export interface ClassicSettings extends ViewExtraArguments {
+  type: 'wow_classic';
+  mode: ClassicMode;
+}
+
+/** A Classic guild, in the mode it plays. */
+export interface ClassicGroup extends ViewGroup {
+  mode: ClassicMode;
+}
+
+/** A ladder's settings, when they are Classic's. */
+export const classicSettings = (
+  args: ViewExtraArguments | null | undefined,
+): ClassicSettings | null => (args?.type === 'wow_classic' ? (args as ClassicSettings) : null);
 
 /** A row of /views/{id}/data for WoW Classic. `id` is Blizzard's, not the entity's. */
 export interface ClassicCharacter {

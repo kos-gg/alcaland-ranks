@@ -1,8 +1,5 @@
-import { Plus, X } from 'lucide-react';
-import {
-  CheckStatus,
-  VerificationBadge,
-} from '@/features/views/components/shared/verification-badge.tsx';
+import { CheckStatus } from '@/features/views/components/shared/verification-badge.tsx';
+import { EntityRowActions } from '@/features/views/components/shared/entity-row-actions.tsx';
 import { RealmSelect } from '@/games/wow/components/realm-select.tsx';
 import { CharacterFields } from '@/games/wow/retail/hooks/useCharacterRows.ts';
 import { realmsOf } from '@/games/wow/retail/utils.ts';
@@ -33,6 +30,7 @@ export function CharacterRow({
       <input
         className="form-input"
         placeholder={isGuild ? 'Guild name' : 'Name'}
+        aria-label={isGuild ? 'Guild name' : 'Name'}
         value={character.name}
         onChange={(e) => onChange({ name: e.target.value })}
       />
@@ -45,30 +43,14 @@ export function CharacterRow({
         onRealmChange={(realm) => onChange({ realm })}
       />
 
-      {status === 'draft' ? (
-        <button
-          type="button"
-          className="btn-icon btn-icon-primary"
-          onClick={onVerify}
-          disabled={!character.name || !character.realm}
-          title="Add"
-        >
-          <Plus size={16} />
-        </button>
-      ) : (
-        <VerificationBadge status={status} noun={isGuild ? 'Guild' : 'Character'} />
-      )}
-
-      {canRemove && (
-        <button
-          type="button"
-          className="btn-icon btn-icon-outline"
-          onClick={onRemove}
-          title="Remove"
-        >
-          <X size={16} />
-        </button>
-      )}
+      <EntityRowActions
+        status={status}
+        noun={isGuild ? 'Guild' : 'Character'}
+        canVerify={!!character.name && !!character.realm}
+        onVerify={onVerify}
+        canRemove={canRemove}
+        onRemove={onRemove}
+      />
     </div>
   );
 }

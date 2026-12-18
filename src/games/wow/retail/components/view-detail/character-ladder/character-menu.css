@@ -19,7 +19,7 @@
 }
 
 /* Portalled by Radix, which also owns placement — .ladder-card would otherwise
-   clip it. Kept in step with .user-menu-content in views-page.css. */
+   clip it. Kept in step with .user-menu-content in account-menu.css. */
 .char-menu-dropdown {
   background: var(--panel-2);
   border: 1px solid var(--rule);
@@ -43,7 +43,7 @@
   }
 }
 
-/* Kept in step with .user-menu-item in views-page.css. */
+/* Kept in step with .user-menu-item in account-menu.css. */
 .char-menu-item {
   display: flex;
   align-items: center;

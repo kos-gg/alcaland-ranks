@@ -1,16 +1,19 @@
 import { CreateDialogProps } from '@/features/views/components/views-page/views-page.tsx';
 import { FormDialog } from '@/features/views/components/shared/form-dialog.tsx';
 import { EntityRowsList } from '@/features/views/components/shared/entity-rows-list.tsx';
-import { useCreateClassicViewForm } from '@/games/wow/classic/hooks/useCreateClassicViewForm.ts';
+import { LadderNameField } from '@/features/views/components/shared/ladder-name-field.tsx';
 import { CharacterRow } from '@/games/wow/classic/components/shared/character-row.tsx';
+import { useCreateClassicViewForm } from '@/games/wow/classic/hooks/useCreateClassicViewForm.ts';
 import { GuildLadderLink } from '@/games/wow/components/guild-ladder-link.tsx';
 import { GuildNotice } from '@/games/wow/components/guild-notice.tsx';
 import { CreateModeToggle } from '@/games/wow/components/create-mode-toggle.tsx';
 import { ClassicModeToggle } from './classic-mode-toggle.tsx';
 import './create-classic-view.css';
+import { createModeOf } from '@/games/wow/model/create-mode.ts';
 
-export function CreateClassicView({ onClose, onCreateView }: Readonly<CreateDialogProps>) {
+export function CreateClassicView({ onClose, onCreateView, start }: Readonly<CreateDialogProps>) {
   const {
+    isGuild,
     name,
     setName,
     mode,
@@ -27,16 +30,14 @@ export function CreateClassicView({ onClose, onCreateView }: Readonly<CreateDial
     verifyRow,
     removeRow,
     handleSubmit,
-  } = useCreateClassicViewForm(onClose, onCreateView);
+  } = useCreateClassicViewForm(onClose, onCreateView, createModeOf(start));
 
   return (
     <FormDialog
       title="Create new Classic ladder"
       submitLabel={submitLabel}
       canSubmit={canSubmit}
-      blockedHint={
-        contents === 'guild' ? 'Add a guild' : 'Name the ladder and add at least one character'
-      }
+      blockedHint={isGuild ? 'Add a guild' : 'Name the ladder and add at least one character'}
       action={<GuildLadderLink trackedViewId={trackedViewId} isAlreadyOwned={isAlreadyOwned} />}
       onSubmit={handleSubmit}
       onClose={onClose}
@@ -46,19 +47,8 @@ export function CreateClassicView({ onClose, onCreateView }: Readonly<CreateDial
         <CreateModeToggle mode={contents} onSelect={selectContents} />
       </div>
 
-      {contents === 'characters' && (
-        <div className="form-field">
-          <label className="form-label" htmlFor="classic-ladder-name">
-            Ladder name
-          </label>
-          <input
-            id="classic-ladder-name"
-            className="form-input"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="e.g., One life crew"
-          />
-        </div>
+      {!isGuild && (
+        <LadderNameField value={name} onChange={setName} placeholder="e.g., One life crew" />
       )}
 
       <EntityRowsList>
@@ -69,7 +59,7 @@ export function CreateClassicView({ onClose, onCreateView }: Readonly<CreateDial
             mode={mode}
             status={row.status}
             canRemove={index < rows.length - 1}
-            isGuild={contents === 'guild'}
+            isGuild={isGuild}
             onChange={(changes) => updateRow(row.id, changes)}
             onVerify={() => verifyRow(row.id)}
             onRemove={() => removeRow(row.id)}
@@ -77,7 +67,7 @@ export function CreateClassicView({ onClose, onCreateView }: Readonly<CreateDial
         ))}
       </EntityRowsList>
 
-      {contents === 'guild' && (
+      {isGuild && (
         <GuildNotice
           guildName={rows[0].name}
           trackedViewId={trackedViewId}

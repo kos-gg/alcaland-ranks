@@ -1,27 +1,102 @@
+/* At the start of the toolbar, away from the filters. */
 .compare-actions {
   display: flex;
-  justify-content: center;
+  align-items: center;
   gap: 0.5rem;
-  margin: 0.5rem;
+  margin-right: auto;
 }
 
-.compare-actions button {
-  padding: 0.5rem 1rem;
-  border: none;
-  border-radius: 0.5rem;
-  background: #2563eb;
-  color: #fff;
+/* While picking, the bar says so in the mode's colour, so the ladder reads as waiting for a pick. */
+.compare-actions--picking {
+  padding: 0.25rem 0.25rem 0.25rem 0.875rem;
+  border: 1px solid var(--beacon-edge);
+  border-radius: var(--rad-md);
+  background: var(--beacon-soft);
+}
+
+/* As tall as the toolbar's other controls, bar and all, so the ladder doesn't jump. */
+.compare-actions--picking .compare-btn {
+  height: 1.75rem;
+  padding: 0 0.75rem;
+}
+
+.compare-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.25rem;
+  padding: 0 0.875rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--rad-md);
+  background: none;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink);
   cursor: pointer;
+  transition:
+    background var(--motion-fast),
+    border-color var(--motion-fast),
+    color var(--motion-fast);
 }
 
-.compare-actions button:hover {
+.compare-btn:hover:not(:disabled) {
+  border-color: var(--beacon-edge);
+  background: var(--beacon-soft);
+}
+
+.compare-btn:focus-visible {
+  outline: 2px solid var(--beacon);
+  outline-offset: 2px;
+}
+
+.compare-btn svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* The way in, in the mode's colour like the ladder's own actions above. */
+.compare-btn--start {
+  border-color: var(--beacon-edge);
+  background: var(--beacon-soft);
+  color: var(--beacon);
+}
+
+.compare-btn--start:hover:not(:disabled) {
+  border-color: var(--beacon);
+  background: var(--beacon-hover);
+}
+
+.compare-btn--go,
+.compare-btn--go:hover:not(:disabled) {
+  border-color: var(--beacon);
   background: var(--beacon);
+  color: var(--panel);
 }
 
-.compare-actions .compare-actions-go {
-  background: var(--up);
+.compare-btn--go:disabled {
+  border-color: var(--rule);
+  background: none;
+  color: var(--ink-4);
+  cursor: not-allowed;
 }
 
-.compare-actions .compare-actions-go:hover {
-  background: #166534;
+.compare-hint {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--beacon);
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .compare-actions {
+    margin-right: 0;
+  }
+
+  .compare-actions--picking {
+    flex-wrap: wrap;
+  }
+
+  .compare-hint {
+    flex: 1;
+  }
 }
