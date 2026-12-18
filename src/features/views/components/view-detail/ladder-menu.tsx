@@ -16,6 +16,7 @@ import { useLadderData } from '@/features/views/hooks/useLadderData.ts';
 import { useLeaveLadder } from '@/features/views/hooks/useLeaveLadder.ts';
 import { useView } from '@/features/views/hooks/useView.ts';
 import { isShared } from '@/features/views/model/view.ts';
+import { viewPath } from '@/features/views/model/view-path.ts';
 import { HeaderButton } from './header-button.tsx';
 import { InviteLadderDialog } from './invite-ladder-dialog.tsx';
 import './ladder-menu.css';
@@ -51,7 +52,7 @@ export function LadderMenu({ viewId }: Readonly<{ viewId: string | undefined }>)
 
   const copyLink = () =>
     navigator.clipboard
-      .writeText(`${window.location.origin}/${game}/${viewId}`)
+      .writeText(`${window.location.origin}${viewPath(game, viewId, viewName)}`)
       .then(() => showInfo('Link copied'))
       .catch(() => showError("Couldn't copy the link"));
 

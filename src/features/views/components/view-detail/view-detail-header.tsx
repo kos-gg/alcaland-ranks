@@ -8,6 +8,7 @@ import { ViewGroup } from '@/features/views/api/view-types.ts';
 import { NewLadder } from '@/features/views/api/viewApi.ts';
 import { SyncViewResult } from '@/features/views/hooks/useSyncView.ts';
 import { useView } from '@/features/views/hooks/useView.ts';
+import { useCanonicalViewPath } from '@/features/views/hooks/useCanonicalViewPath.ts';
 import { HeaderButton } from './header-button.tsx';
 import { HeaderSync } from './header-sync.tsx';
 import { LadderAction } from './ladder-action.tsx';
@@ -59,6 +60,7 @@ export function ViewDetailHeader({
   const username = useAppSelector(selectUsername);
   // Only an owner is told who owns it.
   const { view, isOwner } = useView(viewId);
+  useCanonicalViewPath(viewId, title);
   const isEditWaiting = isEditBlocked || !!sync?.isRunning;
 
   return (

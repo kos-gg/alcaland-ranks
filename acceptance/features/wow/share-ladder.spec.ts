@@ -17,7 +17,16 @@ test.describe('WoW shared ladder', () => {
   test('a ladder link shared before game paths existed opens under /wow', async ({ page }) => {
     await page.goto(`/${VALID_VIEW_ID}`);
 
-    await expect(page).toHaveURL(`/wow/${VALID_VIEW_ID}`);
+    await expect(page).toHaveURL(`/wow/${VALID_VIEW_ID}/my-ladder`);
+    await expect(page.getByText('Arthas').first()).toBeVisible();
+  });
+
+  test('a link with an old name of the ladder opens it under its current name, keeping what it carries', async ({
+    page,
+  }) => {
+    await page.goto(`/wow/${VALID_VIEW_ID}/old-name?season=current`);
+
+    await expect(page).toHaveURL(`/wow/${VALID_VIEW_ID}/my-ladder?season=current`);
     await expect(page.getByText('Arthas').first()).toBeVisible();
   });
 });

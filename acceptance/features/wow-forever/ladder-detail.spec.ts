@@ -13,7 +13,7 @@ test.describe('WoW Forever ladder detail', () => {
     await page.goto('/wow-forever');
     await page.getByText('Fresh Start').click();
 
-    await expect(page).toHaveURL(`/wow-forever/${VALID_VIEW_ID}`);
+    await expect(page).toHaveURL(`/wow-forever/${VALID_VIEW_ID}/fresh-start`);
     await expect(page.getByText('2 characters')).toBeVisible();
     const rows = page.getByRole('listitem');
     await expect(rows).toHaveCount(2);

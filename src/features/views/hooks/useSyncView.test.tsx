@@ -20,7 +20,7 @@ vi.mock('@/shared/components/toaster/toast.ts', () => ({
   useToast: () => ({ showInfo: mockShowInfo, showError: mockShowError }),
 }));
 
-const VIEW_ID = '11111111-1111-1111-1111-111111111111';
+const VIEW_ID = 'aB3xK9pQ';
 const COOLDOWN_KEY = `alcaland:cooldown:${VIEW_ID}`;
 
 const makeTask = (

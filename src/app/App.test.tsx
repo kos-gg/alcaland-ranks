@@ -31,7 +31,7 @@ vi.mock('@/shared/components/spinner.tsx', () => ({ Spinner: () => null }));
 vi.mock('@/shared/components/footer.tsx', () => ({ Footer: () => null }));
 vi.mock('@/shared/components/app-bar.tsx', () => ({ AppBar: () => null }));
 
-const VIEW_ID = '11111111-1111-1111-1111-111111111111';
+const VIEW_ID = 'aB3xK9pQ';
 
 const renderAt = (path: string) =>
   render(

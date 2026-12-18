@@ -38,7 +38,7 @@ test.describe('WoW Classic: inviting to a ladder', () => {
     await page.getByRole('button', { name: 'Accept' }).click();
 
     await expect(page.getByText("You're now an owner of My Ladder")).toBeVisible();
-    await expect(page).toHaveURL(`/wow-classic/${VALID_VIEW_ID}`);
+    await expect(page).toHaveURL(`/wow-classic/${VALID_VIEW_ID}/my-ladder`);
     await page.getByRole('button', { name: 'More actions' }).click();
     await expect(page.getByRole('menuitem', { name: 'Invite an owner…' })).toBeVisible();
     await page.keyboard.press('Escape');

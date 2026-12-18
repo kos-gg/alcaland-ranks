@@ -54,7 +54,7 @@ test.describe('WoW Classic: a guild ladder', () => {
     await expect(page.getByText('Olympus already has a ladder')).toBeVisible();
     await page.getByRole('button', { name: 'Join', exact: true }).click();
 
-    await expect(page).toHaveURL(`/wow-classic/${VALID_VIEW_ID}`);
+    await expect(page).toHaveURL(`/wow-classic/${VALID_VIEW_ID}/olympus`);
     await expect(page.getByText('You joined Olympus')).toBeVisible();
     await expect(page.getByText('Yolo')).toBeVisible();
     await page.goto('/wow-classic');
@@ -74,7 +74,7 @@ test.describe('WoW Classic: a guild ladder', () => {
     await page.getByRole('button', { name: 'Join', exact: true }).click();
 
     await expect(page.getByText('You joined My Ladder')).toBeVisible();
-    await expect(page).toHaveURL(`/wow-classic/${VALID_VIEW_ID}`);
+    await expect(page).toHaveURL(`/wow-classic/${VALID_VIEW_ID}/my-ladder`);
     expect(backend.created()).toEqual({
       name: 'My Ladder',
       entities: [{ type: 'wow', name: 'olympus', realm: 'stitches', region: 'eu', mode: 'ERA_HARDCORE' }],

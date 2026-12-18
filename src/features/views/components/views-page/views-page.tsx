@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { fetchCurrentOwners, viewKeys } from '@/features/views/api/viewQueries.ts';
 import { whenLeaving } from '@/features/views/model/leaving.ts';
+import { viewPath } from '@/features/views/model/view-path.ts';
 import { X } from 'lucide-react';
 import { useAppSelector } from '@/app/hooks.ts';
 import { selectIsAuthenticated, selectUsername } from '@/app/authSlice.ts';
@@ -101,7 +102,7 @@ export function ViewsPage({
   const handleViewClick = (viewId: string) => {
     const view = views.find((v) => v.simpleView.id === viewId);
     if (view) queryClient.setQueryData<ViewResponse>(viewKeys.detail(viewId), view.simpleView);
-    navigate(`/${game}/${viewId}`);
+    navigate(view ? viewPath(game, viewId, view.simpleView.name) : `/${game}/${viewId}`);
   };
 
   const handleCreateClick = (start?: string) => requireAuth(() => setCreateDialog({ start }));

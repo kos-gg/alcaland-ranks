@@ -37,7 +37,7 @@ vi.mock('@/features/views/api/viewQueries.ts', async () => {
 // Helpers
 // ---------------------------------------------------------------------------
 
-const VALID_ID = '12345678-1234-1234-1234-123456789012';
+const VALID_ID = 'Zt7mW2nR';
 const INVALID_ID = 'not-a-uuid';
 const OWNER = 'viewowner';
 
