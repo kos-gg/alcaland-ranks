@@ -32,11 +32,11 @@ test('a signed-in user signs out, and stays signed out after a reload', async ({
   await page.getByRole('menuitem', { name: 'Sign out' }).click();
 
   await expect(page.getByRole('heading', { name: 'My Ladder' })).toBeHidden();
-  await expect(page.getByRole('link', { name: 'Create a ladder' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Sign in to create a ladder' })).toBeVisible();
   expect(signedOutWith).toBe(`Bearer ${TEST_ACCESS_TOKEN}`);
 
   await page.reload();
 
-  await expect(page.getByRole('link', { name: 'Create a ladder' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Sign in to create a ladder' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Account: testuser' })).toHaveCount(0);
 });

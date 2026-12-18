@@ -31,7 +31,7 @@ test.describe('unauthenticated', () => {
 
   test('sends the visitor to login to create a ladder', async ({ page }) => {
     await page.goto('/wow-forever');
-    await page.getByRole('link', { name: 'Create a ladder' }).click();
+    await page.getByRole('link', { name: 'Sign in to create a ladder' }).click();
     await expect(page).toHaveURL('/login');
   });
 });

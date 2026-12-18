@@ -46,12 +46,16 @@ export function GameIntro({
             <div className="game-intro-actions">
               <Link to="/login" state={{ from }} className="game-intro-cta">
                 <Plus className="game-intro-cta-icon" aria-hidden={true} />
-                Create a ladder
+                Sign in to create a ladder
               </Link>
               <a href="#how-it-works" className="game-intro-more">
                 How it works
               </a>
             </div>
+            <p className="game-intro-note">
+              Creating a ladder takes an account. Anyone can open one from its link, no account
+              needed.
+            </p>
             <p className="game-intro-note">{note}</p>
           </div>
           <div className="game-intro-example">{example}</div>
