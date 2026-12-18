@@ -15,8 +15,7 @@ test.describe('WoW Classic: a guild ladder', () => {
     });
 
     await page.goto('/wow-classic');
-    await page.getByRole('button', { name: 'Create your first ladder' }).click();
-    await page.getByRole('button', { name: 'Guild', exact: true }).click();
+    await page.getByRole('button', { name: 'Add your guild' }).click();
     await expect(page.getByLabel('Ladder name')).toHaveCount(0);
     await page.getByLabel('Guild name').fill('Olympus');
     await page.getByPlaceholder('Realm').fill('sti');
@@ -47,8 +46,7 @@ test.describe('WoW Classic: a guild ladder', () => {
     });
 
     await page.goto('/wow-classic');
-    await page.getByRole('button', { name: 'Create your first ladder' }).click();
-    await page.getByRole('button', { name: 'Guild', exact: true }).click();
+    await page.getByRole('button', { name: 'Add your guild' }).click();
     await page.getByLabel('Guild name').fill('Olympus');
     await page.getByPlaceholder('Realm').fill('sti');
     await page.getByText('Stitches').click();

@@ -9,8 +9,9 @@ import { GuildNotice } from '@/games/wow/components/guild-notice.tsx';
 import { CreateModeToggle } from '@/games/wow/components/create-mode-toggle.tsx';
 import { ClassicModeToggle } from './classic-mode-toggle.tsx';
 import './create-classic-view.css';
+import { createModeOf } from '@/games/wow/model/create-mode.ts';
 
-export function CreateClassicView({ onClose, onCreateView }: Readonly<CreateDialogProps>) {
+export function CreateClassicView({ onClose, onCreateView, start }: Readonly<CreateDialogProps>) {
   const {
     isGuild,
     name,
@@ -29,7 +30,7 @@ export function CreateClassicView({ onClose, onCreateView }: Readonly<CreateDial
     verifyRow,
     removeRow,
     handleSubmit,
-  } = useCreateClassicViewForm(onClose, onCreateView);
+  } = useCreateClassicViewForm(onClose, onCreateView, createModeOf(start));
 
   return (
     <FormDialog

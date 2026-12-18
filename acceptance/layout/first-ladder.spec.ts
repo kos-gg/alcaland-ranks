@@ -5,7 +5,7 @@ import { seedAuth } from '../mocks/account';
 import { mockOwnViews } from '../mocks/views';
 import { mockStaticData } from '../mocks/wow';
 
-for (const game of ['wow', 'wow-forever', 'lol']) {
+for (const game of ['wow', 'wow-forever', 'wow-classic', 'lol']) {
   test(`${game}: the first ladder fits a laptop's screen`, async ({ page }) => {
     await seedAuth(page);
     await mockStaticData(page);

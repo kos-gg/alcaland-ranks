@@ -11,9 +11,13 @@ import { toEntityRequest } from '@/games/wow/classic/api/classic-entity-api.ts';
 import { CreateMode } from '@/games/wow/model/create-mode.ts';
 import { useCharacterRows } from '@/games/wow/classic/hooks/useCharacterRows.ts';
 
-export function useCreateClassicViewForm(onClose: () => void, onCreateView: (view: View) => void) {
+export function useCreateClassicViewForm(
+  onClose: () => void,
+  onCreateView: (view: View) => void,
+  startContents: CreateMode = 'characters',
+) {
   const [mode, setMode] = useState<ClassicMode>('ERA_HARDCORE');
-  const [contents, setContents] = useState<CreateMode>('characters');
+  const [contents, setContents] = useState<CreateMode>(startContents);
   const isGuild = contents === 'guild';
   const characterRows = useCharacterRows(mode, isGuild);
   const form = useCreateWowLadder({

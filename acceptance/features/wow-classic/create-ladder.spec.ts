@@ -16,7 +16,7 @@ test.describe('WoW Classic: creating a ladder', () => {
     backend.operationStatus = 'PENDING';
 
     await page.goto('/wow-classic');
-    await page.getByRole('button', { name: 'Create your first ladder' }).click();
+    await page.getByRole('button', { name: 'Track your friends' }).click();
     await expect(page.getByRole('button', { name: 'Hardcore' })).toHaveAttribute(
       'aria-pressed',
       'true',
@@ -56,7 +56,7 @@ test.describe('WoW Classic: creating a ladder', () => {
     });
 
     await page.goto('/wow-classic');
-    await page.getByRole('button', { name: 'Create your first ladder' }).click();
+    await page.getByRole('button', { name: 'Track your friends' }).click();
     await page.getByRole('button', { name: 'Era', exact: true }).click();
     await page.getByPlaceholder('Realm').fill('s');
 
