@@ -8,8 +8,12 @@ import { CreateMode } from '@/games/wow/model/create-mode.ts';
 
 const GUILD_EXTRA_ARGUMENTS: ViewExtraArguments = { type: 'wow', isGuild: true };
 
-export function useCreateViewForm(onClose: () => void, onCreateView: (view: View) => void) {
-  const [mode, setMode] = useState<CreateMode>('characters');
+export function useCreateViewForm(
+  onClose: () => void,
+  onCreateView: (view: View) => void,
+  startMode: CreateMode = 'characters',
+) {
+  const [mode, setMode] = useState<CreateMode>(startMode);
   const isGuild = mode === 'guild';
   const characterRows = useCharacterRows(isGuild);
   const form = useCreateWowLadder({

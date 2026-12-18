@@ -19,8 +19,7 @@ test.describe('WoW Retail: a guild ladder', () => {
     });
 
     await page.goto('/wow');
-    await page.getByRole('button', { name: 'Create your first ladder' }).click();
-    await page.getByRole('button', { name: 'Guild', exact: true }).click();
+    await page.getByRole('button', { name: 'Add your guild' }).click();
     await page.getByPlaceholder('Guild name').fill('TSALAB');
     await pickRealm(page, 'Tarren Mill');
     await page.getByRole('button', { name: 'Add', exact: true }).click();
@@ -47,8 +46,7 @@ test.describe('WoW Retail: a guild ladder', () => {
     });
 
     await page.goto('/wow');
-    await page.getByRole('button', { name: 'Create your first ladder' }).click();
-    await page.getByRole('button', { name: 'Guild', exact: true }).click();
+    await page.getByRole('button', { name: 'Add your guild' }).click();
     await page.getByPlaceholder('Guild name').fill('TSALAB');
     await pickRealm(page, 'Tarren Mill');
     await page.getByRole('button', { name: 'Add', exact: true }).click();

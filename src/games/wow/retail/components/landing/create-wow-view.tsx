@@ -7,8 +7,9 @@ import { useCreateViewForm } from '@/games/wow/retail/hooks/useCreateViewForm.ts
 import { GuildLadderLink } from '@/games/wow/components/guild-ladder-link.tsx';
 import { GuildNotice } from '@/games/wow/components/guild-notice.tsx';
 import { CreateModeToggle } from '@/games/wow/components/create-mode-toggle.tsx';
+import { createModeOf } from '@/games/wow/model/create-mode.ts';
 
-export function CreateWowView({ onClose, onCreateView }: Readonly<CreateDialogProps>) {
+export function CreateWowView({ onClose, onCreateView, start }: Readonly<CreateDialogProps>) {
   const {
     isGuild,
     name,
@@ -25,7 +26,7 @@ export function CreateWowView({ onClose, onCreateView }: Readonly<CreateDialogPr
     verifyRow,
     removeRow,
     handleSubmit,
-  } = useCreateViewForm(onClose, onCreateView);
+  } = useCreateViewForm(onClose, onCreateView, createModeOf(start));
 
   return (
     <FormDialog

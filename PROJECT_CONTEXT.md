@@ -343,10 +343,11 @@ this.
   lists only these; logged out it shows a sign-in invitation (Retail shows instead what the site
   does, with a made-up example ladder: `wow-intro.tsx`). (Featured ladders were removed until
   the backend supports them.) Signed in with no ladder yet, a game may pass `ViewsPage` its own
-  `EmptyState`: Forever's (`forever-first-ladder.tsx`) offers the ways to start as cards
-  (`features/views/components/first-ladder/`) beside its example ladder, and each card opens the
-  create dialog already in its mode (`CreateDialogProps.start`). A game without one keeps the
-  common empty list.
+  `EmptyState`: Retail's and Forever's (`wow-first-ladder.tsx`, `forever-first-ladder.tsx`) offer
+  the ways to start as cards (`features/views/components/first-ladder/`) beside their example
+  ladder, and each card opens the create dialog already in its mode (`CreateDialogProps.start`,
+  read by `createModeOf` in `games/wow/model/create-mode.ts`). A game without one, as Classic,
+  keeps the common empty list.
 - **shared** — a guild has a single ladder, with every user who added it as an owner. Creating it
   again joins it (`src/games/wow/hooks/useSubmitLadder.ts`: same `POST /views`, told apart by the
   operation's `type`), and deleting it only takes the user out; the last owner to leave deletes

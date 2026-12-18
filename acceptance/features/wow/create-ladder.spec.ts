@@ -23,7 +23,7 @@ test.describe('create view', () => {
     );
 
     await page.goto('/');
-    await page.getByRole('button', { name: 'Create your first ladder' }).click();
+    await page.getByRole('button', { name: 'Track your friends' }).click();
 
     await page.getByPlaceholder('e.g., Main Push Team').fill('My New Ladder');
     await page.getByPlaceholder('Name').fill('Arthas');
@@ -59,7 +59,7 @@ test.describe('create view', () => {
     );
 
     await page.goto('/');
-    await page.getByRole('button', { name: 'Create your first ladder' }).click();
+    await page.getByRole('button', { name: 'Track your friends' }).click();
 
     await page.getByPlaceholder('e.g., Main Push Team').fill('My New Ladder');
     await page.getByPlaceholder('Name').first().fill('Fake');
@@ -85,7 +85,7 @@ test.describe('create view', () => {
     );
 
     await page.goto('/');
-    await page.getByRole('button', { name: 'Create your first ladder' }).click();
+    await page.getByRole('button', { name: 'Track your friends' }).click();
 
     await page.getByPlaceholder('e.g., Main Push Team').fill('My New Ladder');
     await page.getByPlaceholder('Name').first().fill('Arthas');
@@ -120,7 +120,7 @@ test.describe('WoW Retail: creating a ladder', () => {
     backend.operationStatus = 'PENDING';
 
     await page.goto('/wow');
-    await page.getByRole('button', { name: 'Create your first ladder' }).click();
+    await page.getByRole('button', { name: 'Track your friends' }).click();
     await page.getByPlaceholder('e.g., Main Push Team').fill('Push Crew');
     await page.getByPlaceholder('Name', { exact: true }).fill('Arthas');
     await pickRealm(page, 'Tarren Mill');
