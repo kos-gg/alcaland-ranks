@@ -1,23 +1,46 @@
 import { useState } from 'react';
-import { ForeverCharacter } from '@/games/wow/forever/api/forever-types.ts';
+import { ForeverCharacter, WowTalentGroup } from '@/games/wow/forever/api/forever-types.ts';
 import { formatCharacterName } from '@/games/wow/forever/model/character.ts';
 import {
-  activeSpecIndex,
   pointsOf,
   specName,
   specsToShow,
   wowheadTalentCalc,
 } from '@/games/wow/forever/model/talents.ts';
+import { specImage } from '@/games/wow/forever/spec-images.ts';
 import '@/games/wow/components/create-mode-toggle.css';
 import '@/shared/components/loading-ring.css';
 import './talent-trees.css';
+
+interface SpecLabelProps {
+  characterClass: string;
+  spec: WowTalentGroup;
+  position: number;
+}
+
+/** The spec's tree icon and name; the active one's icon lit, the other's dimmed. */
+function SpecLabel({ characterClass, spec, position }: Readonly<SpecLabelProps>) {
+  const name = specName(spec, position);
+  return (
+    <>
+      <span
+        className={`talent-spec-icon${spec.active ? ' talent-spec-icon--active' : ''}`}
+        title={spec.active ? 'Active spec' : undefined}
+      >
+        <img src={specImage(characterClass, name)} alt="" />
+      </span>
+      {name}
+      {spec.active && <span className="sr-only">, active</span>}
+    </>
+  );
+}
 
 /** The character's talent trees, in Wowhead's calculator, with a toggle between specs under dual spec. */
 export function TalentTrees({ character }: Readonly<{ character: ForeverCharacter }>) {
   const name = formatCharacterName(character);
   const groups = character.talentGroups && specsToShow(character.talentGroups);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
-  const shownIndex = selectedIndex ?? (groups ? activeSpecIndex(groups) : 0);
+  const shownIndex = selectedIndex ?? 0;
   const shown = groups?.[shownIndex];
   const spent = shown && pointsOf(shown) > 0;
   const calc = shown && wowheadTalentCalc(character.characterClass, shown.specializations);
@@ -32,15 +55,19 @@ export function TalentTrees({ character }: Readonly<{ character: ForeverCharacte
             <button
               key={index}
               type="button"
-              className={`create-mode-btn${index === shownIndex ? ' create-mode-btn--active' : ''}`}
+              className={`create-mode-btn talent-spec${index === shownIndex ? ' create-mode-btn--active' : ''}`}
               aria-pressed={index === shownIndex}
               onClick={() => setSelectedIndex(index)}
             >
-              {specName(group, index)}
-              {group.active && ' · Active'}
+              <SpecLabel characterClass={character.characterClass} spec={group} position={index} />
             </button>
           ))}
         </div>
+      )}
+      {groups?.length === 1 && (
+        <p className="talent-spec talent-trees-specs">
+          <SpecLabel characterClass={character.characterClass} spec={groups[0]} position={0} />
+        </p>
       )}
       {!shown && <p className="character-panel-missing">Talents haven't synced yet.</p>}
       {shown && !spent && <p className="character-panel-missing">No talent points spent yet.</p>}

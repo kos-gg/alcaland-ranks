@@ -314,7 +314,7 @@ describe('ForeverLadder', () => {
     await user.click(within(rowOf('Daxan')).getByRole('button', { name: /Daxan Test/ }));
     const calc = () => screen.getByTitle('Talents of Daxan Test on Wowhead');
 
-    expect(screen.getByRole('button', { name: 'Enhancement · Active' })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: 'Enhancement, active' })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
@@ -327,6 +327,53 @@ describe('ForeverLadder', () => {
       'true',
     );
     expect(calc()).toHaveAttribute('src', expect.stringMatching(/--5$/));
+  });
+
+  it('lists the active spec first, with its icon lit, and the other one with its icon', async () => {
+    const user = userEvent.setup();
+    render(
+      <ForeverLadder
+        characters={[
+          character('Daxan', 40, {
+            characterClass: 'Shaman',
+            talentGroups: [inactive(RESTORATION), active(ENHANCEMENT)],
+          }),
+        ]}
+        cachedCharacters={[]}
+        pending={[]}
+      />,
+    );
+    await user.click(within(rowOf('Daxan')).getByRole('button', { name: /Daxan Test/ }));
+    const specs = within(screen.getByRole('group', { name: 'Spec' })).getAllByRole('button');
+
+    expect(specs.map((spec) => spec.textContent)).toEqual(['Enhancement, active', 'Restoration']);
+    expect(within(specs[0]).getByTitle('Active spec')).toBeInTheDocument();
+    expect(within(specs[1]).queryByTitle('Active spec')).not.toBeInTheDocument();
+    expect(specs.map((spec) => spec.querySelector('img')?.getAttribute('src'))).toEqual([
+      expect.stringContaining('shaman_enhancement'),
+      expect.stringContaining('shaman_restoration'),
+    ]);
+  });
+
+  it('names the only spec over its talents, as the active one', async () => {
+    const user = userEvent.setup();
+    render(
+      <ForeverLadder
+        characters={[
+          character('Daxan', 22, {
+            characterClass: 'Shaman',
+            talentGroups: [active(ENHANCEMENT), inactive()],
+          }),
+        ]}
+        cachedCharacters={[]}
+        pending={[]}
+      />,
+    );
+    await user.click(within(rowOf('Daxan')).getByRole('button', { name: /Daxan Test/ }));
+    const talents = screen.getByRole('region', { name: 'Talents of Daxan Test' });
+
+    expect(within(talents).getByText('Enhancement')).toBeVisible();
+    expect(within(talents).getByTitle('Active spec')).toBeInTheDocument();
   });
 
   it('has no spec toggle when the other spec has no points spent', async () => {

@@ -29,16 +29,11 @@ export const wowheadTalentCalc = (
 export const pointsOf = (spec: WowTalentGroup): number =>
   spec.specializations.reduce((points, tree) => points + tree.points, 0);
 
-/** The specs worth showing: the active one, and the other when it has points spent. */
-export const specsToShow = (specs: WowTalentGroup[]): WowTalentGroup[] =>
-  specs.filter((spec) => spec.active || pointsOf(spec) > 0);
-
-/** Where the active spec is among them; the first when none says it is. */
-export const activeSpecIndex = (specs: WowTalentGroup[]): number =>
-  Math.max(
-    0,
-    specs.findIndex((spec) => spec.active),
-  );
+/** The specs worth showing: the active one first, then the other when it has points spent. */
+export const specsToShow = (specs: WowTalentGroup[]): WowTalentGroup[] => [
+  ...specs.filter((spec) => spec.active),
+  ...specs.filter((spec) => !spec.active && pointsOf(spec) > 0),
+];
 
 /**
  * A spec named after its tree with the most points, the first one on a tie, as players call

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { WowTalentGroup, WowTalentTree } from '@/games/wow/forever/api/forever-types.ts';
 import talentTrees from './talent-trees.json';
-import { activeSpecIndex, specName, specsToShow, wowheadTalentCalc } from './talents.ts';
+import { specName, specsToShow, wowheadTalentCalc } from './talents.ts';
 
 const tree = (name: string, talents: [spellId: number, rank: number][]): WowTalentTree => ({
   name,
@@ -96,11 +96,13 @@ describe('the specs of a character with dual spec', () => {
     const spent = spec(false, ['Fire', 3]);
 
     expect(specsToShow([active, empty])).toEqual([active]);
-    expect(specsToShow([spent, active])).toEqual([spent, active]);
+    expect(specsToShow([active, spent])).toEqual([active, spent]);
   });
 
-  it('show the active one first, or the first when none says it is', () => {
-    expect(activeSpecIndex([spec(false, ['Fire', 3]), spec(true, ['Arcane', 10])])).toBe(1);
-    expect(activeSpecIndex([spec(false, ['Fire', 3])])).toBe(0);
+  it('put the active one first', () => {
+    const active = spec(true, ['Arcane', 10]);
+    const other = spec(false, ['Fire', 3]);
+
+    expect(specsToShow([other, active])).toEqual([active, other]);
   });
 });
