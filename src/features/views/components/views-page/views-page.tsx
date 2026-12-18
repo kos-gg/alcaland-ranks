@@ -36,8 +36,8 @@ interface ViewsPageProps {
   subtitle?: { label: string; value: string };
   copy: LadderListCopy;
   CreateDialog: ComponentType<CreateDialogProps>;
-  /** What a signed-in user with no ladder sees; a common one, if the game has none. */
-  EmptyState?: ComponentType<EmptyStateProps>;
+  /** What a signed-in user with no ladder sees: the game's ways to start one. */
+  EmptyState: ComponentType<EmptyStateProps>;
   /** What the game marks a ladder with beside its name in the list, such as WoW Classic's mode. */
   tagOf?: (view: SimpleView) => ReactNode;
 }
@@ -173,18 +173,15 @@ export function ViewsPage({
           </div>
         )}
 
-        {isAuthenticated && !isLoadingViews && views.length === 0 && EmptyState ? (
+        {!isLoadingViews && views.length === 0 ? (
           <EmptyState onCreate={handleCreateClick} />
         ) : (
           <ViewsList
             views={views}
-            isAuthenticated={isAuthenticated}
             copy={copy}
             tagOf={tagOf}
-            isLoadingViews={isLoadingViews}
             deletingViewId={deletingViewId}
             onViewClick={handleViewClick}
-            onCreateView={() => handleCreateClick()}
             onDeleteView={handleDeleteView}
             onUnfollow={unfollow}
             pagination={pagination}

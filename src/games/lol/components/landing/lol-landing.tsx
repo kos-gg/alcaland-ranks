@@ -8,10 +8,6 @@ import { LolFirstLadder } from './lol-first-ladder.tsx';
 
 const LOL_COPY = {
   members: 'Players',
-  emptyTitle: 'Start your first ladder',
-  emptyText: 'Add the players you queue with and see who climbs fastest in Solo and Flex.',
-  signedOutTitle: "Track your group's ranked climb",
-  signedOutText: 'Build a ladder from Riot IDs and follow every LP gained and lost this season.',
 };
 
 export function LolLanding() {

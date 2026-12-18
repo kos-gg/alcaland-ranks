@@ -44,13 +44,7 @@ const makeStore = (username: string | null = 'testuser') =>
     },
   });
 
-const COPY = {
-  members: 'Characters',
-  emptyTitle: 'Start your first ladder',
-  emptyText: 'Track the characters you play with.',
-  signedOutTitle: "Track your group's Mythic+ climb",
-  signedOutText: 'Build a ladder from your characters.',
-};
+const COPY = { members: 'Characters' };
 
 const makePagination = (overrides: Partial<Pagination> = {}): Pagination => ({
   page: 1,
@@ -69,19 +63,11 @@ const renderList = (
   views: View[],
   options: {
     username?: string | null;
-    isLoadingViews?: boolean;
-    isAuthenticated?: boolean;
     pagination?: Pagination;
   } = {},
 ) => {
-  const {
-    username = 'testuser',
-    isLoadingViews = false,
-    isAuthenticated = true,
-    pagination = makePagination(),
-  } = options;
+  const { username = 'testuser', pagination = makePagination() } = options;
   const onViewClick = vi.fn();
-  const onCreateView = vi.fn();
   const onDeleteView = vi.fn();
   const onUnfollow = vi.fn();
 
@@ -90,12 +76,9 @@ const renderList = (
       <ToastProvider>
         <ViewsList
           views={views}
-          isAuthenticated={isAuthenticated}
           copy={COPY}
-          isLoadingViews={isLoadingViews}
           deletingViewId={null}
           onViewClick={onViewClick}
-          onCreateView={onCreateView}
           onDeleteView={onDeleteView}
           onUnfollow={onUnfollow}
           pagination={pagination}
@@ -104,31 +87,13 @@ const renderList = (
     </Provider>,
   );
 
-  return { ...result, onViewClick, onCreateView, onDeleteView, onUnfollow, pagination };
+  return { ...result, onViewClick, onDeleteView, onUnfollow, pagination };
 };
 
 describe('ViewsList', () => {
-  describe('empty state', () => {
-    it('invites you to create one when you have no ladders of your own', () => {
-      renderList([]);
-      expect(screen.getByText('Start your first ladder')).toBeInTheDocument();
-      expect(screen.getByText('Create your first ladder')).toBeInTheDocument();
-    });
-
-    it('invites a signed-out visitor to sign in instead', async () => {
-      const { onCreateView } = renderList([], { isAuthenticated: false });
-
-      expect(screen.getByText("Track your group's Mythic+ climb")).toBeInTheDocument();
-      expect(screen.queryByText('Create your first ladder')).not.toBeInTheDocument();
-
-      await userEvent.click(screen.getByText('Sign in to get started'));
-      expect(onCreateView).toHaveBeenCalledOnce();
-    });
-
-    it('renders nothing while loading with empty views', () => {
-      const { container } = renderList([], { isLoadingViews: true });
-      expect(container).toBeEmptyDOMElement();
-    });
+  it("renders nothing without ladders: the page shows the game's ways to start instead", () => {
+    const { container } = renderList([]);
+    expect(container).toBeEmptyDOMElement();
   });
 
   describe('view rows', () => {

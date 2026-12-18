@@ -56,41 +56,6 @@
   color: var(--gold);
 }
 
-/* Primary action — one of the three places the beacon is allowed. */
-.create-view-btn {
-  padding: 0.5rem 0.9375rem;
-  background: var(--beacon-soft);
-  border: 1px solid var(--beacon-edge);
-  color: var(--beacon);
-  border-radius: var(--rad-md);
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4375rem;
-  font-family: var(--font-display);
-  font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  /* Keeps the label no taller than the icon, so this matches the user menu beside
-     it (and the 35px action buttons on the ladder header). */
-  line-height: 1;
-  transition:
-    background var(--motion-base),
-    border-color var(--motion-base),
-    color var(--motion-base);
-}
-
-.create-view-btn:hover:not(:disabled) {
-  background: var(--beacon-hover);
-  border-color: var(--beacon);
-  color: var(--beacon-bright);
-}
-
-.create-view-btn:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-
 .create-error-banner {
   display: flex;
   align-items: center;
@@ -141,9 +106,5 @@
 
   .masthead-season-name {
     font-size: 0.8125rem;
-  }
-
-  .create-view-btn {
-    padding: 0.5rem 0.625rem;
   }
 }

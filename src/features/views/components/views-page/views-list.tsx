@@ -2,9 +2,7 @@ import {
   ChevronRight,
   CircleAlert,
   CircleMinus,
-  LogIn,
   LogOut,
-  Plus,
   User,
   Loader2,
   Trash2,
@@ -20,20 +18,13 @@ import { useToast } from '@/shared/components/toaster/toast.ts';
 
 export interface LadderListCopy {
   members: string;
-  emptyTitle: string;
-  emptyText: string;
-  signedOutTitle: string;
-  signedOutText: string;
 }
 
 interface ViewsListProps {
   views: View[];
-  isAuthenticated: boolean;
   copy: LadderListCopy;
-  isLoadingViews: boolean;
   deletingViewId: string | null;
   onViewClick: (viewId: string) => void;
-  onCreateView: () => void;
   onDeleteView: (viewId: string) => void;
   onUnfollow: (viewId: string) => void;
   pagination: Pagination;
@@ -43,12 +34,9 @@ interface ViewsListProps {
 
 export function ViewsList({
   views,
-  isAuthenticated,
   copy,
-  isLoadingViews,
   deletingViewId,
   onViewClick,
-  onCreateView,
   onDeleteView,
   onUnfollow,
   pagination,
@@ -59,44 +47,7 @@ export function ViewsList({
   const pendingViews = views.some((v) => v.status === 'pending');
   const isUnfollowing = views.some((v) => v.status === 'unfollowing');
 
-  if (isLoadingViews && views.length === 0) return null;
-
-  if (views.length === 0) {
-    return (
-      <div className="views-empty-state">
-        <div className="views-empty-content">
-          <div className="views-empty-preview" aria-hidden={true}>
-            {(['legendary', 'epic', 'rare'] as const).map((tier, i) => (
-              <div key={tier} className={`views-empty-ghost-row views-empty-ghost-row--${tier}`}>
-                <span className="views-empty-ghost-rank num">{i + 1}</span>
-                <span className="views-empty-ghost-name" />
-                <span className="views-empty-ghost-score" />
-              </div>
-            ))}
-          </div>
-          {isAuthenticated ? (
-            <>
-              <h3 className="views-empty-title">{copy.emptyTitle}</h3>
-              <p className="views-empty-text">{copy.emptyText}</p>
-              <button onClick={onCreateView} className="create-view-btn">
-                <Plus className="view-row-icon" />
-                Create your first ladder
-              </button>
-            </>
-          ) : (
-            <>
-              <h3 className="views-empty-title">{copy.signedOutTitle}</h3>
-              <p className="views-empty-text">{copy.signedOutText}</p>
-              <button onClick={onCreateView} className="create-view-btn">
-                <LogIn className="view-row-icon" />
-                Sign in to get started
-              </button>
-            </>
-          )}
-        </div>
-      </div>
-    );
-  }
+  if (views.length === 0) return null;
 
   return (
     <div className="views-list-container-box">

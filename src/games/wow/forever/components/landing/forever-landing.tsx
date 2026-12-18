@@ -8,12 +8,6 @@ import { ForeverIntro } from './forever-intro.tsx';
 
 const FOREVER_COPY = {
   members: 'Characters',
-  emptyTitle: 'Start your first ladder',
-  emptyText:
-    'Add the characters you play with, or pull in a whole guild, and see who comes out on top.',
-  signedOutTitle: "Track your group's Forever ladder",
-  signedOutText:
-    'Build a ladder from your characters or a whole guild and follow every level and item upgrade they make.',
 };
 
 export function ForeverLanding() {

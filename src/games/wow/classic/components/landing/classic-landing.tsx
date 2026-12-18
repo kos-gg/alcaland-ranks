@@ -9,12 +9,6 @@ import { ModeTag } from './mode-tag.tsx';
 
 const CLASSIC_COPY = {
   members: 'Characters',
-  emptyTitle: 'Start your first ladder',
-  emptyText:
-    'Add the characters you play with, or pull in a whole guild, and see who comes out on top.',
-  signedOutTitle: "Track your group's Classic ladder",
-  signedOutText:
-    'Build a ladder from your Hardcore or Era characters, or a whole guild, and follow every level they make.',
 };
 
 export function ClassicLanding() {

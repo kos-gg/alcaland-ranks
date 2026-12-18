@@ -340,14 +340,15 @@ this.
 ### Ownership
 
 - **own** — the user's ladders, user JWT; editing requires `username` in `view.owners`. The landing
-  lists only these; logged out it shows a sign-in invitation (Retail shows instead what the site
-  does, with a made-up example ladder: `wow-intro.tsx`). (Featured ladders were removed until
-  the backend supports them.) Signed in with no ladder yet, a game may pass `ViewsPage` its own
-  `EmptyState`: each game's (`wow-first-ladder.tsx`, `forever-first-ladder.tsx`,
-  `classic-first-ladder.tsx`, and `lol-first-ladder.tsx`, without a guild) offer the ways to start as cards (`features/views/components/first-ladder/`) beside their example
-  ladder, and each card opens the create dialog already in its mode (`CreateDialogProps.start`,
-  read by `createModeOf` in `games/wow/model/create-mode.ts`). Classic's, like its intro, dresses
-  the page in the mode its example shows. A game without one keeps the common empty list.
+  lists only these; logged out each game shows instead what the site does, with a made-up
+  example ladder (`wow-intro.tsx` and the like). (Featured ladders were removed until the backend
+  supports them.) Signed in with no ladder yet, the page shows the game's own `EmptyState`, which
+  every game hands `ViewsPage` (`wow-first-ladder.tsx`, `forever-first-ladder.tsx`,
+  `classic-first-ladder.tsx`, and `lol-first-ladder.tsx`, without a guild): the ways to start as
+  cards (`features/views/components/first-ladder/`) beside the game's example ladder, each card
+  opening the create dialog already in its mode (`CreateDialogProps.start`, read by
+  `createModeOf` in `games/wow/model/create-mode.ts`). Classic's, like its intro, dresses the
+  page in the mode its example shows.
 - **shared** — a guild has a single ladder, with every user who added it as an owner. Creating it
   again joins it (`src/games/wow/hooks/useSubmitLadder.ts`: same `POST /views`, told apart by the
   operation's `type`), and deleting it only takes the user out; the last owner to leave deletes

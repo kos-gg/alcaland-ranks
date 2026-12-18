@@ -9,12 +9,6 @@ import { WowFirstLadder } from './wow-first-ladder.tsx';
 
 const WOW_COPY = {
   members: 'Characters',
-  emptyTitle: 'Start your first ladder',
-  emptyText:
-    "Track the characters you play with, or pull in a whole guild, and see who's climbing this season.",
-  signedOutTitle: "Track your group's Mythic+ climb",
-  signedOutText:
-    'Build a ladder from your characters or a whole guild and follow every score through the season.',
 };
 
 export function WowLanding() {
