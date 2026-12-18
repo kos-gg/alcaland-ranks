@@ -7,6 +7,9 @@ Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-s
 API/UI vocabulary split (`view` = "ladder", `entity` = "character") that causes most
 of the confusion here.
 
+**Follow `CODING_RULES.md`** — what is shared and what belongs to each game, where rules
+live, how tests read, and what to run before calling a change done.
+
 **Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
 
 ## 1. Think Before Coding
