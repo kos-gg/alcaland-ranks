@@ -4,7 +4,7 @@ import { ViewExtraArguments } from '@/features/views/api/view-types.ts';
 import { useCreateWowLadder } from '@/games/wow/hooks/useCreateWowLadder.ts';
 import { toEntity, useCharacterRows } from '@/games/wow/retail/hooks/useCharacterRows.ts';
 import { NOT_FOUND_HINT } from '@/games/wow/retail/utils.ts';
-import { CreateMode } from '@/games/wow/components/create-mode-toggle.tsx';
+import { CreateMode } from '@/games/wow/model/create-mode.ts';
 
 const GUILD_EXTRA_ARGUMENTS: ViewExtraArguments = { type: 'wow', isGuild: true };
 

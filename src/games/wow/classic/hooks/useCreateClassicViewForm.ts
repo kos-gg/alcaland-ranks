@@ -8,7 +8,7 @@ import {
   toCharacterRef,
 } from '@/games/wow/classic/model/character.ts';
 import { toEntityRequest } from '@/games/wow/classic/api/classic-entity-api.ts';
-import { CreateMode } from '@/games/wow/components/create-mode-toggle.tsx';
+import { CreateMode } from '@/games/wow/model/create-mode.ts';
 import { useCharacterRows } from '@/games/wow/classic/hooks/useCharacterRows.ts';
 
 export function useCreateClassicViewForm(onClose: () => void, onCreateView: (view: View) => void) {

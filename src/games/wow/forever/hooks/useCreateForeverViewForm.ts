@@ -9,7 +9,7 @@ import {
 } from '@/games/wow/forever/model/character.ts';
 import { toEntityRequest, toGuildRequest } from '@/games/wow/forever/api/forever-entity-api.ts';
 import { useCharacterRows } from '@/games/wow/forever/hooks/useCharacterRows.ts';
-import { CreateMode } from '@/games/wow/components/create-mode-toggle.tsx';
+import { CreateMode } from '@/games/wow/model/create-mode.ts';
 
 const GUILD_EXTRA_ARGUMENTS: ViewExtraArguments = { type: 'wow', isGuild: true };
 const GUILD_NOT_FOUND_HINT = 'Check the name and region.';
