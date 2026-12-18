@@ -1,0 +1,58 @@
+/* Only its icon: "⋯" says there is more. */
+.ladder-menu-trigger {
+  padding: 0 0.75rem;
+}
+
+.ladder-menu-trigger[data-state='open'] {
+  background: var(--beacon-soft);
+  border-color: var(--beacon-edge);
+}
+
+/* Portalled by Radix, which also places it. Kept in step with .user-menu-content in
+   account-menu.css. */
+.ladder-menu {
+  background: var(--panel-2);
+  border: 1px solid var(--rule);
+  border-radius: var(--rad-md);
+  box-shadow: var(--lift);
+  z-index: 100;
+  min-width: 10rem;
+  padding: 0.25rem;
+}
+
+.ladder-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.5rem 0.75rem;
+  color: var(--ink-2);
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
+  font-weight: 500;
+  border-radius: var(--rad-sm);
+  cursor: pointer;
+  outline: none;
+}
+
+.ladder-menu-item[data-highlighted] {
+  background: var(--panel-3);
+  color: var(--ink);
+}
+
+/* Leaving or deleting: the colour of going down, as a red flag before the dialog asks. */
+.ladder-menu-item--danger,
+.ladder-menu-item--danger[data-highlighted] {
+  color: var(--down);
+}
+
+.ladder-menu-icon {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+
+.ladder-menu-separator {
+  height: 1px;
+  margin: 0.25rem 0;
+  background: var(--rule);
+}

@@ -347,13 +347,14 @@ this.
   again joins it (`src/games/wow/hooks/useSubmitLadder.ts`: same `POST /views`, told apart by the
   operation's `type`), and deleting it only takes the user out; the last owner to leave deletes
   it. Nobody can edit one, the backend keeps it in step with the roster.
-  Both can be done from the ladder itself too: `LadderAction`, in its header, offers Join or
-  Leave when `/data` brings a `group` (the guild), and Follow for anyone else's other ladders.
-  To the owners of any other it offers Invite. Leaving or deleting is `LadderExit`, the header's
-  last action: Leave or Delete as the list does (`isShared`), asking first when it would delete.
+  Both can be done from the ladder itself too. Its header shows one main action per user:
+  Edit for its owners, and `LadderAction` for anyone else, Join when `/data` brings a `group`
+  (the guild) and Follow on other ladders. The rest is in `LadderMenu`, the "⋯" last in the
+  header: Copy link for anyone; for its owners, Invite an owner… (not on a guild's) and Leave or
+  Delete as the list does (`isShared`), asking first when it would delete.
   What Join asks for is the game's: each Warcraft game's `toGuildLadder` (in its `api/`), which
   its page hands to `ViewDetailHeader`.
-- **invited** — any other published ladder gets more owners by invitation: Invite, in its header,
+- **invited** — any other published ladder gets more owners by invitation: Invite an owner…, in its menu,
   gives a link `/{game}/{viewId}?invite={token}`, good for one person within the hour. Opening it
   shows `AcceptInvitationDialog` (`POST /views/{id}/invitations/accept`, the same join operation as a guild's).
   Not now only takes the token off the link. From the list, an owner of a ladder others own too

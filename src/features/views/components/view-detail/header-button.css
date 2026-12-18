@@ -111,3 +111,8 @@
   height: 0.875rem;
   color: var(--ink-3);
 }
+
+/* Offered, not pushed: no border until pointed at. */
+.header-button--quiet:not(:hover) {
+  border-color: transparent;
+}

@@ -85,7 +85,8 @@ test.describe('WoW Retail: a guild ladder', () => {
       extraArguments: { type: 'wow', isGuild: true },
     } satisfies LadderRequest<WowEntity>);
 
-    await page.getByRole('button', { name: 'Leave', exact: true }).click();
+    await page.getByRole('button', { name: 'More actions' }).click();
+    await page.getByRole('menuitem', { name: 'Leave' }).click();
     await expect(page.getByText('You left My Ladder')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Join', exact: true })).toBeEnabled();
   });

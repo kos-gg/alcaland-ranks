@@ -28,7 +28,8 @@ test.describe('WoW Classic: deleting a ladder', () => {
     });
 
     await page.goto(`/wow-classic/${VALID_VIEW_ID}`);
-    await page.getByRole('button', { name: 'Delete' }).click();
+    await page.getByRole('button', { name: 'More actions' }).click();
+    await page.getByRole('menuitem', { name: 'Delete' }).click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();
 
     await expect(page.getByText('My Ladder deleted')).toBeVisible();

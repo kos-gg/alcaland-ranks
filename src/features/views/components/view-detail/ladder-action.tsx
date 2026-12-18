@@ -8,7 +8,6 @@ import { useLadderData } from '@/features/views/hooks/useLadderData.ts';
 import { useView } from '@/features/views/hooks/useView.ts';
 import { AcceptInvitationDialog } from './accept-invitation-dialog.tsx';
 import { FollowLadderButton } from './follow-ladder-button.tsx';
-import { InviteLadderButton } from './invite-ladder-button.tsx';
 import { JoinLadderButton } from './join-ladder-button.tsx';
 
 interface LadderActionProps {
@@ -18,10 +17,9 @@ interface LadderActionProps {
 }
 
 /**
- * How a user gets into a ladder: they join a guild's, invite others to one of their own, and
- * follow any other, or accept the invitation its link carries. Nothing until it is
- * known whose it is, and whether it is a guild's: an unpublished ladder sends no data, so it
- * never offers to invite to it.
+ * How a user gets into someone else's ladder: they join a guild's, and follow any other, or
+ * accept the invitation its link carries. Nothing until it is known whose it is, and whether it
+ * is a guild's.
  */
 export function LadderAction({ viewId, toGuildLadder }: Readonly<LadderActionProps>) {
   const isAuthenticated = useAppSelector(selectIsAuthenticated);
@@ -35,8 +33,8 @@ export function LadderAction({ viewId, toGuildLadder }: Readonly<LadderActionPro
   }, [isOwner, token, dropToken]);
 
   if (!viewId || group === undefined) return null;
-  // Its owners leave or delete it with the header's last action: LadderExit.
-  if (isOwner) return group ? null : <InviteLadderButton viewId={viewId} viewName={viewName} />;
+  // Its owners invite, leave or delete it from the header's menu: LadderMenu.
+  if (isOwner) return null;
   if (isAuthenticated && !isSomeoneElses) return null;
   // A guild's ladder is joined without an invitation.
   if (group) {

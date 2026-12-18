@@ -28,7 +28,8 @@ test.describe('WoW Forever: deleting a ladder', () => {
     });
 
     await page.goto(`/wow-forever/${VALID_VIEW_ID}`);
-    await page.getByRole('button', { name: 'Delete' }).click();
+    await page.getByRole('button', { name: 'More actions' }).click();
+    await page.getByRole('menuitem', { name: 'Delete' }).click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();
 
     await expect(page.getByText('My Ladder deleted')).toBeVisible();

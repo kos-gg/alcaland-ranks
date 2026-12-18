@@ -16,6 +16,8 @@ interface HeaderButtonProps {
   /** More about it, behind an info icon after the text: seen when the icon is pointed at,
       read out as the button's description. */
   info?: ReactNode;
+  /** Without a border, for what the header offers but doesn't push, as Sync. */
+  quiet?: boolean;
 }
 
 /** A button of the ladder's header: an icon and what it does. */
@@ -27,13 +29,14 @@ export function HeaderButton({
   disabled = false,
   isBusy = false,
   info,
+  quiet = false,
 }: Readonly<HeaderButtonProps>) {
   const shown = text ?? label;
   const infoId = useId();
 
   return (
     <button
-      className="header-button"
+      className={`header-button${quiet ? ' header-button--quiet' : ''}`}
       aria-label={label}
       onClick={onClick}
       disabled={disabled || isBusy}

@@ -18,6 +18,8 @@ export function HeaderSync({
       label={label}
       text={text}
       onClick={triggerSync}
+      // The ladder syncs on its own: Sync is there, not pushed.
+      quiet
       disabled={isDisabled || isBlocked}
       // Sync is ad hoc: the ladder brings itself up to date anyway.
       info={

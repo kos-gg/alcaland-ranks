@@ -86,7 +86,8 @@ test.describe('WoW Classic: a guild ladder', () => {
       extraArguments: { type: 'wow_classic', mode: 'ERA_HARDCORE', isGuild: true },
     } satisfies LadderRequest<ClassicEntity>);
 
-    await page.getByRole('button', { name: 'Leave', exact: true }).click();
+    await page.getByRole('button', { name: 'More actions' }).click();
+    await page.getByRole('menuitem', { name: 'Leave' }).click();
     await expect(page.getByText('You left My Ladder')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Join', exact: true })).toBeEnabled();
   });

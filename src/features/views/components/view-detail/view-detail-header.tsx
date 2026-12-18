@@ -11,7 +11,7 @@ import { useView } from '@/features/views/hooks/useView.ts';
 import { HeaderButton } from './header-button.tsx';
 import { HeaderSync } from './header-sync.tsx';
 import { LadderAction } from './ladder-action.tsx';
-import { LadderExit } from './ladder-exit.tsx';
+import { LadderMenu } from './ladder-menu.tsx';
 import './view-detail-header.css';
 
 interface ViewDetailHeaderProps {
@@ -26,7 +26,7 @@ interface ViewDetailHeaderProps {
   isSyncBlocked?: boolean;
   /** Opens the ladder's edit dialog; null for whoever can't edit it. */
   onEdit: (() => void) | null;
-  /** What Edit says it edits. */
+  /** What Edit edits, read out and shown when pointed at: the button itself says Edit. */
   editText?: string;
   isEditBlocked: boolean;
   /** How the game asks to join the ladder of a guild; a game without guild ladders leaves it out. */
@@ -92,14 +92,14 @@ export function ViewDetailHeader({
             {onEdit && (
               <HeaderButton
                 label={isEditWaiting ? 'Edit when the sync completes' : editText}
-                text={editText}
+                text="Edit"
                 onClick={onEdit}
                 disabled={isEditWaiting}
               >
                 <Edit className="header-icon" />
               </HeaderButton>
             )}
-            <LadderExit viewId={viewId} />
+            <LadderMenu viewId={viewId} />
           </div>
         </div>
       </div>

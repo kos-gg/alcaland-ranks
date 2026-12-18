@@ -24,7 +24,8 @@ test.describe('League of Legends: deleting a ladder', () => {
     const backend = await mockLadderBackend<LolPlayer, LolEntity>(page, { game: 'LOL' });
 
     await page.goto(`/lol/${VALID_VIEW_ID}`);
-    await page.getByRole('button', { name: 'Delete' }).click();
+    await page.getByRole('button', { name: 'More actions' }).click();
+    await page.getByRole('menuitem', { name: 'Delete' }).click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();
 
     await expect(page.getByText('My Ladder deleted')).toBeVisible();

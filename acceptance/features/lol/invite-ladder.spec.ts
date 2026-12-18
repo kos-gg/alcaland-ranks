@@ -15,7 +15,8 @@ test.describe('League of Legends: inviting to a ladder', () => {
     await mockLadderBackend<LolPlayer, LolEntity>(page, { game: 'LOL', members: [lolPlayer('Faker', rankedLeague('CHALLENGER', 'I', 1200), undefined)] });
 
     await page.goto(`/lol/${VALID_VIEW_ID}`);
-    await page.getByRole('button', { name: 'Invite' }).click();
+    await page.getByRole('button', { name: 'More actions' }).click();
+    await page.getByRole('menuitem', { name: 'Invite an owner…' }).click();
 
     await expect(page.getByRole('textbox', { name: 'Invitation link' })).toHaveValue(
       new URL(`/lol/${VALID_VIEW_ID}?invite=invite-token`, page.url()).href,
@@ -39,7 +40,9 @@ test.describe('League of Legends: inviting to a ladder', () => {
 
     await expect(page.getByText("You're now an owner of My Ladder")).toBeVisible();
     await expect(page).toHaveURL(`/lol/${VALID_VIEW_ID}`);
-    await expect(page.getByRole('button', { name: 'Invite' })).toBeVisible();
+    await page.getByRole('button', { name: 'More actions' }).click();
+    await expect(page.getByRole('menuitem', { name: 'Invite an owner…' })).toBeVisible();
+    await page.keyboard.press('Escape');
     expect(backend.accepted()).toEqual({ token: 'invite-token' });
 
     await page.goto('/lol');
