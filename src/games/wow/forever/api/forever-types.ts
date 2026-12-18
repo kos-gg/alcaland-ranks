@@ -22,8 +22,8 @@ export interface ForeverCharacter {
   // The four below are missing when Blizzard could not be asked and nothing was cached.
   /** Only what is equipped: an empty slot is simply missing. */
   items?: WowItem[] | null;
-  /** One tree per specialization, with the talents trained in it. */
-  talents?: WowTalentTree[] | null;
+  /** One per spec the character has bought: the active one and, with dual spec, the other. */
+  talentGroups?: WowTalentGroup[] | null;
   stats?: WowStats | null;
   /** Blizzard's render of the character's face. */
   avatar?: string | null;
@@ -55,6 +55,12 @@ export interface WowPvp {
   honorableKills: number;
   /** 0 to 14. It stays 0 until enough honorable kills earn rank 1. */
   rank: number;
+}
+
+export interface WowTalentGroup {
+  active: boolean;
+  /** One tree per specialization, with the talents trained in it. */
+  specializations: WowTalentTree[];
 }
 
 export interface WowTalentTree {

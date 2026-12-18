@@ -49,7 +49,7 @@ test.describe("WoW Forever character panel's layout", () => {
               foreverCharacter('Daxan', 'Windfury', 43, {
                 characterClass: 'Mage',
                 items: [BRAWLERS_HOOD],
-                talents: [ARCANE],
+                talentGroups: [{ active: true, specializations: [ARCANE] }],
                 pvp: { honorableKills: 68, rank: 0 },
                 professions: {
                   primaries: [

@@ -26,7 +26,7 @@ const character = (
   lastLogin: '2026-11-05T20:00:00Z',
   alias: null,
   items: [],
-  talents: [],
+  talentGroups: [],
 });
 
 const names = (characters: ForeverCharacter[]) =>
