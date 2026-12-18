@@ -14,8 +14,12 @@ import { CreateMode } from '@/games/wow/components/create-mode-toggle.tsx';
 const GUILD_EXTRA_ARGUMENTS: ViewExtraArguments = { type: 'wow', isGuild: true };
 const GUILD_NOT_FOUND_HINT = 'Check the name and region.';
 
-export function useCreateForeverViewForm(onClose: () => void, onCreateView: (view: View) => void) {
-  const [mode, setMode] = useState<CreateMode>('characters');
+export function useCreateForeverViewForm(
+  onClose: () => void,
+  onCreateView: (view: View) => void,
+  startMode: CreateMode = 'characters',
+) {
+  const [mode, setMode] = useState<CreateMode>(startMode);
   const isGuild = mode === 'guild';
   const characterRows = useCharacterRows(isGuild);
   const form = useCreateWowLadder({

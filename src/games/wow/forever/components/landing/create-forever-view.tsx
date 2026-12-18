@@ -8,7 +8,7 @@ import { GuildLadderLink } from '@/games/wow/components/guild-ladder-link.tsx';
 import { GuildNotice } from '@/games/wow/components/guild-notice.tsx';
 import { CreateModeToggle } from '@/games/wow/components/create-mode-toggle.tsx';
 
-export function CreateForeverView({ onClose, onCreateView }: Readonly<CreateDialogProps>) {
+export function CreateForeverView({ onClose, onCreateView, start }: Readonly<CreateDialogProps>) {
   const {
     isGuild,
     name,
@@ -25,7 +25,7 @@ export function CreateForeverView({ onClose, onCreateView }: Readonly<CreateDial
     verifyRow,
     removeRow,
     handleSubmit,
-  } = useCreateForeverViewForm(onClose, onCreateView);
+  } = useCreateForeverViewForm(onClose, onCreateView, start === 'guild' ? 'guild' : 'characters');
 
   return (
     <FormDialog

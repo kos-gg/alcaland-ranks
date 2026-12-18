@@ -134,6 +134,17 @@ describe('useCreateForeverViewForm', () => {
 
     beforeEach(() => mockServiceRequest.mockResolvedValue({ group: TSALAB, viewId: null }));
 
+    it('starts in it when asked to', () => {
+      const { result } = renderHook(
+        () => useCreateForeverViewForm(onClose, onCreateView, 'guild'),
+        {
+          wrapper,
+        },
+      );
+
+      expect(result.current.isGuild).toBe(true);
+    });
+
     it('verifies the guild by name and region alone', async () => {
       const { result } = renderForm();
       await addGuild(result, ' TSALAB ');

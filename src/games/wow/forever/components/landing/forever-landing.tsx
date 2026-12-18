@@ -3,6 +3,7 @@ import { useAppSelector } from '@/app/hooks.ts';
 import { selectIsAuthenticated } from '@/app/authSlice.ts';
 import { ViewsPage } from '@/features/views/components/views-page/views-page.tsx';
 import { CreateForeverView } from './create-forever-view.tsx';
+import { ForeverFirstLadder } from './forever-first-ladder.tsx';
 import { ForeverIntro } from './forever-intro.tsx';
 
 const FOREVER_COPY = {
@@ -26,6 +27,7 @@ export function ForeverLanding() {
       title="Forever ladder tracker"
       copy={FOREVER_COPY}
       CreateDialog={CreateForeverView}
+      EmptyState={ForeverFirstLadder}
     />
   );
 }

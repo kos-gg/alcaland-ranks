@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, ComponentProps } from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -85,7 +85,11 @@ const createTestQueryClient = () =>
     },
   });
 
-const renderViewsPage = (authenticated = true, username: string | null = null) => {
+const renderViewsPage = (
+  authenticated = true,
+  username: string | null = null,
+  props: Partial<ComponentProps<typeof ViewsPage>> = {},
+) => {
   const store = createStore(authenticated, username);
   const testQueryClient = createTestQueryClient();
 
@@ -104,6 +108,7 @@ const renderViewsPage = (authenticated = true, username: string | null = null) =
           signedOutText: '',
         }}
         CreateDialog={MockCreateView}
+        {...props}
       />
     );
   }
@@ -167,6 +172,38 @@ describe('ViewsPage', () => {
       await userEvent.click(screen.getByTestId('list-create-btn'));
 
       expect(navState.path).toBe('/login');
+    });
+  });
+
+  describe("the game's own empty state", () => {
+    const EmptyState = ({ onCreate }: { onCreate: (start?: string) => void }) => (
+      <button onClick={() => onCreate('guild')}>Add your guild</button>
+    );
+    const CreateDialog = ({ start }: { start?: string }) => (
+      <div role="dialog">Started as {start}</div>
+    );
+
+    it('greets a signed-in user with no ladder', async () => {
+      renderViewsPage(true, null, { EmptyState });
+
+      expect(await screen.findByRole('button', { name: 'Add your guild' })).toBeInTheDocument();
+      expect(screen.queryByTestId('views-list')).not.toBeInTheDocument();
+    });
+
+    it('gives way to the list once they have a ladder', async () => {
+      fetchMocks.userRequest.mockResolvedValue({ records: [makeSimpleView('v1', 'My View')] });
+      renderViewsPage(true, null, { EmptyState });
+
+      expect(await screen.findByTestId('view-item-v1')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Add your guild' })).not.toBeInTheDocument();
+    });
+
+    it('opens the create dialog started as it asks', async () => {
+      renderViewsPage(true, null, { EmptyState, CreateDialog });
+
+      await userEvent.click(await screen.findByRole('button', { name: 'Add your guild' }));
+
+      expect(screen.getByRole('dialog')).toHaveTextContent('Started as guild');
     });
   });
 

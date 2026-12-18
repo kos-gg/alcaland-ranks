@@ -18,8 +18,7 @@ test.describe('WoW Forever: a guild ladder', () => {
     });
 
     await page.goto('/wow-forever');
-    await page.getByRole('button', { name: 'Create your first ladder' }).click();
-    await page.getByRole('button', { name: 'Guild', exact: true }).click();
+    await page.getByRole('button', { name: 'Add your guild' }).click();
     await expect(page.getByLabel('Surname')).toHaveCount(0);
     await page.getByLabel('Guild name').fill('TSALAB');
     await page.getByRole('button', { name: 'Add', exact: true }).click();
@@ -46,8 +45,7 @@ test.describe('WoW Forever: a guild ladder', () => {
     });
 
     await page.goto('/wow-forever');
-    await page.getByRole('button', { name: 'Create your first ladder' }).click();
-    await page.getByRole('button', { name: 'Guild', exact: true }).click();
+    await page.getByRole('button', { name: 'Add your guild' }).click();
     await page.getByLabel('Guild name').fill('TSALAB');
     await page.getByRole('button', { name: 'Add', exact: true }).click();
     await expect(page.getByText('TSALAB already has a ladder')).toBeVisible();

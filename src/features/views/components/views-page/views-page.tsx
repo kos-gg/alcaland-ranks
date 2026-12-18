@@ -21,6 +21,13 @@ import './views-page.css';
 export interface CreateDialogProps {
   onClose: () => void;
   onCreateView: (view: View) => void;
+  /** How the dialog starts, when the game's empty state asked for one of its ways to start. */
+  start?: string;
+}
+
+export interface EmptyStateProps {
+  /** Opens the game's create dialog, started as the game says. */
+  onCreate: (start?: string) => void;
 }
 
 interface ViewsPageProps {
@@ -29,6 +36,8 @@ interface ViewsPageProps {
   subtitle?: { label: string; value: string };
   copy: LadderListCopy;
   CreateDialog: ComponentType<CreateDialogProps>;
+  /** What a signed-in user with no ladder sees; a common one, if the game has none. */
+  EmptyState?: ComponentType<EmptyStateProps>;
   /** What the game marks a ladder with beside its name in the list, such as WoW Classic's mode. */
   tagOf?: (view: SimpleView) => ReactNode;
 }
@@ -39,6 +48,7 @@ export function ViewsPage({
   subtitle,
   copy,
   CreateDialog,
+  EmptyState,
   tagOf,
 }: Readonly<ViewsPageProps>) {
   const navigate = useNavigate();
@@ -49,7 +59,8 @@ export function ViewsPage({
 
   const queryClient = useQueryClient();
   const { showError, showInfo } = useToast();
-  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  /** The create dialog, while open, and how it starts. */
+  const [createDialog, setCreateDialog] = useState<{ start?: string } | null>(null);
   const [viewToLeave, setViewToLeave] = useState<View | null>(null);
   const [viewToDelete, setViewToDelete] = useState<View | null>(null);
 
@@ -93,7 +104,7 @@ export function ViewsPage({
     navigate(`/${game}/${viewId}`);
   };
 
-  const handleCreateClick = () => requireAuth(() => setIsCreateDialogOpen(true));
+  const handleCreateClick = (start?: string) => requireAuth(() => setCreateDialog({ start }));
 
   // "New ladder", in the site's bar, comes here from any page of the game to open the dialog.
   // The request is taken off the history entry, so going back here doesn't open it again.
@@ -102,7 +113,7 @@ export function ViewsPage({
     if (!isCreateRequested) return;
     navigate(location.pathname, { replace: true, state: null });
     if (isSyncing) showInfo('Wait for the ladder being created to finish');
-    else setIsCreateDialogOpen(true);
+    else setCreateDialog({});
   }, [isCreateRequested, isSyncing, location.pathname, navigate, showInfo]);
 
   /** Leaving a ladder goes by its owners now: the list may be older than that. */
@@ -162,23 +173,31 @@ export function ViewsPage({
           </div>
         )}
 
-        <ViewsList
-          views={views}
-          isAuthenticated={isAuthenticated}
-          copy={copy}
-          tagOf={tagOf}
-          isLoadingViews={isLoadingViews}
-          deletingViewId={deletingViewId}
-          onViewClick={handleViewClick}
-          onCreateView={handleCreateClick}
-          onDeleteView={handleDeleteView}
-          onUnfollow={unfollow}
-          pagination={pagination}
-        />
+        {isAuthenticated && !isLoadingViews && views.length === 0 && EmptyState ? (
+          <EmptyState onCreate={handleCreateClick} />
+        ) : (
+          <ViewsList
+            views={views}
+            isAuthenticated={isAuthenticated}
+            copy={copy}
+            tagOf={tagOf}
+            isLoadingViews={isLoadingViews}
+            deletingViewId={deletingViewId}
+            onViewClick={handleViewClick}
+            onCreateView={() => handleCreateClick()}
+            onDeleteView={handleDeleteView}
+            onUnfollow={unfollow}
+            pagination={pagination}
+          />
+        )}
       </div>
 
-      {isCreateDialogOpen && (
-        <CreateDialog onClose={() => setIsCreateDialogOpen(false)} onCreateView={createView} />
+      {createDialog && (
+        <CreateDialog
+          start={createDialog.start}
+          onClose={() => setCreateDialog(null)}
+          onCreateView={createView}
+        />
       )}
 
       {viewToLeave && (

@@ -16,7 +16,7 @@ test.describe('WoW Forever: creating a ladder', () => {
     backend.operationStatus = 'PENDING';
 
     await page.goto('/wow-forever');
-    await page.getByRole('button', { name: 'Create your first ladder' }).click();
+    await page.getByRole('button', { name: 'Track your friends' }).click();
     await page.getByPlaceholder('e.g., Fresh start crew').fill('Fresh Start');
     await page.getByLabel('Name', { exact: true }).fill('Daxan');
     await page.getByLabel('Surname').fill('Windfury');
