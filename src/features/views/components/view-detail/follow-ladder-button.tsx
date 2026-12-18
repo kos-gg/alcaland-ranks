@@ -31,6 +31,7 @@ export function FollowLadderButton({ viewId }: Readonly<FollowLadderButtonProps>
       label={isFollowed ? 'Following' : 'Follow'}
       onClick={() => requireLogin(() => (isFollowed ? unfollow(viewId) : follow(viewId)))}
       isBusy={isSaving}
+      pressed={isFollowed}
     >
       {isFollowed ? (
         <CircleCheck className="header-icon header-icon--followed" />

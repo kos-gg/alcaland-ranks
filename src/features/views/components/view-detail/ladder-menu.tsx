@@ -16,11 +16,13 @@ import { useLadderData } from '@/features/views/hooks/useLadderData.ts';
 import { useLeaveLadder } from '@/features/views/hooks/useLeaveLadder.ts';
 import { useView } from '@/features/views/hooks/useView.ts';
 import { isShared } from '@/features/views/model/view.ts';
+import { HeaderButton } from './header-button.tsx';
 import { InviteLadderDialog } from './invite-ladder-dialog.tsx';
 import './ladder-menu.css';
 
 /**
- * The ladder's rarer actions, last in its header: anyone copies its link; an owner invites
+ * The ladder's rarer actions, last in its header: anyone copies its link, with a button of its
+ * own when that is all there is, else in a "⋯" menu; an owner invites
  * others to own it (not a guild's, which anyone joins), and leaves it, or deletes it when it is
  * only theirs, as the list does. Leaving or deleting asks first.
  */
@@ -44,11 +46,22 @@ export function LadderMenu({ viewId }: Readonly<{ viewId: string | undefined }>)
   const canInvite = canLeave && group === null;
   const onlyLeaves = !!group || (!!view && isShared(view));
 
+  // Copy link alone needs no menu: it is a button of its own.
+  const hasMore = canInvite || canLeave;
+
   const copyLink = () =>
     navigator.clipboard
       .writeText(`${window.location.origin}/${game}/${viewId}`)
       .then(() => showInfo('Link copied'))
       .catch(() => showError("Couldn't copy the link"));
+
+  if (!hasMore) {
+    return (
+      <HeaderButton label="Copy link" onClick={copyLink}>
+        <Link2 className="header-icon" />
+      </HeaderButton>
+    );
+  }
 
   return (
     <>

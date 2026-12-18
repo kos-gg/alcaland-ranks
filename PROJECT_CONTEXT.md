@@ -349,9 +349,11 @@ this.
   it. Nobody can edit one, the backend keeps it in step with the roster.
   Both can be done from the ladder itself too. Its header shows one main action per user:
   Edit for its owners, and `LadderAction` for anyone else, Join when `/data` brings a `group`
-  (the guild) and Follow on other ladders. The rest is in `LadderMenu`, the "⋯" last in the
-  header: Copy link for anyone; for its owners, Invite an owner… (not on a guild's) and Leave or
-  Delete as the list does (`isShared`), asking first when it would delete.
+  (the guild) and Follow on other ladders (pressed, as Following, once followed). Only owners get
+  Sync: the backend syncs every ladder on its own. Last is `LadderMenu`: Copy link for anyone,
+  a button of its own when it is all there is; for its owners a "⋯" menu with it, Invite an
+  owner… (not on a guild's) and Leave or Delete as the list does (`isShared`), asking first when
+  it would delete.
   What Join asks for is the game's: each Warcraft game's `toGuildLadder` (in its `api/`), which
   its page hands to `ViewDetailHeader`.
 - **invited** — any other published ladder gets more owners by invitation: Invite an owner…, in its menu,

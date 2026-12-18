@@ -20,8 +20,10 @@ vi.mock('react-router-dom', () => ({
   Link: ({ children }: { children: ReactNode }) => <a>{children}</a>,
 }));
 
+// The user's own ladder, unless a test says otherwise: only its owners get Sync.
+let mockIsOwner = true;
 vi.mock('@/features/views/hooks/useView.ts', () => ({
-  useView: () => ({ view: null, isOwner: false, isSomeoneElses: false }),
+  useView: () => ({ view: null, isOwner: mockIsOwner, isSomeoneElses: !mockIsOwner }),
 }));
 
 const mockUseViewDetail = vi.fn();
@@ -106,6 +108,13 @@ const renderView = (
 describe('WowViewDetail — sync button', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockIsOwner = true;
+  });
+
+  it("is not offered on someone else's ladder, which syncs on its own", () => {
+    mockIsOwner = false;
+    renderView();
+    expect(screen.queryByRole('button', { name: 'Sync' })).not.toBeInTheDocument();
   });
 
   it('says, behind its info icon, that the ladder syncs on its own', () => {

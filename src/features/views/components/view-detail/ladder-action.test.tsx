@@ -96,7 +96,13 @@ const choose = async (action: string) => {
   await userEvent.click(await screen.findByRole('menuitem', { name: action }));
 };
 
-/** Only the menu, which anyone has: the ladder's own actions aren't shown yet. */
+/** Only Copy link, which anyone has: the ladder's own actions aren't shown yet. */
+const showsOnlyCopyLink = () =>
+  expect(screen.getAllByRole('button')).toEqual([
+    screen.getByRole('button', { name: 'Copy link' }),
+  ]);
+
+/** Only the "⋯" menu, as its owners have it when there is nothing else to show. */
 const showsOnlyTheMenu = () =>
   expect(screen.getAllByRole('button')).toEqual([
     screen.getByRole('button', { name: 'More actions' }),
@@ -146,6 +152,16 @@ describe('LadderAction', () => {
     expect(await screen.findByRole('button', { name: 'Follow' })).toBeEnabled();
   });
 
+  it('marks a followed ladder as such, pressed', async () => {
+    mockFollowed.mockResolvedValue({ records: [{ id: VIEW_ID }] });
+    renderButton();
+
+    expect(await screen.findByRole('button', { name: 'Following' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+
   it('unfollows a followed ladder', async () => {
     mockFollowed.mockResolvedValueOnce({ records: [{ id: VIEW_ID }] });
     mockFollowed.mockResolvedValueOnce({ records: [] });
@@ -171,7 +187,7 @@ describe('LadderAction', () => {
     renderButton();
 
     await waitFor(() => expect(mockData).toHaveBeenCalled());
-    showsOnlyTheMenu();
+    showsOnlyCopyLink();
   });
 
   it('shows nothing until it knows whether it is followed', async () => {
@@ -179,7 +195,7 @@ describe('LadderAction', () => {
     renderButton();
 
     await waitFor(() => expect(mockDetail).toHaveBeenCalled());
-    showsOnlyTheMenu();
+    showsOnlyCopyLink();
   });
 
   it('shows nothing until it knows whether it is of a guild', async () => {
@@ -187,7 +203,7 @@ describe('LadderAction', () => {
     renderButton();
 
     await waitFor(() => expect(mockDetail).toHaveBeenCalled());
-    showsOnlyTheMenu();
+    showsOnlyCopyLink();
   });
 
   it("invites someone to the user's own ladder with a new link each time", async () => {
@@ -275,20 +291,27 @@ describe('LadderAction', () => {
     const user = userEvent.setup();
     renderButton('?queue=flex');
 
-    await user.click(await screen.findByRole('button', { name: 'More actions' }));
-    await user.click(await screen.findByRole('menuitem', { name: 'Copy link' }));
+    await user.click(await screen.findByRole('button', { name: 'Copy link' }));
 
     expect(await screen.findByText('Link copied')).toBeInTheDocument();
     expect(await navigator.clipboard.readText()).toBe(`${window.location.origin}/lol/${VIEW_ID}`);
   });
 
-  it("offers someone else's ladder only its link to copy", async () => {
+  it("offers someone else's ladder its link as a button, with no menu for it alone", async () => {
+    renderButton();
+
+    expect(await screen.findByRole('button', { name: 'Copy link' })).toBeEnabled();
+    expect(screen.queryByRole('button', { name: 'More actions' })).not.toBeInTheDocument();
+  });
+
+  it('keeps Copy link in the menu when its owners have more there', async () => {
+    mockDetail.mockResolvedValue({ owners: ['eric'] });
     renderButton();
 
     await openMenu();
 
     expect(await screen.findByRole('menuitem', { name: 'Copy link' })).toBeInTheDocument();
-    expect(screen.getAllByRole('menuitem')).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: 'Copy link' })).not.toBeInTheDocument();
   });
 
   it("accepts an invitation to someone else's ladder, and then offers to invite others", async () => {

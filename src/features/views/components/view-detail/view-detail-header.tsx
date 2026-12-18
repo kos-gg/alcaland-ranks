@@ -58,7 +58,7 @@ export function ViewDetailHeader({
   const game = useGame();
   const username = useAppSelector(selectUsername);
   // Only an owner is told who owns it.
-  const { view } = useView(viewId);
+  const { view, isOwner } = useView(viewId);
   const isEditWaiting = isEditBlocked || !!sync?.isRunning;
 
   return (
@@ -87,7 +87,8 @@ export function ViewDetailHeader({
 
         <div className="header-actions">
           <div className="header-actions-buttons">
-            {sync && <HeaderSync sync={sync} isBlocked={isSyncBlocked} />}
+            {/* The ladder syncs on its own every couple of hours: asking for it is its owners'. */}
+            {sync && isOwner && <HeaderSync sync={sync} isBlocked={isSyncBlocked} />}
             <LadderAction viewId={viewId} toGuildLadder={toGuildLadder} />
             {onEdit && (
               <HeaderButton

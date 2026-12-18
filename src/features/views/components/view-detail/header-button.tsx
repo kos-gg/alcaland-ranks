@@ -18,6 +18,8 @@ interface HeaderButtonProps {
   info?: ReactNode;
   /** Without a border, for what the header offers but doesn't push, as Sync. */
   quiet?: boolean;
+  /** A toggle that is on, as Following: filled, and read out as pressed. */
+  pressed?: boolean;
 }
 
 /** A button of the ladder's header: an icon and what it does. */
@@ -30,13 +32,15 @@ export function HeaderButton({
   isBusy = false,
   info,
   quiet = false,
+  pressed,
 }: Readonly<HeaderButtonProps>) {
   const shown = text ?? label;
   const infoId = useId();
 
   return (
     <button
-      className={`header-button${quiet ? ' header-button--quiet' : ''}`}
+      className={`header-button${quiet ? ' header-button--quiet' : ''}${pressed ? ' header-button--pressed' : ''}`}
+      aria-pressed={pressed}
       aria-label={label}
       onClick={onClick}
       disabled={disabled || isBusy}

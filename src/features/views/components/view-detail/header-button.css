@@ -116,3 +116,10 @@
 .header-button--quiet:not(:hover) {
   border-color: transparent;
 }
+
+/* A toggle that is on: in the tint of the game's accent, as a selected filter. */
+.header-button--pressed,
+.header-button--pressed:hover:not(:disabled) {
+  background: var(--beacon-soft);
+  border-color: var(--beacon-edge);
+}
