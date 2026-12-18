@@ -27,7 +27,8 @@ function getCharacterScoresForDungeon(
       const scoreDiff = (b.bestRun?.run.score ?? 0) - (a.bestRun?.run.score ?? 0);
       if (scoreDiff !== 0) return scoreDiff;
       return (a.bestRun?.run.clearTimeMs ?? Infinity) - (b.bestRun?.run.clearTimeMs ?? Infinity);
-    });
+    })
+    .map((score, index) => ({ ...score, rank: score.bestRun ? index + 1 : undefined }));
 }
 
 function getWinningRun(scores: CharacterDungeonScore[]): MythicPlusRun | undefined {
@@ -49,6 +50,7 @@ export const DungeonGrid = memo(function DungeonGrid({
         const characterScores = getCharacterScoresForDungeon(profiles, dungeon.shortName);
         return {
           dungeon,
+          // Ranked before filtering, so a picked class still shows each one's place in the group.
           characterScores: characterScores.filter(({ character }) =>
             passesPicks(pickedClasses, character.class),
           ),

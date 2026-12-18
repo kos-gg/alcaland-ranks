@@ -5,8 +5,18 @@ import { DungeonGrid } from './dungeon-grid.tsx';
 import { MythicPlusBestRun, WowProfile, Season } from '@/games/wow/retail/api/wow-types.ts';
 
 vi.mock('./character-run.tsx', () => ({
-  CharacterRun: ({ character, isHighest }: { character: WowProfile; isHighest: boolean }) => (
-    <div data-testid={`run-${character.id}`}>{`${character.name}${isHighest ? ' *' : ''}`}</div>
+  CharacterRun: ({
+    character,
+    isHighest,
+    rank,
+  }: {
+    character: WowProfile;
+    isHighest: boolean;
+    rank?: number;
+  }) => (
+    <div data-testid={`run-${character.id}`} data-rank={rank}>
+      {`${character.name}${isHighest ? ' *' : ''}`}
+    </div>
   ),
 }));
 
@@ -23,6 +33,7 @@ const makeProfile = (id: number, name: string, bestRun?: MythicPlusBestRun): Wow
   ({ id, name, mythicPlusBestRuns: bestRun ? [bestRun] : [] }) as WowProfile;
 
 const rowText = () => screen.getAllByTestId(/^run-/).map((row) => row.textContent);
+const rowRanks = () => screen.getAllByTestId(/^run-/).map((row) => row.dataset.rank);
 
 const gridOf = (profiles: WowProfile[], pickedClasses: string[] = []) => (
   <DungeonGrid
@@ -81,6 +92,22 @@ describe('DungeonGrid', () => {
 
     rerender(gridOf([mage, slowMage, paladin], ['Mage', 'Paladin']));
     expect(rowText()).toEqual(['Uther *', 'Jaina', 'Khadgar']);
+  });
+
+  it('ranks each character among the whole group, whatever the classes picked', () => {
+    const mage = { ...makeProfile(1, 'Jaina', makeBestRun(200, 1000)), class: 'Mage' };
+    const slowMage = { ...makeProfile(2, 'Khadgar', makeBestRun(100, 1000)), class: 'Mage' };
+    const paladin = { ...makeProfile(3, 'Uther', makeBestRun(300, 1000)), class: 'Paladin' };
+
+    renderGrid([mage, slowMage, paladin], ['Mage']);
+
+    expect(rowRanks()).toEqual(['2', '3']);
+  });
+
+  it('ranks nobody without a run in the dungeon', () => {
+    renderGrid([makeProfile(1, 'Best', makeBestRun(300, 3000)), makeProfile(2, 'Idle')]);
+
+    expect(rowRanks()).toEqual(['1', undefined]);
   });
 
   it('goes back to the first page when the class changes', async () => {

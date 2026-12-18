@@ -26,6 +26,8 @@ function getScoreImprovement(
 interface CharacterRunProps {
   character: WowProfile;
   bestRun: MythicPlusBestRun | undefined;
+  /** Place in the dungeon among the whole group; none without a run. */
+  rank?: number;
   isHighest: boolean;
   /** The run a visitor asked to see, from the character's best runs. */
   isShown: boolean;
@@ -37,6 +39,7 @@ interface CharacterRunProps {
 export function CharacterRun({
   character,
   bestRun,
+  rank,
   isHighest,
   isShown,
   cachedProfiles,
@@ -57,6 +60,7 @@ export function CharacterRun({
         className={`character-run ${isHighest ? 'highest' : 'normal'} ${isExpanded ? 'expanded' : ''}${isShown ? ' shown' : ''}${expandable ? '' : ' static'}`}
         onClick={expandable ? () => run && setIsExpanded((prev) => !prev) : undefined}
       >
+        <span className="character-run-rank num">{rank}</span>
         <div className="character-run-left">
           {/* The crown's slot stays, so names line up under the best run. */}
           <span className="crown-slot">{isHighest && <Crown className="crown-icon" />}</span>

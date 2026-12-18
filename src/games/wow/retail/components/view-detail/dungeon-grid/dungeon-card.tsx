@@ -21,6 +21,8 @@ export interface ShownRun {
 export interface CharacterDungeonScore {
   character: WowProfile;
   bestRun: MythicPlusBestRun | undefined;
+  /** Place in the dungeon among the whole group; none without a run. */
+  rank?: number;
 }
 
 interface DungeonCardProps {
@@ -75,13 +77,14 @@ export function DungeonCard({
         <span className="dungeon-header-thumb-name">{dungeon.shortName}</span>
       </div>
       <div className="dungeon-cols">
+        <span>#</span>
         <span>Character</span>
         <span>Score</span>
         <span>Key</span>
         <span>Time</span>
       </div>
       <div className="dungeon-content">
-        {pageItems.map(({ character, bestRun }) => {
+        {pageItems.map(({ character, bestRun, rank }) => {
           const run = bestRun?.run;
           const isHighest =
             !!winningRun &&
@@ -93,6 +96,7 @@ export function DungeonCard({
               key={character.id}
               character={character}
               bestRun={bestRun}
+              rank={rank}
               isHighest={isHighest}
               isShown={character.id === shownCharacter?.id}
               cachedProfiles={cachedProfiles}

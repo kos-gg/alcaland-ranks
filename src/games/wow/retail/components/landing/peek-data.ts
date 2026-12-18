@@ -95,4 +95,4 @@ export const MURDER_ROW_SCORES = [
   character(3, 'Brakkor', murderRowRun('Unholy', 19, 1, 1_890_000, 460.4)),
   character(4, 'Lunaria', murderRowRun('Restoration', 18, 2, 1_700_000, 452.1)),
   character(5, 'Nyx', murderRowRun('Outlaw', 17, 0, 2_140_000, 421.3)),
-].map((c) => ({ character: c, bestRun: c.mythicPlusBestRuns[0] }));
+].map((c, index) => ({ character: c, bestRun: c.mythicPlusBestRuns[0], rank: index + 1 }));

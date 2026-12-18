@@ -82,6 +82,21 @@ describe('CharacterRun', () => {
     expect(screen.getByText('216')).toBeInTheDocument();
   });
 
+  it("shows the character's place in the dungeon", () => {
+    render(
+      <CharacterRun
+        character={makeProfile()}
+        bestRun={makeBestRun()}
+        rank={7}
+        isShown={false}
+        isHighest={false}
+        cachedProfiles={[]}
+        expandable
+      />,
+    );
+    expect(screen.getByText('7')).toBeInTheDocument();
+  });
+
   it('crowns only the highest run', () => {
     const { container, rerender } = render(
       <CharacterRun
