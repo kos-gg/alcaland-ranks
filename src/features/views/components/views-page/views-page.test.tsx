@@ -290,11 +290,11 @@ describe('ViewsPage', () => {
   });
 
   describe('handleViewClick', () => {
-    it('navigates to the view detail screen', async () => {
+    it('navigates to the view detail screen, with its name in the address', async () => {
       await renderWithViews();
       await userEvent.click(screen.getByTestId('open-v1'));
 
-      expect(navState.path).toBe('/wow/v1');
+      expect(navState.path).toBe('/wow/v1/my-view');
     });
 
     it('caches the opened view, so the detail knows its owner without fetching it', async () => {

@@ -15,8 +15,9 @@ import type { SyncViewResult } from '@/features/views/hooks/useSyncView.ts';
 
 const mockNavigate = vi.fn();
 vi.mock('react-router-dom', () => ({
-  useParams: () => ({ viewId: '11111111-1111-1111-1111-111111111111' }),
+  useParams: () => ({ viewId: 'aB3xK9pQ' }),
   useNavigate: () => mockNavigate,
+  useLocation: () => ({ search: '', hash: '' }),
   Link: ({ children }: { children: ReactNode }) => <a>{children}</a>,
 }));
 

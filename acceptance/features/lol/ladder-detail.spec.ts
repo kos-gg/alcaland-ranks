@@ -13,7 +13,7 @@ test.describe('League of Legends ladder detail', () => {
     await page.goto('/lol');
     await page.getByText('Flex Squad').click();
 
-    await expect(page).toHaveURL(`/lol/${VALID_VIEW_ID}`);
+    await expect(page).toHaveURL(`/lol/${VALID_VIEW_ID}/flex-squad`);
     await expect(page.getByText('1200 LP', { exact: true })).toBeVisible();
     await expect(page.getByText('40 LP', { exact: true })).toBeVisible();
   });
@@ -39,7 +39,7 @@ test.describe('League of Legends ladder detail', () => {
     await page.goto(`/lol/${VALID_VIEW_ID}`);
     await page.getByRole('button', { name: 'Flex' }).click();
 
-    await expect(page).toHaveURL(`/lol/${VALID_VIEW_ID}?queue=flex`);
+    await expect(page).toHaveURL(`/lol/${VALID_VIEW_ID}/flex-squad?queue=flex`);
     await expect(page.getByText('10 LP', { exact: true })).toBeVisible();
     await expect(page.getByText('Unranked')).toBeVisible();
   });

@@ -23,19 +23,19 @@ export function App() {
           <Route path="/" element={<Navigate to="/wow" replace />} />
           <Route path="/wow" element={<GameLayout key="wow" game="wow" />}>
             <Route index element={<WowLanding />} />
-            <Route path=":viewId" element={<WowViewDetail />} />
+            <Route path=":viewId/:slug?" element={<WowViewDetail />} />
           </Route>
           <Route path="/lol" element={<GameLayout key="lol" game="lol" />}>
             <Route index element={<LolLanding />} />
-            <Route path=":viewId" element={<LolViewDetail />} />
+            <Route path=":viewId/:slug?" element={<LolViewDetail />} />
           </Route>
           <Route path="/wow-forever" element={<GameLayout key="wow-forever" game="wow-forever" />}>
             <Route index element={<ForeverLanding />} />
-            <Route path=":viewId" element={<ForeverViewDetail />} />
+            <Route path=":viewId/:slug?" element={<ForeverViewDetail />} />
           </Route>
           <Route path="/wow-classic" element={<GameLayout key="wow-classic" game="wow-classic" />}>
             <Route index element={<ClassicLanding />} />
-            <Route path=":viewId" element={<ClassicViewDetail />} />
+            <Route path=":viewId/:slug?" element={<ClassicViewDetail />} />
           </Route>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/:viewId" element={<LegacyViewRedirect />} />

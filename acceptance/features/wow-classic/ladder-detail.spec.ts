@@ -37,7 +37,7 @@ test.describe('WoW Classic ladder detail', () => {
     await page.goto('/wow-classic');
     await page.getByText('One Life').click();
 
-    await expect(page).toHaveURL(`/wow-classic/${VALID_VIEW_ID}`);
+    await expect(page).toHaveURL(`/wow-classic/${VALID_VIEW_ID}/one-life`);
     const rows = page.locator('tbody').getByRole('row');
     await expect(rows).toHaveCount(2);
     await expect(rows.nth(0)).toContainText('Yolo');

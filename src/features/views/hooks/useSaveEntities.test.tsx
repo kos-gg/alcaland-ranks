@@ -24,7 +24,7 @@ vi.mock('@/features/views/api/viewQueries.ts', async () => {
   return { ...actual, pollOperation: (...args: unknown[]) => mockPollOperation(...args) };
 });
 
-const VIEW_ID = '12345678-1234-1234-1234-123456789012';
+const VIEW_ID = 'Zt7mW2nR';
 
 // /data rows carry more than the entity the ladder is edited with, as both games' rows do.
 interface Row {

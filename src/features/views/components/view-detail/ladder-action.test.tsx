@@ -11,7 +11,7 @@ import { NewLadder } from '@/features/views/api/viewApi.ts';
 import { LadderAction } from './ladder-action.tsx';
 import { LadderMenu } from './ladder-menu.tsx';
 
-const VIEW_ID = '4aec2617-403e-46dd-9456-ee2350ca5df9';
+const VIEW_ID = 'h4LcV8yE';
 const forbidden = () => Promise.reject(new ApiError(403, 'x', 'FORBIDDEN'));
 const never = () => new Promise(() => {});
 
@@ -287,14 +287,16 @@ describe('LadderAction', () => {
     expect(screen.queryByRole('menuitem', { name: 'Delete' })).not.toBeInTheDocument();
   });
 
-  it("copies the ladder's link, without what the address carries", async () => {
+  it("copies the ladder's link with its name, without what the address carries", async () => {
     const user = userEvent.setup();
     renderButton('?queue=flex');
 
     await user.click(await screen.findByRole('button', { name: 'Copy link' }));
 
     expect(await screen.findByText('Link copied')).toBeInTheDocument();
-    expect(await navigator.clipboard.readText()).toBe(`${window.location.origin}/lol/${VIEW_ID}`);
+    expect(await navigator.clipboard.readText()).toBe(
+      `${window.location.origin}/lol/${VIEW_ID}/tsalab`,
+    );
   });
 
   it("offers someone else's ladder its link as a button, with no menu for it alone", async () => {

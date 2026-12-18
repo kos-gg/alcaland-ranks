@@ -1,6 +1,6 @@
 import { ApiError } from '@/shared/api/ApiError.ts';
 
-const VIEW_ID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const VIEW_ID_REGEX = /^[a-zA-Z0-9]{8}$/;
 
 export const isViewId = (value: string | undefined): value is string =>
   !!value && VIEW_ID_REGEX.test(value);

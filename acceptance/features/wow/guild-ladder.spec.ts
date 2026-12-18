@@ -53,7 +53,7 @@ test.describe('WoW Retail: a guild ladder', () => {
     await expect(page.getByText('TSALAB already has a ladder')).toBeVisible();
     await page.getByRole('button', { name: 'Join', exact: true }).click();
 
-    await expect(page).toHaveURL(`/wow/${VALID_VIEW_ID}`);
+    await expect(page).toHaveURL(`/wow/${VALID_VIEW_ID}/tsalab`);
     await expect(page.getByText('You joined TSALAB')).toBeVisible();
     await expect(page.getByText('Arthas').first()).toBeVisible();
     await page.goto('/wow');
@@ -73,7 +73,7 @@ test.describe('WoW Retail: a guild ladder', () => {
     await page.getByRole('button', { name: 'Join', exact: true }).click();
 
     await expect(page.getByText('You joined My Ladder')).toBeVisible();
-    await expect(page).toHaveURL(`/wow/${VALID_VIEW_ID}`);
+    await expect(page).toHaveURL(`/wow/${VALID_VIEW_ID}/my-ladder`);
     expect(backend.created()).toEqual({
       name: 'My Ladder',
       entities: [{ type: 'wow', name: 'tsalab', realm: 'tarren-mill', region: 'eu' }],
