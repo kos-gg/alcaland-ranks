@@ -21,7 +21,9 @@ export function FirstLadder({ title, text, children, example }: Readonly<FirstLa
         <p className="first-ladder-text">{text}</p>
         <ul className="first-ladder-options">{children}</ul>
       </div>
-      <div className="first-ladder-example">{example}</div>
+      <div className="first-ladder-example">
+        <div className="first-ladder-example-frame">{example}</div>
+      </div>
     </section>
   );
 }
