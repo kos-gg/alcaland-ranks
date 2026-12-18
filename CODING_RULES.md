@@ -44,7 +44,8 @@ Each game builds its screens from common pieces and implements what is its own.
 
 ## Before calling it done
 
-- `pnpm exec tsc -p tsconfig.json --noEmit`, `pnpm lint`, `pnpm test:run`, and the **whole**
+- `pnpm exec tsc -p tsconfig.json --noEmit`, `pnpm typecheck:acceptance` (the acceptance tests
+  import app types, and CI checks them apart), `pnpm lint`, `pnpm test:run`, and the **whole**
   Playwright suite (`pnpm exec playwright test`): a markup change can shift the accessible names
   acceptance tests find things by, and only they catch it.
 - `prettier --write` only on the files changed, listed one by one, never a folder:
