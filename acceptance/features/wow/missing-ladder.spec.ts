@@ -56,7 +56,6 @@ test.describe('WoW ladder that cannot be opened', () => {
     await expect(page.getByRole('alert')).toHaveText("Couldn't load this ladder, please try again");
     await expect(page.locator('.spinner-overlay')).toBeHidden();
     await expect(page).toHaveURL(`/wow/${VALID_VIEW_ID}`);
-    // Asked once more, then left alone: it used to be asked for again and again.
     await page.waitForTimeout(2000);
     expect(requests).toBe(2);
   });

@@ -71,6 +71,11 @@ describe('App routing', () => {
     expect(screen.getByTestId('view-detail')).toHaveTextContent(`/wow/${VIEW_ID}`);
   });
 
+  it('sends a top-level path that is not a ladder id to the WoW landing', () => {
+    renderAt('/lool');
+    expect(screen.getByTestId('wow-landing')).toBeInTheDocument();
+  });
+
   it('keeps /login reachable', () => {
     renderAt('/login');
     expect(screen.getByTestId('login-page')).toBeInTheDocument();
