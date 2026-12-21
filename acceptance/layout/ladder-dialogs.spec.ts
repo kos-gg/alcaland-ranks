@@ -151,7 +151,7 @@ test.describe('an open ladder dialog', () => {
       name: `Char${i}`,
       score: 3000 - i * 30,
     }));
-    await mockViewDetailApis(page, { data: crowd, viewName: 'My Ladder', group: null });
+    await mockViewDetailApis(page, { data: crowd, viewName: 'My Ladder', group: null, game: 'WOW' });
     await mockOwnViews(page, [makeSimpleView(VALID_VIEW_ID, 'My Ladder')]);
 
     await page.setViewportSize({ width: 1200, height: 500 });
