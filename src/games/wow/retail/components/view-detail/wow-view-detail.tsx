@@ -28,6 +28,7 @@ export function WowViewDetail() {
     pendingStatuses,
     cachedProfiles,
     viewName,
+    isInOtherGame,
     season,
     initialized,
     loadError,
@@ -60,7 +61,7 @@ export function WowViewDetail() {
 
   useLadderUnavailable(!viewId || isViewIdValid, loadError);
 
-  if (!initialized) return null;
+  if (!initialized || isInOtherGame) return null;
 
   return (
     <div className="page">

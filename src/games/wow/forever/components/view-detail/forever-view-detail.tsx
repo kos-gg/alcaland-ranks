@@ -28,6 +28,7 @@ export function ForeverViewDetail() {
     isLoading,
     error,
     viewName,
+    isInOtherGame,
     rows: characters,
     cachedRows: cachedCharacters,
   } = useLadderData<ForeverCharacter>(viewId);
@@ -51,7 +52,7 @@ export function ForeverViewDetail() {
 
   useLadderUnavailable(isValid, error);
 
-  if (isLoading) return null;
+  if (isLoading || isInOtherGame) return null;
 
   return (
     <div className="page">

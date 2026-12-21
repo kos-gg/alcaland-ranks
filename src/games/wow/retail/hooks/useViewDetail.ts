@@ -6,6 +6,7 @@ import { characterKey, toRealmSlug } from '@/games/wow/retail/utils.ts';
 import { viewKeys, fetchViewData, fetchCachedViewData } from '@/features/views/api/viewQueries.ts';
 import { useStaticData } from '@/games/wow/retail/hooks/useStaticData.ts';
 import { useView } from '@/features/views/hooks/useView.ts';
+import { useLadderInOtherGame } from '@/features/views/hooks/useLadderInOtherGame.ts';
 import { EntityStatus, useSaveEntities } from '@/features/views/hooks/useSaveEntities.ts';
 
 const REFETCH_INTERVAL = 2000;
@@ -15,7 +16,7 @@ export function useViewDetail(viewId: string | undefined) {
   const safeViewId = viewId ?? '';
 
   const {
-    data: viewData,
+    data: ladderData,
     isLoading,
     error,
   } = useQuery({
@@ -29,13 +30,17 @@ export function useViewDetail(viewId: string | undefined) {
     },
   });
 
-  const { data: cachedViewData } = useQuery({
+  const { data: cachedLadderData } = useQuery({
     queryKey: viewKeys.cachedData(safeViewId),
     queryFn: () => fetchCachedViewData<WowProfile>(safeViewId),
     enabled: isValidViewId,
     staleTime: Infinity,
     retryOnMount: false,
   });
+
+  const isInOtherGame = useLadderInOtherGame(viewId, ladderData?.viewName ?? '', ladderData?.game);
+  const viewData = isInOtherGame ? undefined : ladderData;
+  const cachedViewData = isInOtherGame ? undefined : cachedLadderData;
 
   const { data: season } = useStaticData();
 
@@ -82,6 +87,7 @@ export function useViewDetail(viewId: string | undefined) {
     season: season ?? null,
     initialized: !isLoading,
     loadError: error,
+    isInOtherGame,
     isSyncing: isSaving,
     syncError: failed,
     canEdit: isOwner && !view?.extraArguments?.isGuild,

@@ -30,6 +30,9 @@ export const GAMES = (Object.keys(GAME_INFO) as GameSlug[]).map((slug) => ({
 
 export const gameQuery = (slug: GameSlug): string => GAME_INFO[slug].query;
 
+export const gameSlugOf = (backendGame: string): GameSlug | undefined =>
+  GAMES.find(({ slug }) => gameQuery(slug) === backendGame.toLowerCase())?.slug;
+
 export const GameContext = createContext<GameSlug | null>(null);
 
 export function useGame(): GameSlug {

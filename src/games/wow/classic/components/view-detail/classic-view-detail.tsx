@@ -32,6 +32,7 @@ export function ClassicViewDetail() {
     isLoading,
     error,
     viewName,
+    isInOtherGame,
     rows: characters,
     cachedRows: cachedCharacters,
     extraArguments,
@@ -59,7 +60,7 @@ export function ClassicViewDetail() {
 
   useLadderUnavailable(isValid, error);
 
-  if (isLoading) return null;
+  if (isLoading || isInOtherGame) return null;
 
   const atMaxLevel = characters.filter((c) => c.level === MAX_LEVEL).length;
   const dead = characters.filter((c) => c.isDead).length;

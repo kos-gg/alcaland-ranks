@@ -31,6 +31,7 @@ export function LolViewDetail() {
     isLoading,
     error,
     viewName,
+    isInOtherGame,
     rows: players,
     cachedRows: cachedPlayers,
   } = useLadderData<LolPlayer>(viewId);
@@ -53,7 +54,7 @@ export function LolViewDetail() {
 
   useLadderUnavailable(isValid, error);
 
-  if (isLoading) return null;
+  if (isLoading || isInOtherGame) return null;
 
   return (
     <div className="page">
