@@ -2,6 +2,7 @@ import React from 'react';
 import { renderHook, act, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MemoryRouter } from 'react-router-dom';
 import { Provider } from 'react-redux';
 import { ToastProvider } from '@/shared/components/toaster/ToastProvider.tsx';
 import { configureStore } from '@reduxjs/toolkit';
@@ -12,6 +13,7 @@ import { wowStaticKey } from '@/games/wow/retail/api/wow-static.ts';
 import { WowProfile } from '@/games/wow/retail/api/wow-types.ts';
 import { ViewResponse } from '@/features/views/api/view-types.ts';
 import { ApiError } from '@/shared/api/ApiError.ts';
+import { GameContext } from '@/shared/game/game.ts';
 
 // ---------------------------------------------------------------------------
 // Mocks
@@ -89,11 +91,15 @@ const makeWrapper = (username: string | null = null) => {
   });
 
   const wrapper = ({ children }: { children: React.ReactNode }) => (
-    <Provider store={store}>
-      <QueryClientProvider client={queryClient}>
-        <ToastProvider>{children}</ToastProvider>
-      </QueryClientProvider>
-    </Provider>
+    <MemoryRouter>
+      <GameContext.Provider value="wow">
+        <Provider store={store}>
+          <QueryClientProvider client={queryClient}>
+            <ToastProvider>{children}</ToastProvider>
+          </QueryClientProvider>
+        </Provider>
+      </GameContext.Provider>
+    </MemoryRouter>
   );
 
   return { wrapper, queryClient };
@@ -136,6 +142,38 @@ describe('useViewDetail', () => {
       seedCache(queryClient);
       const { result } = renderHook(() => useViewDetail(VALID_ID), { wrapper });
       await waitFor(() => expect(result.current.initialized).toBe(true));
+    });
+  });
+
+  describe('isInOtherGame', () => {
+    it("is true for another game's ladder, which shows nothing here", async () => {
+      const { wrapper, queryClient } = makeWrapper();
+      seedCache(queryClient, [makeProfile('Arthas')]);
+      queryClient.setQueryData(viewKeys.data(VALID_ID), {
+        data: [makeProfile('Arthas')],
+        viewName: 'Test View',
+        game: 'LOL',
+      });
+
+      const { result } = renderHook(() => useViewDetail(VALID_ID), { wrapper });
+
+      await waitFor(() => expect(result.current.isInOtherGame).toBe(true));
+      expect(result.current.profiles).toEqual([]);
+    });
+
+    it("is false for this game's ladder", async () => {
+      const { wrapper, queryClient } = makeWrapper();
+      seedCache(queryClient, [makeProfile('Arthas')]);
+      queryClient.setQueryData(viewKeys.data(VALID_ID), {
+        data: [makeProfile('Arthas')],
+        viewName: 'Test View',
+        game: 'WOW',
+      });
+
+      const { result } = renderHook(() => useViewDetail(VALID_ID), { wrapper });
+
+      await waitFor(() => expect(result.current.profiles).toHaveLength(1));
+      expect(result.current.isInOtherGame).toBe(false);
     });
   });
 

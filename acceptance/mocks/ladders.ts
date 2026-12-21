@@ -183,6 +183,7 @@ export async function mockLadderBackend<M, E>(
       return reply<ViewDataResponse<M>>(route, {
         viewName: ladderName(),
         group,
+        game,
         data: backend.members,
         ...(extraArguments && { extraArguments }),
       });
@@ -191,6 +192,7 @@ export async function mockLadderBackend<M, E>(
       return reply<ViewDataResponse<M>>(route, {
         viewName: ladderName(),
         group,
+        game,
         data: membersBefore,
         ...(extraArguments && { extraArguments }),
       });

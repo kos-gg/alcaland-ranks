@@ -6,6 +6,7 @@ import { characterKey, toRealmSlug } from '@/games/wow/retail/utils.ts';
 import { viewKeys, fetchViewData, fetchCachedViewData } from '@/features/views/api/viewQueries.ts';
 import { useStaticData } from '@/games/wow/retail/hooks/useStaticData.ts';
 import { useView } from '@/features/views/hooks/useView.ts';
+import { useLadderInOtherGame } from '@/features/views/hooks/useLadderInOtherGame.ts';
 import { EntityStatus, useSaveEntities } from '@/features/views/hooks/useSaveEntities.ts';
 
 const REFETCH_INTERVAL = 2000;
@@ -14,22 +15,32 @@ export function useViewDetail(viewId: string | undefined) {
   const isValidViewId = isViewId(viewId);
   const safeViewId = viewId ?? '';
 
-  const { data: viewData, isLoading } = useQuery({
+  const {
+    data: ladderData,
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: viewKeys.data(safeViewId),
     queryFn: () => fetchViewData<WowProfile>(safeViewId),
     enabled: isValidViewId,
+    retryOnMount: false,
     refetchInterval: (query) => {
       const hasPendingCharacters = query.state.data?.data?.some((c) => c.score === null);
       return hasPendingCharacters ? REFETCH_INTERVAL : false;
     },
   });
 
-  const { data: cachedViewData } = useQuery({
+  const { data: cachedLadderData } = useQuery({
     queryKey: viewKeys.cachedData(safeViewId),
     queryFn: () => fetchCachedViewData<WowProfile>(safeViewId),
     enabled: isValidViewId,
     staleTime: Infinity,
+    retryOnMount: false,
   });
+
+  const isInOtherGame = useLadderInOtherGame(viewId, ladderData?.viewName ?? '', ladderData?.game);
+  const viewData = isInOtherGame ? undefined : ladderData;
+  const cachedViewData = isInOtherGame ? undefined : cachedLadderData;
 
   const { data: season } = useStaticData();
 
@@ -55,7 +66,6 @@ export function useViewDetail(viewId: string | undefined) {
     },
   );
 
-  // Pending characters stay in the ladder, scoreless so they sort last, until the save ends.
   const { profiles, pendingStatuses } = useMemo(() => {
     const statuses = new Map<string, EntityStatus>(
       pending.map((p) => [characterKey(p.entity), p.status]),
@@ -76,6 +86,8 @@ export function useViewDetail(viewId: string | undefined) {
     viewName,
     season: season ?? null,
     initialized: !isLoading,
+    loadError: error,
+    isInOtherGame,
     isSyncing: isSaving,
     syncError: failed,
     canEdit: isOwner && !view?.extraArguments?.isGuild,

@@ -19,20 +19,21 @@ import { MAX_LEVEL } from '@/games/wow/model/experience.ts';
 import { ForeverLadder } from './forever-ladder.tsx';
 import { EditForeverView } from './actions/edit-forever-view.tsx';
 import { LadderEmptyState } from '@/features/views/components/shared/ladder-empty-state.tsx';
-import { useLeaveInvalidLadder } from '@/features/views/hooks/useLeaveInvalidLadder.ts';
+import { useLadderUnavailable } from '@/features/views/hooks/useLadderUnavailable.ts';
 
 export function ForeverViewDetail() {
   const { viewId } = useParams();
   const {
     isValid,
     isLoading,
+    error,
     viewName,
+    isInOtherGame,
     rows: characters,
     cachedRows: cachedCharacters,
   } = useLadderData<ForeverCharacter>(viewId);
   const sync = useSyncView(viewId);
   const { view, isOwner } = useView(viewId);
-  // A guild ladder's members are managed by the backend, following the roster.
   const canEdit = isOwner && !view?.extraArguments?.isGuild;
   const { isSaving, pending, settledRows, failed, save, clearFailed } = useSaveEntities(
     viewId,
@@ -49,9 +50,9 @@ export function ForeverViewDetail() {
   const [isEditOpen, setIsEditOpen] = useState(false);
   const atMaxLevel = characters.filter((c) => c.level === MAX_LEVEL).length;
 
-  useLeaveInvalidLadder(isValid);
+  useLadderUnavailable(isValid, error);
 
-  if (isLoading) return null;
+  if (isLoading || isInOtherGame) return null;
 
   return (
     <div className="page">
@@ -66,7 +67,6 @@ export function ForeverViewDetail() {
                 <Users className="header-meta-icon" aria-hidden={true} />
                 {characters.length} {characters.length === 1 ? 'character' : 'characters'}
               </span>
-              {/* The group's goal: how many have reached it. */}
               {atMaxLevel > 0 && (
                 <span className="header-meta-item">
                   <Trophy className="header-meta-icon" aria-hidden={true} />
