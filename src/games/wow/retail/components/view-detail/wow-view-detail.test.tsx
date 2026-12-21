@@ -37,6 +37,10 @@ vi.mock('@/features/views/hooks/useSyncView.ts', () => ({
   useSyncView: (...args: unknown[]) => mockUseSyncView(...args),
 }));
 
+vi.mock('@/features/views/hooks/useLadderUnavailable.ts', () => ({
+  useLadderUnavailable: () => {},
+}));
+
 vi.mock('@/features/views/components/view-detail/ladder-action.tsx', () => ({
   LadderAction: () => null,
 }));

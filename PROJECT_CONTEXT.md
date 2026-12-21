@@ -132,7 +132,7 @@ A game's URL slug and the name the backend expects in `?game=` can differ
   `useCreateClassicViewForm`, `useEditClassicViewForm`). The three Warcraft create forms are
   built on `useCreateWowLadder` (`src/games/wow/hooks/`); each keeps its own dialog. Shared by every game
   but WoW: `useLadderData` (a ladder's rows and snapshot). Every game's ladder page leaves a
-  missing ladder with `useLeaveInvalidLadder`. Editing a ladder is shared by all:
+  missing ladder with `useLadderUnavailable`. Editing a ladder is shared by all:
   `useEditEntitiesForm` (the dialog) and `useSaveEntities`;
   so are creating one (`createLadder`) and checking that an entity or a guild exists
   (`checkEntity`, `checkGuild`), in `src/features/views/api/`.

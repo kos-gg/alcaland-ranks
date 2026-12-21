@@ -13,10 +13,9 @@ import { EditView } from './actions/edit-view.tsx';
 import { SyncErrorDialog } from '@/features/views/components/shared/sync-error-dialog.tsx';
 import { characterKey } from '@/games/wow/retail/utils.ts';
 import { LadderEmptyState } from '@/features/views/components/shared/ladder-empty-state.tsx';
-import { useLeaveInvalidLadder } from '@/features/views/hooks/useLeaveInvalidLadder.ts';
+import { useLadderUnavailable } from '@/features/views/hooks/useLadderUnavailable.ts';
 import { toGuildLadder } from '@/games/wow/retail/api/wow-entity-api.ts';
 
-/** How long a run picked from a character's best runs stays marked in its dungeon. */
 const SHOWN_RUN_MS = 3000;
 
 export function WowViewDetail() {
@@ -31,6 +30,7 @@ export function WowViewDetail() {
     viewName,
     season,
     initialized,
+    loadError,
     isSyncing,
     syncError,
     canEdit,
@@ -43,8 +43,6 @@ export function WowViewDetail() {
   const { classes, pickedClasses, setPickedClasses } = useClassFilter(profiles);
 
   const [shownRun, setShownRun] = useState<ShownRun | null>(null);
-  // Stable, so the memoised ladder and grid don't re-render for it. The class filter needs no
-  // clearing: a character it hides has no row in the ladder to pick a run from.
   const showRun = useCallback(
     (character: WowProfile, shortName: string) =>
       setShownRun({ characterId: character.id, shortName, pending: true }),
@@ -54,14 +52,13 @@ export function WowViewDetail() {
     () => setShownRun((run) => run && { ...run, pending: false }),
     [],
   );
-  // Lit for a moment, then gone: the card and run fade out over the last second (their CSS).
   useEffect(() => {
     if (!shownRun || shownRun.pending) return;
     const timer = setTimeout(() => setShownRun(null), SHOWN_RUN_MS);
     return () => clearTimeout(timer);
   }, [shownRun]);
 
-  useLeaveInvalidLadder(!viewId || isViewIdValid);
+  useLadderUnavailable(!viewId || isViewIdValid, loadError);
 
   if (!initialized) return null;
 

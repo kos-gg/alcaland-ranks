@@ -2,6 +2,7 @@ import { useLayoutEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import { GameSwitcher } from '@/shared/components/game-switcher.tsx';
 import { AppBar } from '@/shared/components/app-bar.tsx';
+import { LadderNotFoundDialog } from '@/features/views/components/shared/ladder-not-found-dialog.tsx';
 import { GameContext, GameSlug } from './game.ts';
 
 export function GameLayout({ game }: { game: GameSlug }) {
@@ -22,6 +23,7 @@ export function GameLayout({ game }: { game: GameSlug }) {
         <AppBar />
       </header>
       <Outlet />
+      <LadderNotFoundDialog />
     </GameContext.Provider>
   );
 }

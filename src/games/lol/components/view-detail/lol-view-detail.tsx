@@ -13,7 +13,7 @@ import { LolLadder } from './lol-ladder.tsx';
 import { EditLolView } from './actions/edit-lol-view.tsx';
 import { LadderMeta } from './ladder-meta.tsx';
 import { LadderEmptyState } from '@/features/views/components/shared/ladder-empty-state.tsx';
-import { useLeaveInvalidLadder } from '@/features/views/hooks/useLeaveInvalidLadder.ts';
+import { useLadderUnavailable } from '@/features/views/hooks/useLadderUnavailable.ts';
 
 const toRiotId = (p: LolPlayer): RiotId => ({
   name: p.summonerName,
@@ -29,6 +29,7 @@ export function LolViewDetail() {
   const {
     isValid,
     isLoading,
+    error,
     viewName,
     rows: players,
     cachedRows: cachedPlayers,
@@ -50,7 +51,7 @@ export function LolViewDetail() {
   );
   const [isEditOpen, setIsEditOpen] = useState(false);
 
-  useLeaveInvalidLadder(isValid);
+  useLadderUnavailable(isValid, error);
 
   if (isLoading) return null;
 

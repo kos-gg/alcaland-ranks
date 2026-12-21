@@ -22,7 +22,7 @@ import { EditClassicView } from './actions/edit-classic-view.tsx';
 import { ModeBadge } from './mode-badge.tsx';
 import { Tombstone } from './tombstone.tsx';
 import { LadderEmptyState } from '@/features/views/components/shared/ladder-empty-state.tsx';
-import { useLeaveInvalidLadder } from '@/features/views/hooks/useLeaveInvalidLadder.ts';
+import { useLadderUnavailable } from '@/features/views/hooks/useLadderUnavailable.ts';
 import './classic-view-detail.css';
 
 export function ClassicViewDetail() {
@@ -30,6 +30,7 @@ export function ClassicViewDetail() {
   const {
     isValid,
     isLoading,
+    error,
     viewName,
     rows: characters,
     cachedRows: cachedCharacters,
@@ -38,10 +39,7 @@ export function ClassicViewDetail() {
   const sync = useSyncView(viewId);
   const { view, isOwner } = useView(viewId);
   const settings = classicSettings(view?.extraArguments);
-  // What the ladder can be edited with: the mode its characters are looked up in. None for a
-  // guild ladder, whose members are managed by the backend, following the roster.
   const editMode = isOwner && settings && !settings.isGuild ? settings.mode : null;
-  // Everyone who can see the ladder gets its mode with the data; its owners also from the view.
   const dataSettings = classicSettings(extraArguments);
   const mode = dataSettings?.mode ?? settings?.mode;
   useClassicModeTheme(mode);
@@ -59,7 +57,7 @@ export function ClassicViewDetail() {
   );
   const [isEditOpen, setIsEditOpen] = useState(false);
 
-  useLeaveInvalidLadder(isValid);
+  useLadderUnavailable(isValid, error);
 
   if (isLoading) return null;
 

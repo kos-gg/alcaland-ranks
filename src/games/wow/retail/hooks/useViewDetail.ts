@@ -14,10 +14,15 @@ export function useViewDetail(viewId: string | undefined) {
   const isValidViewId = isViewId(viewId);
   const safeViewId = viewId ?? '';
 
-  const { data: viewData, isLoading } = useQuery({
+  const {
+    data: viewData,
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: viewKeys.data(safeViewId),
     queryFn: () => fetchViewData<WowProfile>(safeViewId),
     enabled: isValidViewId,
+    retryOnMount: false,
     refetchInterval: (query) => {
       const hasPendingCharacters = query.state.data?.data?.some((c) => c.score === null);
       return hasPendingCharacters ? REFETCH_INTERVAL : false;
@@ -29,6 +34,7 @@ export function useViewDetail(viewId: string | undefined) {
     queryFn: () => fetchCachedViewData<WowProfile>(safeViewId),
     enabled: isValidViewId,
     staleTime: Infinity,
+    retryOnMount: false,
   });
 
   const { data: season } = useStaticData();
@@ -55,7 +61,6 @@ export function useViewDetail(viewId: string | undefined) {
     },
   );
 
-  // Pending characters stay in the ladder, scoreless so they sort last, until the save ends.
   const { profiles, pendingStatuses } = useMemo(() => {
     const statuses = new Map<string, EntityStatus>(
       pending.map((p) => [characterKey(p.entity), p.status]),
@@ -76,6 +81,7 @@ export function useViewDetail(viewId: string | undefined) {
     viewName,
     season: season ?? null,
     initialized: !isLoading,
+    loadError: error,
     isSyncing: isSaving,
     syncError: failed,
     canEdit: isOwner && !view?.extraArguments?.isGuild,

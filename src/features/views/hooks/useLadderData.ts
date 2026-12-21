@@ -7,10 +7,11 @@ export function useLadderData<T>(viewId: string | undefined) {
   const isValid = isViewId(viewId);
   const safeViewId = viewId ?? '';
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, error } = useQuery({
     queryKey: viewKeys.data(safeViewId),
     queryFn: () => fetchViewData<T>(safeViewId),
     enabled: isValid,
+    retryOnMount: false,
   });
 
   const { data: cachedData } = useQuery({
@@ -18,13 +19,14 @@ export function useLadderData<T>(viewId: string | undefined) {
     queryFn: () => fetchCachedViewData<T>(safeViewId),
     enabled: isValid,
     staleTime: Infinity,
+    retryOnMount: false,
   });
 
   return {
     isValid,
     isLoading,
+    error,
     viewName: data?.viewName ?? '',
-    /** The guild the ladder follows; undefined until it is known. */
     group: data?.group,
     extraArguments: data?.extraArguments,
     rows: data?.data ?? [],
