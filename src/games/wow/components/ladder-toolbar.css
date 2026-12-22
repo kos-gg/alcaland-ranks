@@ -15,7 +15,7 @@
   gap: 0.25rem;
 }
 
-.ladder-toolbar-end:has(.ladder-search) {
+.ladder-toolbar-end:has(.name-search) {
   width: 14rem;
   max-width: 100%;
 }
@@ -27,7 +27,7 @@
     align-items: stretch;
   }
 
-  .ladder-toolbar-end:has(.ladder-search) {
+  .ladder-toolbar-end:has(.name-search) {
     width: 100%;
   }
 }
