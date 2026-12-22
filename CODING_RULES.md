@@ -32,6 +32,8 @@ Each game builds its screens from common pieces and implements what is its own.
   with the game (`lol-`, `classic-`…); `src/styles/class-owners.test.ts` enforces it.
 - A rule a component applies (counting, choosing, naming) lives in `model/`, with unit tests;
   the component only draws.
+- New functions and components are `const` arrow functions. Existing `function` ones stay as
+  they are unless the task is to change them.
 - `===` always. No `useCallback` unless the reference must stay the same. `useMemo` stays pure.
 - Comments only for a why that the code can't say.
 - Touch only what the task needs. A change that leaves something unused removes it.

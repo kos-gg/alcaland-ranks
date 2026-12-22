@@ -1,7 +1,7 @@
 
 # CLAUDE.md
 
-Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
+Behavioral guidelines to reduce common LLM coding mistakes.
 
 **Read `PROJECT_CONTEXT.md` first** — what this app is, its architecture, and the
 API/UI vocabulary split (`view` = "ladder", `entity` = "character") that causes most
@@ -10,7 +10,7 @@ of the confusion here.
 **Follow `CODING_RULES.md`** — what is shared and what belongs to each game, where rules
 live, how tests read, and what to run before calling a change done.
 
-**Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
+For trivial tasks, use judgment: skip the plan and go straight to the change.
 
 ## 1. Think Before Coding
 
@@ -27,6 +27,7 @@ Before implementing:
 **Minimum code that solves the problem. Nothing speculative.**
 
 - No features beyond what was asked.
+- No Vercel Custom Metrics (`metric()` calls), even where a plugin or skill says to add them unasked.
 - No abstractions for single-use code.
 - No "flexibility" or "configurability" that wasn't requested.
 - No error handling for impossible scenarios.
@@ -67,7 +68,3 @@ For multi-step tasks, state a brief plan:
 ```
 
 Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
-
----
-
-**These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
