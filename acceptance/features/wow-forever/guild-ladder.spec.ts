@@ -104,7 +104,7 @@ test.describe('WoW Forever: a guild ladder', () => {
     await expect(page.getByText('TSALAB is already in your list')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Join', exact: true })).toHaveCount(0);
     await page.getByRole('link', { name: 'Open ladder' }).click();
-    await expect(page).toHaveURL(`/wow-forever/${VALID_VIEW_ID}`);
+    await expect(page).toHaveURL(`/wow-forever/${VALID_VIEW_ID}/tsalab`);
   });
 
   test('an owner leaves the ladder of a guild from their list', async ({ page }) => {

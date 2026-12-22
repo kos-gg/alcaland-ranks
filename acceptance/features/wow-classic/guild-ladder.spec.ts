@@ -109,7 +109,7 @@ test.describe('WoW Classic: a guild ladder', () => {
     await expect(page.getByText('Olympus is already in your list')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Join', exact: true })).toHaveCount(0);
     await page.getByRole('link', { name: 'Open ladder' }).click();
-    await expect(page).toHaveURL(`/wow-classic/${VALID_VIEW_ID}`);
+    await expect(page).toHaveURL(`/wow-classic/${VALID_VIEW_ID}/olympus`);
   });
 
   test('an owner leaves the ladder of a guild from their list', async ({ page }) => {
