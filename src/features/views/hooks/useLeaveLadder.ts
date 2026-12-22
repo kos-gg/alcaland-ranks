@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAppDispatch, useAppSelector } from '@/app/hooks.ts';
 import { selectUsername } from '@/app/authSlice.ts';
 import { creationEnded } from '@/app/creatingViewsSlice.ts';
+import { syncEnded } from '@/app/syncingViewsSlice.ts';
 import { userRequest } from '@/shared/api/httpClient.ts';
 import { useToast } from '@/shared/components/toaster/toast.ts';
 import {
@@ -47,6 +48,7 @@ export function useLeaveLadder(viewId: string, name: string) {
       showInfo(isLastOwner ? `${name} deleted` : `You left ${name}`);
       dispatch(creationEnded(viewId));
       if (isLastOwner) {
+        dispatch(syncEnded(viewId));
         goToOwnLadders();
         forgetView(queryClient, viewId);
       } else await queryClient.invalidateQueries({ queryKey: detailKey });

@@ -1,7 +1,10 @@
 import React from 'react';
 import { renderHook, act } from '@testing-library/react';
+import { Provider } from 'react-redux';
+import { configureStore } from '@reduxjs/toolkit';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import syncingViewsReducer, { syncEnded } from '@/app/syncingViewsSlice.ts';
 import { useSyncView } from './useSyncView.ts';
 import { viewKeys } from '@/features/views/api/viewQueries.ts';
 
@@ -37,10 +40,13 @@ const makeWrapper = () => {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
+  const store = configureStore({ reducer: { syncingViews: syncingViewsReducer } });
   const wrapper = ({ children }: { children: React.ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    <Provider store={store}>
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    </Provider>
   );
-  return { wrapper, queryClient };
+  return { wrapper, queryClient, store };
 };
 
 describe('useSyncView', () => {
@@ -212,7 +218,7 @@ describe('useSyncView', () => {
     });
 
     expect(mockShowInfo.mock.calls).toEqual([
-      ['This sync is taking longer than usual. Hang on a little longer.'],
+      ['Ladder is taking longer than usual to sync. Hang on a little longer.'],
       ['Ladder synced'],
     ]);
   });
@@ -229,7 +235,7 @@ describe('useSyncView', () => {
     });
 
     expect(mockShowInfo).toHaveBeenLastCalledWith(
-      'This ladder is taking longer than expected. Check it in a few minutes.',
+      'Ladder is taking longer than expected. Check it in a few minutes.',
     );
     expect(mockShowError).not.toHaveBeenCalled();
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: viewKeys.data(VIEW_ID) });
@@ -288,7 +294,7 @@ describe('useSyncView', () => {
     });
 
     expect(result.current.statusMessage).toBe('Sync failed');
-    expect(mockShowError).toHaveBeenCalledWith('Ladder sync failed');
+    expect(mockShowError).toHaveBeenCalledWith('Ladder failed to sync');
     expect(mockShowInfo).not.toHaveBeenCalled();
   });
 
@@ -305,15 +311,67 @@ describe('useSyncView', () => {
     expect(result.current.isRunning).toBe(false);
   });
 
-  it('silently ignores AbortError', async () => {
-    mockCreateSyncTask.mockRejectedValue(new DOMException('Aborted', 'AbortError'));
-    const { wrapper } = makeWrapper();
+  // ---------------------------------------------------------------------------
+  // Leaving the ladder while it syncs
+  // ---------------------------------------------------------------------------
 
-    const { result } = renderHook(() => useSyncView(VIEW_ID), { wrapper });
-    await act(async () => {
-      result.current.triggerSync();
+  describe('leaving the ladder while it syncs', () => {
+    const syncAndLeave = async () => {
+      let endTask!: (task: ReturnType<typeof makeTask>) => void;
+      mockCreateSyncTask.mockResolvedValue({ id: 'task-1' });
+      mockPollSyncTask.mockReturnValue(new Promise((r) => (endTask = r)));
+      const setup = makeWrapper();
+      setup.queryClient.setQueryData(viewKeys.data(VIEW_ID), { viewName: 'TSALAB', data: [] });
+
+      const { result, unmount } = renderHook(() => useSyncView(VIEW_ID), setup);
+      await act(async () => {
+        result.current.triggerSync();
+      });
+      unmount();
+      return { ...setup, endTask };
+    };
+
+    it('is still syncing when the user comes back, and counts down once it ends', async () => {
+      const { wrapper, endTask } = await syncAndLeave();
+
+      const { result } = renderHook(() => useSyncView(VIEW_ID), { wrapper });
+      expect(result.current.isRunning).toBe(true);
+      expect(result.current.isDisabled).toBe(true);
+
+      const retryAfter = new Date(Date.now() + 60_000).toISOString();
+      await act(async () => endTask(makeTask('SUCCESSFUL', { retryAfter })));
+
+      expect(result.current.isRunning).toBe(false);
+      expect(result.current.countdownLabel).toMatch(/\d/);
     });
 
-    expect(result.current.statusMessage).toBeNull();
+    it('refreshes the ladder and names it, wherever the user is', async () => {
+      const { queryClient, endTask } = await syncAndLeave();
+
+      await act(async () => endTask(makeTask('SUCCESSFUL')));
+
+      expect(queryClient.getQueryState(viewKeys.data(VIEW_ID))?.isInvalidated).toBe(true);
+      expect(mockShowInfo).toHaveBeenCalledWith('TSALAB synced');
+    });
+
+    it('does not mark another ladder as syncing', async () => {
+      const { wrapper } = await syncAndLeave();
+
+      const { result } = renderHook(() => useSyncView('otherOne'), { wrapper });
+
+      expect(result.current.isRunning).toBe(false);
+    });
+
+    it('says nothing of a ladder deleted in the meantime', async () => {
+      const { store, endTask } = await syncAndLeave();
+
+      act(() => {
+        store.dispatch(syncEnded(VIEW_ID));
+      });
+      await act(async () => endTask(makeTask('ERROR')));
+
+      expect(mockShowInfo).not.toHaveBeenCalled();
+      expect(mockShowError).not.toHaveBeenCalled();
+    });
   });
 });

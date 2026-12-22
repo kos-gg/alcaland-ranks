@@ -1,5 +1,9 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
+import { useStore } from 'react-redux';
 import { useQueryClient } from '@tanstack/react-query';
+import { useAppDispatch, useAppSelector } from '@/app/hooks.ts';
+import type { RootState } from '@/app/store';
+import { selectIsSyncing, syncEnded, syncStarted } from '@/app/syncingViewsSlice.ts';
 import { createSyncTask, pollSyncTask } from '@/features/views/api/taskApi';
 import { ViewDataResponse } from '@/features/views/api/view-types.ts';
 import { viewKeys } from '@/features/views/api/viewQueries.ts';
@@ -17,14 +21,6 @@ function formatCountdown(seconds: number): string {
 
 const cooldownKey = (viewId: string) => `alcaland:cooldown:${viewId}`;
 
-function readStoredCooldown(viewId: string | undefined): Date | null {
-  if (!viewId) return null;
-  const stored = localStorage.getItem(cooldownKey(viewId));
-  if (!stored) return null;
-  const date = new Date(stored);
-  return date > new Date() ? date : null;
-}
-
 export interface SyncViewResult {
   isRunning: boolean;
   isDisabled: boolean;
@@ -33,21 +29,21 @@ export interface SyncViewResult {
   triggerSync: () => void;
 }
 
+/**
+ * Syncs a ladder on demand. It goes on when the user leaves the ladder: it is still syncing when
+ * they return, and they are told how it went wherever they are.
+ */
 export function useSyncView(viewId: string | undefined): SyncViewResult {
   const queryClient = useQueryClient();
   const { showError, showInfo } = useToast();
-  const abortRef = useRef<AbortController | null>(null);
-
-  const [isRunning, setIsRunning] = useState(false);
-  const [retryAfter, setRetryAfter] = useState<Date | null>(() => readStoredCooldown(viewId));
+  const dispatch = useAppDispatch();
+  const store = useStore<RootState>();
+  const isRunning = useAppSelector(selectIsSyncing(viewId ?? ''));
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
-  useEffect(
-    () => () => {
-      abortRef.current?.abort();
-    },
-    [],
-  );
+  const retryAfter = viewId ? localStorage.getItem(cooldownKey(viewId)) : null;
+  const msLeft = retryAfter ? Date.parse(retryAfter) - Date.now() : 0;
+  const secondsLeft = msLeft > 0 ? Math.ceil(msLeft / 1000) : null;
 
   const setTick = useState(0)[1];
   useEffect(() => {
@@ -56,70 +52,60 @@ export function useSyncView(viewId: string | undefined): SyncViewResult {
     return () => clearInterval(id);
   }, [retryAfter, setTick]);
 
-  const secondsLeft =
-    retryAfter === null ? null : Math.max(0, Math.ceil((retryAfter.getTime() - Date.now()) / 1000));
-
+  const isCooldownOver = retryAfter !== null && secondsLeft === null;
   useEffect(() => {
-    if (secondsLeft !== 0) return;
-    setRetryAfter(null);
+    if (!viewId || !isCooldownOver) return;
+    localStorage.removeItem(cooldownKey(viewId));
     setStatusMessage(null);
-    if (viewId) localStorage.removeItem(cooldownKey(viewId));
-  }, [secondsLeft, viewId]);
-
-  const waitForTask = async (id: string, taskId: string, signal: AbortSignal) => {
-    const task = await pollSyncTask(taskId, SLOW_AFTER_MS, signal);
-    if (task) return task;
-    showInfo('This sync is taking longer than usual. Hang on a little longer.');
-    const ladder = queryClient.getQueryData<ViewDataResponse<unknown>>(viewKeys.data(id));
-    const limitMs = ladderLimitMs(ladder?.extraArguments?.isGuild ?? false, ladder?.data?.length);
-    return pollSyncTask(taskId, limitMs - SLOW_AFTER_MS, signal);
-  };
+  }, [isCooldownOver, viewId]);
 
   const triggerSync = async () => {
     if (!viewId || isRunning || secondsLeft !== null) return;
 
-    const controller = new AbortController();
-    abortRef.current = controller;
+    const ladder = queryClient.getQueryData<ViewDataResponse<unknown>>(viewKeys.data(viewId));
+    const name = ladder?.viewName || 'Ladder';
+    // Deleting the ladder drops it from the store: there is nothing left to tell.
+    const isStillSyncing = () => selectIsSyncing(viewId)(store.getState());
 
-    setIsRunning(true);
+    const waitForTask = async (taskId: string) => {
+      const task = await pollSyncTask(taskId, SLOW_AFTER_MS);
+      if (task || !isStillSyncing()) return task;
+      showInfo(`${name} is taking longer than usual to sync. Hang on a little longer.`);
+      const limitMs = ladderLimitMs(ladder?.extraArguments?.isGuild ?? false, ladder?.data?.length);
+      return pollSyncTask(taskId, limitMs - SLOW_AFTER_MS);
+    };
+
+    dispatch(syncStarted(viewId));
     setStatusMessage(null);
 
     try {
       const { id: taskId } = await createSyncTask(viewId);
-      const task = await waitForTask(viewId, taskId, controller.signal);
+      const task = await waitForTask(taskId);
+      if (!isStillSyncing()) return;
       if (!task) {
         queryClient.invalidateQueries({ queryKey: viewKeys.data(viewId) });
-        showInfo('This ladder is taking longer than expected. Check it in a few minutes.');
+        showInfo(`${name} is taking longer than expected. Check it in a few minutes.`);
         return;
       }
-      const { status, retryAfter: retryAfterStr } = task.taskStatus;
+      const { status, retryAfter: nextSync } = task.taskStatus;
+      if (nextSync) localStorage.setItem(cooldownKey(viewId), nextSync);
 
       if (status === 'SUCCESSFUL') {
         queryClient.invalidateQueries({ queryKey: viewKeys.data(viewId) });
-        showInfo('Ladder synced');
-
-        if (retryAfterStr) {
-          const date = new Date(retryAfterStr);
-          setRetryAfter(date);
-          localStorage.setItem(cooldownKey(viewId), date.toISOString());
-        } else {
-          setStatusMessage('Synced successfully');
-        }
-      } else if (retryAfterStr) {
-        const date = new Date(retryAfterStr);
-        setRetryAfter(date);
-        localStorage.setItem(cooldownKey(viewId), date.toISOString());
+        showInfo(`${name} synced`);
+        if (!nextSync) setStatusMessage('Synced successfully');
+      } else if (nextSync) {
         setStatusMessage('Synced too recently');
       } else {
         setStatusMessage('Sync failed');
-        showError('Ladder sync failed');
+        showError(`${name} failed to sync`);
       }
-    } catch (err) {
-      if (err instanceof DOMException && err.name === 'AbortError') return;
+    } catch {
+      if (!isStillSyncing()) return;
       setStatusMessage('Sync failed — please try again');
-      showError('Ladder sync failed, please try again');
+      showError(`${name} failed to sync, please try again`);
     } finally {
-      if (!controller.signal.aborted) setIsRunning(false);
+      dispatch(syncEnded(viewId));
     }
   };
 

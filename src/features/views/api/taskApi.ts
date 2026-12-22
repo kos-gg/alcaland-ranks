@@ -22,20 +22,15 @@ export async function createSyncTask(viewId: string): Promise<{ id: string }> {
   });
 }
 
-export async function getTask(taskId: string, signal?: AbortSignal): Promise<TaskResponse> {
-  return serviceGet<TaskResponse>(`/tasks/${taskId}`, signal);
+export async function getTask(taskId: string): Promise<TaskResponse> {
+  return serviceGet<TaskResponse>(`/tasks/${taskId}`);
 }
 
 /** The task once it ends, or null when it is still running after `limitMs`. */
-export const pollSyncTask = (
-  taskId: string,
-  limitMs: number,
-  signal?: AbortSignal,
-): Promise<TaskResponse | null> =>
+export const pollSyncTask = (taskId: string, limitMs: number): Promise<TaskResponse | null> =>
   poll(
-    (sig) => getTask(taskId, sig),
+    () => getTask(taskId),
     (task) => task.taskStatus.status !== 'PENDING',
     POLL_INTERVAL_MS,
     Math.ceil(limitMs / POLL_INTERVAL_MS),
-    signal,
   );
