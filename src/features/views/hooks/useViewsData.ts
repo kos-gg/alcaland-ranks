@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useAppDispatch, useAppSelector } from '@/app/hooks.ts';
+import { creationEnded, creationStarted, selectCreatingViews } from '@/app/creatingViewsSlice.ts';
 import { useToast } from '@/shared/components/toaster/toast.ts';
 import { userRequest } from '@/shared/api/httpClient.ts';
 import { isShared, View } from '@/features/views/model/view.ts';
 import { Pagination } from '@/features/views/components/shared/pager.tsx';
-import { GameSlug } from '@/shared/game/game.ts';
+import { GameSlug, gameSlugOf } from '@/shared/game/game.ts';
 import {
   viewKeys,
   fetchOwnViews,
@@ -13,11 +15,6 @@ import {
   ViewsPage,
   VIEWS_PAGE_SIZE,
 } from '@/features/views/api/viewQueries.ts';
-
-const GUILD_POLL_INTERVAL_MS = 5000;
-const GUILD_MAX_POLL_ATTEMPTS = 12;
-const BACKGROUND_POLL_INTERVAL_MS = 15000;
-const BACKGROUND_MAX_POLL_ATTEMPTS = 20;
 
 function usePagedViews(
   keyForPage: (page: number) => readonly unknown[],
@@ -73,21 +70,10 @@ function usePagedViews(
 
 export function useViewsData(isAuthenticated: boolean, game: GameSlug) {
   const queryClient = useQueryClient();
-  const { showError, showInfo } = useToast();
-  const [pendingViews, setPendingViews] = useState<View[]>([]);
-  const [incompleteViewIds, setIncompleteViewIds] = useState<Set<string>>(new Set());
+  const { showError } = useToast();
+  const dispatch = useAppDispatch();
+  const creatingViews = useAppSelector(selectCreatingViews);
   const [deletingViewId, setDeletingViewId] = useState<string | null>(null);
-  const [createError, setCreateError] = useState<string | null>(null);
-  const [wasAuthenticated, setWasAuthenticated] = useState(isAuthenticated);
-
-  if (wasAuthenticated !== isAuthenticated) {
-    setWasAuthenticated(isAuthenticated);
-    if (!isAuthenticated) {
-      setPendingViews([]);
-      setIncompleteViewIds(new Set());
-      setCreateError(null);
-    }
-  }
 
   const sessionAbortController = useRef(new AbortController());
   useEffect(() => {
@@ -108,76 +94,20 @@ export function useViewsData(isAuthenticated: boolean, game: GameSlug) {
 
   const ownViews = useMemo(() => {
     const serverIds = new Set(serverOwnViews.map((v) => v.simpleView.id));
-    const stillPending = pendingViews.filter((v) => !serverIds.has(v.simpleView.id));
-    const all = [...serverOwnViews, ...stillPending].map((v) =>
-      incompleteViewIds.has(v.simpleView.id) ? { ...v, status: 'incomplete' as const } : v,
+    const creating = creatingViews.filter((v) => gameSlugOf(v.simpleView.game) === game);
+    const incompleteIds = new Set(
+      creating.filter((v) => v.status === 'incomplete').map((v) => v.simpleView.id),
+    );
+    const notListed = creating.filter((v) => !serverIds.has(v.simpleView.id));
+    const all = [...serverOwnViews, ...notListed].map((v) =>
+      incompleteIds.has(v.simpleView.id) ? { ...v, status: 'incomplete' as const } : v,
     );
     return deletingViewId
       ? all.map((v) =>
           v.simpleView.id === deletingViewId ? { ...v, status: 'deleting' as const } : v,
         )
       : all;
-  }, [serverOwnViews, pendingViews, deletingViewId, incompleteViewIds]);
-
-  const removeIncomplete = (viewId: string) =>
-    setIncompleteViewIds((prev) => {
-      const next = new Set(prev);
-      next.delete(viewId);
-      return next;
-    });
-
-  const keepSyncingInBackground = (view: View) => {
-    const { id: viewId, name } = view.simpleView;
-    const { signal } = sessionAbortController.current;
-    setIncompleteViewIds((prev) => new Set(prev).add(viewId));
-
-    pollOperation(view.operationId!, {
-      intervalMs: BACKGROUND_POLL_INTERVAL_MS,
-      maxAttempts: BACKGROUND_MAX_POLL_ATTEMPTS,
-      signal,
-    })
-      .then((result) => {
-        if (result.timedOut || signal.aborted) return;
-        removeIncomplete(viewId);
-        queryClient.invalidateQueries({ queryKey: viewKeys.ownList() });
-        if (result.status === 'COMPLETED') showInfo(`${name} is ready`);
-        else showError(`${name} failed to sync`);
-      })
-      .catch(() => {});
-  };
-
-  const createView = (pendingView: View) => {
-    setPendingViews((prev) => [...prev, pendingView]);
-
-    const removePending = () =>
-      setPendingViews((prev) => prev.filter((v) => v.operationId !== pendingView.operationId));
-    const isGuild = pendingView.simpleView.extraArguments?.isGuild ?? false;
-    const { signal } = sessionAbortController.current;
-    const operation = isGuild
-      ? pollOperation(pendingView.operationId!, {
-          intervalMs: GUILD_POLL_INTERVAL_MS,
-          maxAttempts: GUILD_MAX_POLL_ATTEMPTS,
-          signal,
-        })
-      : pollOperation(pendingView.operationId!, { signal });
-
-    operation
-      .then((result) => {
-        if (signal.aborted) return;
-        queryClient.invalidateQueries({ queryKey: viewKeys.ownList() });
-        if (result.status === 'COMPLETED') return;
-        if (isGuild && result.timedOut) {
-          keepSyncingInBackground(pendingView);
-          return;
-        }
-        removePending();
-        setCreateError('Failed to create ladder. Please try again.');
-      })
-      .catch(() => {
-        removePending();
-        queryClient.invalidateQueries({ queryKey: viewKeys.ownList() });
-      });
-  };
+  }, [serverOwnViews, creatingViews, deletingViewId, game]);
 
   /** Deletes a ladder. One with other owners, or a guild's, only takes the user out. */
   const deleteView = async (viewId: string) => {
@@ -189,6 +119,7 @@ export function useViewsData(isAuthenticated: boolean, game: GameSlug) {
       const { id: operationId } = await userRequest<{ id: string }>('DELETE', `/views/${viewId}`);
       await pollOperation(operationId, { signal });
       forgetView(queryClient, viewId);
+      dispatch(creationEnded(viewId));
     } catch {
       if (!signal.aborted)
         showError(`Failed to ${onlyLeaves ? 'leave' : 'delete'} ladder — please try again`);
@@ -202,10 +133,10 @@ export function useViewsData(isAuthenticated: boolean, game: GameSlug) {
     ownViews,
     isLoadingOwn,
     ownPagination,
-    createView,
+    createView: (view: View) => {
+      dispatch(creationStarted(view));
+    },
     deleteView,
     deletingViewId,
-    createError,
-    clearCreateError: () => setCreateError(null),
   };
 }

@@ -11,13 +11,21 @@ import { LolViewDetail } from '@/games/lol/components/view-detail/lol-view-detai
 import { WowViewDetail } from '@/games/wow/retail/components/view-detail/wow-view-detail.tsx';
 import { LoginPage } from '@/features/auth/LoginPage.tsx';
 import { GameLayout } from '@/shared/game/game-layout.tsx';
+import { CreatingView } from '@/features/views/components/views-page/creating-view.tsx';
+import { useAppSelector } from '@/app/hooks.ts';
+import { selectCreatingViews } from '@/app/creatingViewsSlice.ts';
 import { LegacyViewRedirect } from './legacy-view-redirect.tsx';
 import './App.css';
 
 export function App() {
+  const creatingViews = useAppSelector(selectCreatingViews);
+
   return (
     <div className="app-layout">
       <Spinner />
+      {creatingViews.map((view) => (
+        <CreatingView key={view.operationId} view={view} />
+      ))}
       <main className="app-main">
         <Routes>
           <Route path="/" element={<Navigate to="/wow" replace />} />

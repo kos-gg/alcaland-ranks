@@ -35,6 +35,7 @@ vi.mock('@/shared/api/httpClient.ts', () => ({
 }));
 
 vi.mock('@/app/hooks.ts', () => ({
+  useAppDispatch: () => vi.fn(),
   useAppSelector: (selector: (state: unknown) => unknown) => selector({ auth }),
 }));
 

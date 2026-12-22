@@ -56,37 +56,6 @@
   color: var(--gold);
 }
 
-.create-error-banner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.75rem 1rem;
-  margin-bottom: 0.875rem;
-  background: var(--danger-soft);
-  border: 1px solid var(--danger-edge);
-  border-radius: var(--rad-md);
-  color: var(--danger-ink);
-  font-size: 0.875rem;
-}
-
-.create-error-dismiss {
-  background: transparent;
-  border: none;
-  color: var(--danger);
-  cursor: pointer;
-  padding: 0.125rem;
-  display: flex;
-  align-items: center;
-  flex-shrink: 0;
-  opacity: 0.75;
-  transition: opacity var(--motion-fast);
-}
-
-.create-error-dismiss:hover {
-  opacity: 1;
-}
-
 @media (max-width: 640px) {
   .masthead {
     flex-wrap: nowrap;

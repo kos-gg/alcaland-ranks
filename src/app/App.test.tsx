@@ -1,6 +1,8 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
+import { Provider } from 'react-redux';
+import { store } from './store.ts';
 import App from './App';
 
 vi.mock('@/games/wow/retail/components/landing/wow-landing.tsx', () => ({
@@ -35,9 +37,11 @@ const VIEW_ID = 'aB3xK9pQ';
 
 const renderAt = (path: string) =>
   render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>,
+    <Provider store={store}>
+      <MemoryRouter initialEntries={[path]}>
+        <App />
+      </MemoryRouter>
+    </Provider>,
   );
 
 describe('App routing', () => {

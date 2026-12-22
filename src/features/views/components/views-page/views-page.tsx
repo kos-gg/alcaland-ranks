@@ -4,7 +4,6 @@ import { useQueryClient } from '@tanstack/react-query';
 import { fetchCurrentOwners, viewKeys } from '@/features/views/api/viewQueries.ts';
 import { whenLeaving } from '@/features/views/model/leaving.ts';
 import { viewPath } from '@/features/views/model/view-path.ts';
-import { X } from 'lucide-react';
 import { useAppSelector } from '@/app/hooks.ts';
 import { selectIsAuthenticated, selectUsername } from '@/app/authSlice.ts';
 import { useViewsData } from '@/features/views/hooks/useViewsData.ts';
@@ -72,8 +71,6 @@ export function ViewsPage({
     createView,
     deleteView,
     deletingViewId,
-    createError,
-    clearCreateError,
   } = useViewsData(isAuthenticated, game);
 
   const {
@@ -160,19 +157,6 @@ export function ViewsPage({
             </div>
           </div>
         </header>
-
-        {createError && (
-          <div className="create-error-banner" role="alert">
-            <span>{createError}</span>
-            <button
-              className="create-error-dismiss"
-              onClick={clearCreateError}
-              aria-label="Dismiss"
-            >
-              <X size={16} />
-            </button>
-          </div>
-        )}
 
         {!isLoadingViews && views.length === 0 ? (
           <EmptyState onCreate={handleCreateClick} />

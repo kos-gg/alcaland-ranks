@@ -2,8 +2,15 @@ import React from 'react';
 import { renderHook, act, waitFor, screen } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { Provider } from 'react-redux';
+import { configureStore } from '@reduxjs/toolkit';
+import authReducer, { clearTokens } from '@/app/authSlice.ts';
+import creatingViewsReducer, { selectCreatingViews } from '@/app/creatingViewsSlice.ts';
+import { useAppSelector } from '@/app/hooks.ts';
+import { CreatingView } from '@/features/views/components/views-page/creating-view.tsx';
 import { ToastProvider } from '@/shared/components/toaster/ToastProvider.tsx';
 import { useViewsData } from './useViewsData.ts';
+import { GameSlug } from '@/shared/game/game.ts';
 import { viewKeys } from '@/features/views/api/viewQueries.ts';
 import { View } from '@/features/views/model/view.ts';
 import { SimpleView } from '@/features/views/api/view-types.ts';
@@ -49,7 +56,16 @@ const makeView = (id: string, name: string, status: View['status'] = 'synced'): 
   status,
 });
 
+/** What App does with the ladders being created, whatever page is open. */
+const CreatingViews = () =>
+  useAppSelector(selectCreatingViews).map((view) => (
+    <CreatingView key={view.operationId} view={view} />
+  ));
+
 const makeWrapper = () => {
+  const store = configureStore({
+    reducer: { auth: authReducer, creatingViews: creatingViewsReducer },
+  });
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: { retry: false, staleTime: Infinity, gcTime: Infinity },
@@ -57,12 +73,17 @@ const makeWrapper = () => {
   });
 
   const wrapper = ({ children }: { children: React.ReactNode }) => (
-    <QueryClientProvider client={queryClient}>
-      <ToastProvider>{children}</ToastProvider>
-    </QueryClientProvider>
+    <Provider store={store}>
+      <QueryClientProvider client={queryClient}>
+        <ToastProvider>
+          <CreatingViews />
+          {children}
+        </ToastProvider>
+      </QueryClientProvider>
+    </Provider>
   );
 
-  return { wrapper, queryClient };
+  return { wrapper, queryClient, store };
 };
 
 // ---------------------------------------------------------------------------
@@ -85,39 +106,39 @@ describe('useViewsData', () => {
     };
 
     const renderSignedIn = async () => {
-      const { wrapper } = makeWrapper();
+      const { wrapper, store } = makeWrapper();
       const hook = renderHook(({ isAuthenticated }) => useViewsData(isAuthenticated, 'wow'), {
         wrapper,
         initialProps: { isAuthenticated: true },
       });
       await waitFor(() => expect(hook.result.current.isLoadingOwn).toBe(false));
-      return hook;
+      return { ...hook, store };
     };
 
     it('stops polling a ladder being created, without reporting anything', async () => {
       mockPollOperation.mockImplementation(pollUntilAborted);
-      const { result, rerender } = await renderSignedIn();
+      const { result, store } = await renderSignedIn();
       act(() => result.current.createView(makeView('op-123', 'Pending View', 'pending')));
       const signal = mockPollOperation.mock.calls[0][1].signal as AbortSignal;
 
-      await act(async () => rerender({ isAuthenticated: false }));
+      await act(async () => store.dispatch(clearTokens()));
 
       expect(signal.aborted).toBe(true);
-      expect(result.current.createError).toBeNull();
+      expect(screen.queryByText(/Pending View/)).not.toBeInTheDocument();
     });
 
     it('stops the background sync of a guild ladder, without a toast', async () => {
       mockPollOperation
         .mockResolvedValueOnce({ id: 'op-123', status: 'PENDING', timedOut: true })
         .mockImplementation(pollUntilAborted);
-      const { result, rerender } = await renderSignedIn();
+      const { result, store } = await renderSignedIn();
       const guildView = makeView('op-123', 'Guild Ladder', 'pending');
       guildView.simpleView.extraArguments = { type: 'wow', isGuild: true };
       act(() => result.current.createView(guildView));
       await waitFor(() => expect(mockPollOperation).toHaveBeenCalledTimes(2));
       const signal = mockPollOperation.mock.calls[1][1].signal as AbortSignal;
 
-      await act(async () => rerender({ isAuthenticated: false }));
+      await act(async () => store.dispatch(clearTokens()));
 
       expect(signal.aborted).toBe(true);
       expect(screen.queryByText(/Guild Ladder/)).not.toBeInTheDocument();
@@ -166,7 +187,7 @@ describe('useViewsData', () => {
   describe('own views', () => {
     it('drops a ladder still being created when the user signs out, and does not bring it back', async () => {
       mockPollOperation.mockReturnValue(new Promise(() => {}));
-      const { wrapper, queryClient } = makeWrapper();
+      const { wrapper, queryClient, store } = makeWrapper();
       const { result, rerender } = renderHook(
         ({ isAuthenticated }) => useViewsData(isAuthenticated, 'wow'),
         { wrapper, initialProps: { isAuthenticated: true } },
@@ -176,6 +197,9 @@ describe('useViewsData', () => {
       expect(result.current.ownViews).toHaveLength(1);
 
       rerender({ isAuthenticated: false });
+      act(() => {
+        store.dispatch(clearTokens());
+      });
       act(() => queryClient.removeQueries({ queryKey: viewKeys.ownList() }));
       expect(result.current.ownViews).toEqual([]);
 
@@ -277,7 +301,7 @@ describe('useViewsData', () => {
       );
     });
 
-    it('removes the pending view and sets createError when the operation fails', async () => {
+    it('removes the pending view and says so when the operation fails', async () => {
       mockPollOperation.mockResolvedValue({ id: 'op-123', status: 'FAILED' });
       const { wrapper } = makeWrapper();
       const { result } = renderHook(() => useViewsData(true, 'wow'), { wrapper });
@@ -289,7 +313,7 @@ describe('useViewsData', () => {
 
       await waitFor(() => {
         expect(result.current.ownViews.find((v) => v.operationId === 'op-123')).toBeUndefined();
-        expect(result.current.createError).not.toBeNull();
+        expect(screen.getByRole('alert')).toHaveTextContent('Failed to create New View');
       });
     });
 
@@ -305,9 +329,12 @@ describe('useViewsData', () => {
 
       await waitFor(() => {
         expect(result.current.ownViews.find((v) => v.operationId === 'op-123')).toBeUndefined();
-        expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: viewKeys.ownList() });
+        expect(invalidateSpy).toHaveBeenCalledWith({
+          queryKey: viewKeys.ownList(),
+          refetchType: 'all',
+        });
       });
-      expect(result.current.createError).toBeNull();
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
 
     describe('guild ladder', () => {
@@ -348,7 +375,7 @@ describe('useViewsData', () => {
           maxAttempts: 20,
           signal: expect.any(AbortSignal),
         });
-        expect(result.current.createError).toBeNull();
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument();
       });
 
       it('clears the mark and announces the ladder once the background sync completes', async () => {
@@ -360,7 +387,20 @@ describe('useViewsData', () => {
         expect(result.current.ownViews[0].status).toBe('synced');
       });
 
-      it('shows the generic error when the operation fails for another reason', async () => {
+      it('is gone from the list when deleted before its sync completes', async () => {
+        const result = await createTimedOutGuild(new Promise(() => {}));
+        await waitFor(() => expect(result.current.ownViews[0].status).toBe('incomplete'));
+        mockUserRequest.mockImplementation((method: string) =>
+          Promise.resolve(method === 'DELETE' ? { id: 'del-op' } : { records: [] }),
+        );
+        mockPollOperation.mockResolvedValue({ id: 'del-op', status: 'COMPLETED' });
+
+        await act(() => result.current.deleteView('view-1'));
+
+        await waitFor(() => expect(result.current.ownViews).toEqual([]));
+      });
+
+      it('says it could not be created when the operation fails for another reason', async () => {
         mockPollOperation.mockResolvedValue({ id: 'op-123', status: 'FAILED' });
         const { wrapper } = makeWrapper();
         const { result } = renderHook(() => useViewsData(true, 'wow'), { wrapper });
@@ -369,10 +409,25 @@ describe('useViewsData', () => {
 
         act(() => result.current.createView(makeGuildView()));
 
-        await waitFor(() =>
-          expect(result.current.createError).toBe('Failed to create ladder. Please try again.'),
-        );
+        expect(await screen.findByRole('alert')).toHaveTextContent('Failed to create Guild Ladder');
       });
+    });
+
+    it("shows a ladder being created only in its game's list", async () => {
+      mockPollOperation.mockReturnValue(new Promise(() => {}));
+      const { wrapper } = makeWrapper();
+      const { result, rerender } = renderHook(
+        ({ game }: { game: GameSlug }) => useViewsData(true, game),
+        { wrapper, initialProps: { game: 'wow' } as { game: GameSlug } },
+      );
+      const pending = makeView('op-123', 'New View', 'pending');
+      act(() => result.current.createView(pending));
+
+      rerender({ game: 'lol' });
+      expect(result.current.ownViews).toEqual([]);
+
+      rerender({ game: 'wow' });
+      expect(result.current.ownViews).toEqual([pending]);
     });
 
     it('keeps pending views in the list when a server refetch does not yet include them', async () => {

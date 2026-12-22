@@ -16,7 +16,7 @@ test.describe('create view', () => {
     await mockEntitiesExist(page);
   });
 
-  test('shows an error banner when the operation fails', async ({ page }) => {
+  test('says so when the operation fails', async ({ page }) => {
     await page.route(`${API}/views`, (route) => route.fulfill({ json: { id: 'op-fail-123' } }));
     await page.route(`${API}/operations/op-fail-123`, (route) =>
       route.fulfill({ json: { id: 'op-fail-123', status: 'FAILED' } }),
@@ -31,8 +31,7 @@ test.describe('create view', () => {
     await page.getByRole('button', { name: 'Add', exact: true }).click();
     await page.getByRole('button', { name: 'Create', exact: true }).click();
 
-    await expect(page.getByRole('alert')).toBeVisible();
-    await expect(page.getByText('Failed to create ladder. Please try again.')).toBeVisible();
+    await expect(page.getByRole('alert')).toHaveText('Failed to create My New Ladder');
   });
 
   test('New ladder, in the bar of any page, opens the create dialog over the list', async ({
@@ -142,5 +141,64 @@ test.describe('WoW Retail: creating a ladder', () => {
 
     await expect(page.getByText('Synchronizing with server...')).toBeHidden();
     await expect(page.getByTitle('Delete view')).toBeVisible();
+  });
+
+  test('a ladder being created is still in the list after a visit to another game', async ({
+    page,
+  }) => {
+    await seedAuth(page);
+    await mockStaticData(page);
+    await mockOwnViews(page, [], 'wow_forever');
+    const backend = await mockLadderBackend<WowProfile, WowEntity>(page, {
+      game: 'WOW',
+      ladders: [],
+    });
+    backend.operationStatus = 'PENDING';
+    await page.goto('/wow');
+    await page.getByRole('button', { name: 'Track your friends' }).click();
+    await page.getByPlaceholder('e.g., Main Push Team').fill('Push Crew');
+    await page.getByPlaceholder('Name', { exact: true }).fill('Arthas');
+    await pickRealm(page, 'Tarren Mill');
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    await page.getByRole('button', { name: 'Create', exact: true }).click();
+    await expect(page.getByText('Synchronizing with server...')).toBeVisible();
+
+    await page.getByRole('link', { name: 'Forever' }).click();
+    await expect(page.getByRole('region', { name: 'Start your first ladder' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Push Crew' })).toBeHidden();
+    await page.getByRole('link', { name: 'Retail' }).click();
+
+    await expect(page.getByRole('heading', { name: 'Push Crew' })).toBeVisible();
+    await expect(page.getByText('Synchronizing with server...')).toBeVisible();
+
+    backend.operationStatus = 'COMPLETED';
+
+    await expect(page.getByText('Synchronizing with server...')).toBeHidden();
+    await expect(page.getByTitle('Delete view')).toBeVisible();
+  });
+
+  test('a ladder that fails to be created is told from another game', async ({ page }) => {
+    await seedAuth(page);
+    await mockStaticData(page);
+    await mockOwnViews(page, [], 'wow_forever');
+    const backend = await mockLadderBackend<WowProfile, WowEntity>(page, {
+      game: 'WOW',
+      ladders: [],
+    });
+    backend.operationStatus = 'PENDING';
+    await page.goto('/wow');
+    await page.getByRole('button', { name: 'Track your friends' }).click();
+    await page.getByPlaceholder('e.g., Main Push Team').fill('Push Crew');
+    await page.getByPlaceholder('Name', { exact: true }).fill('Arthas');
+    await pickRealm(page, 'Tarren Mill');
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    await page.getByRole('button', { name: 'Create', exact: true }).click();
+    await expect(page.getByText('Synchronizing with server...')).toBeVisible();
+
+    await page.getByRole('link', { name: 'Forever' }).click();
+    await expect(page).toHaveURL('/wow-forever');
+    backend.operationStatus = 'FAILED';
+
+    await expect(page.getByRole('alert')).toHaveText('Failed to create Push Crew');
   });
 });
