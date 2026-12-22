@@ -63,4 +63,17 @@ test.describe('League of Legends: creating a ladder', () => {
       "Faker#KR1, Hide on bush#KR1 couldn't be added to Solo Grinders. Try again from Edit.",
     );
   });
+
+  test('players are added one after another with Enter, without the mouse', async ({ page }) => {
+    await mockLadderBackend<LolPlayer, LolEntity>(page, { game: 'LOL', ladders: [] });
+
+    await page.goto('/lol');
+    await page.getByRole('button', { name: 'Track your friends' }).click();
+    await page.getByLabel('Riot ID').fill('Faker#KR1');
+    await page.keyboard.press('Enter');
+
+    await expect(page.getByTitle('Player found')).toBeVisible();
+    await page.keyboard.type('Caps#EUW');
+    await expect(page.getByLabel('Riot ID').nth(1)).toHaveValue('Caps#EUW');
+  });
 });

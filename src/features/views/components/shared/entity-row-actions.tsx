@@ -30,6 +30,7 @@ export function EntityRowActions({
           onClick={onVerify}
           disabled={!canVerify}
           title="Add"
+          data-add-row
         >
           <Plus size={16} />
         </button>

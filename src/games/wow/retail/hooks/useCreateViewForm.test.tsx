@@ -425,7 +425,10 @@ describe('useCreateViewForm', () => {
     });
 
     it.each([
-      ['TOO_MANY_VIEWS', "You've reached the maximum number of ladders."],
+      [
+        'TOO_MANY_VIEWS',
+        "You've reached the maximum number of ladders for this game. Delete or leave one first.",
+      ],
       ['TOO_MANY_ENTITIES', 'This ladder has more characters than allowed.'],
     ])('shows the limit message when the POST fails with %s', async (code, message) => {
       mockUserRequest.mockRejectedValue(new ApiError(400, 'Bad Request', code));

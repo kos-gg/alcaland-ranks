@@ -62,4 +62,22 @@ test.describe('WoW Forever: creating a ladder', () => {
       "Daxan Windfury couldn't be added to Fresh Start. Try again from Edit.",
     );
   });
+
+  test('characters are added one after another with Enter, without the mouse', async ({ page }) => {
+    await seedAuth(page);
+    await mockLadderBackend<ForeverCharacter, ForeverEntity>(page, {
+      game: 'WOW_FOREVER',
+      ladders: [],
+    });
+
+    await page.goto('/wow-forever');
+    await page.getByRole('button', { name: 'Track your friends' }).click();
+    await page.getByLabel('Name', { exact: true }).fill('Daxan');
+    await page.getByLabel('Surname').fill('Windfury');
+    await page.keyboard.press('Enter');
+
+    await expect(page.getByTitle('Character found')).toBeVisible();
+    await page.keyboard.type('Mira');
+    await expect(page.getByLabel('Name', { exact: true }).nth(1)).toHaveValue('Mira');
+  });
 });

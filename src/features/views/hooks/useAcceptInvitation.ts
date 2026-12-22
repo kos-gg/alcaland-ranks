@@ -2,7 +2,8 @@ import { useMutation } from '@tanstack/react-query';
 import { hasErrorCode } from '@/shared/api/ApiError.ts';
 import { useToast } from '@/shared/components/toaster/toast.ts';
 import { acceptLadderInvitation } from '@/features/views/api/viewApi.ts';
-import { TOO_MANY_LADDERS_MESSAGE, useBecomeOwner } from './useBecomeOwner.ts';
+import { TOO_MANY_LADDERS_MESSAGE } from '@/features/views/utils.ts';
+import { useBecomeOwner } from './useBecomeOwner.ts';
 
 /**
  * Makes the user one more owner of the ladder they were invited to. An invitation works once, so
