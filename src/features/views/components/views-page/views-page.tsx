@@ -70,7 +70,7 @@ export function ViewsPage({
     ownPagination: pagination,
     createView,
     deleteView,
-    deletingViewId,
+    isDeleting,
   } = useViewsData(isAuthenticated, game);
 
   const {
@@ -165,7 +165,7 @@ export function ViewsPage({
             views={views}
             copy={copy}
             tagOf={tagOf}
-            deletingViewId={deletingViewId}
+            isDeletingAny={isDeleting}
             onViewClick={handleViewClick}
             onDeleteView={handleDeleteView}
             onUnfollow={unfollow}

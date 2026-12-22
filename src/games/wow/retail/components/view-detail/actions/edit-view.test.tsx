@@ -174,6 +174,18 @@ describe('EditView', () => {
     await addCharacter('arthas', 'zuljin');
 
     expect(screen.getByText('arthas is already in this ladder.')).toBeInTheDocument();
+    expect(screen.queryByTitle('Character found')).not.toBeInTheDocument();
+    expect(mockCheckEntitiesExist).not.toHaveBeenCalled();
     expect(saveButton()).toBeDisabled();
+  });
+
+  it('adds back a character taken out in the same edit', async () => {
+    renderEdit([makeProfile(1, 'Arthas'), makeProfile(2, 'Jaina')]);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Remove Arthas' }));
+    await addCharacter('Arthas');
+
+    expect(await screen.findByTitle('Character found')).toBeInTheDocument();
+    expect(saveButton()).toBeEnabled();
   });
 });

@@ -23,7 +23,7 @@ export interface LadderListCopy {
 interface ViewsListProps {
   views: View[];
   copy: LadderListCopy;
-  deletingViewId: string | null;
+  isDeletingAny: boolean;
   onViewClick: (viewId: string) => void;
   onDeleteView: (viewId: string) => void;
   onUnfollow: (viewId: string) => void;
@@ -35,7 +35,7 @@ interface ViewsListProps {
 export function ViewsList({
   views,
   copy,
-  deletingViewId,
+  isDeletingAny,
   onViewClick,
   onDeleteView,
   onUnfollow,
@@ -138,13 +138,13 @@ export function ViewsList({
                 <button
                   className="view-row-delete-btn"
                   title={
-                    pendingViews || !!deletingViewId
+                    pendingViews || isDeletingAny
                       ? `Cannot ${onlyLeaves ? 'leave' : 'delete'} while syncing`
                       : onlyLeaves
                         ? 'Leave ladder'
                         : 'Delete view'
                   }
-                  disabled={pendingViews || !!deletingViewId}
+                  disabled={pendingViews || isDeletingAny}
                   onClick={() => onDeleteView(view.simpleView.id)}
                 >
                   {onlyLeaves ? (

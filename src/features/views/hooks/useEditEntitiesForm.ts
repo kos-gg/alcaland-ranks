@@ -9,8 +9,7 @@ export interface EditEntitiesOptions<E, F extends object> {
   key: (entity: E) => string;
   /** The entity an added row stands for. */
   toEntity: (fields: F) => E;
-  /** How the messages name an entity, and a row as the user typed it. */
-  formatEntity: (entity: E) => string;
+  /** How the messages name a row, as the user typed it. */
   formatRow: (fields: F) => string;
   notFoundHint: string;
 }
@@ -23,7 +22,7 @@ export function useEditEntitiesForm<E, F extends object>(
   members: E[],
   onSave: (entities: E[]) => Promise<string | null>,
   onClose: () => void,
-  { entityRows, key, toEntity, formatEntity, formatRow, notFoundHint }: EditEntitiesOptions<E, F>,
+  { entityRows, key, toEntity, formatRow, notFoundHint }: EditEntitiesOptions<E, F>,
 ) {
   const [removed, setRemoved] = useState<Set<string>>(new Set());
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -34,13 +33,9 @@ export function useEditEntitiesForm<E, F extends object>(
   const remainingKeys = new Set(remaining.map(key));
 
   const added = addedRows.map(toEntity);
-  const alreadyInLadder = added.find((e) => remainingKeys.has(key(e)));
 
   const errorMessage =
-    formatDuplicateMessage(
-      (duplicate && formatRow(duplicate)) ??
-        (alreadyInLadder ? formatEntity(alreadyInLadder) : null),
-    ) ??
+    formatDuplicateMessage(duplicate && formatRow(duplicate)) ??
     formatNotFoundMessage(notFoundRows.map(formatRow), notFoundHint) ??
     submitError;
 
@@ -48,8 +43,10 @@ export function useEditEntitiesForm<E, F extends object>(
     !isSubmitting &&
     (removed.size > 0 || added.length > 0) &&
     !hasUnfinishedRows &&
-    notFoundRows.length === 0 &&
-    !alreadyInLadder;
+    notFoundRows.length === 0;
+
+  const verifyRow = (id: string) =>
+    entityRows.verifyRow(id, (fields) => remainingKeys.has(key(toEntity(fields))));
 
   const removeMember = (member: E) => setRemoved((prev) => new Set(prev).add(key(member)));
 
@@ -74,7 +71,7 @@ export function useEditEntitiesForm<E, F extends object>(
     handleSubmit,
     rows: entityRows.rows,
     updateRow: entityRows.updateRow,
-    verifyRow: entityRows.verifyRow,
+    verifyRow,
     removeRow: entityRows.removeRow,
   };
 }

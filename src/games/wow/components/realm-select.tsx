@@ -11,14 +11,21 @@ interface RealmSelectProps {
   onRealmChange: (realm: string) => void;
 }
 
+/** Only its letters and digits, without accents: nobody types the apostrophe of Zul'jin. */
+const fold = (text: string) =>
+  text
+    .normalize('NFD')
+    .replace(/[^\p{L}\p{N}]/gu, '')
+    .toLowerCase();
+
 function matchRealms(realms: RealmOption[], query: string): RealmOption[] {
-  const q = query.trim().toLowerCase();
+  const q = fold(query);
   if (!q) return realms;
 
   const prefix: RealmOption[] = [];
   const contains: RealmOption[] = [];
   for (const realm of realms) {
-    const label = realm.label.toLowerCase();
+    const label = fold(realm.label);
     if (label.startsWith(q)) prefix.push(realm);
     else if (label.includes(q)) contains.push(realm);
   }

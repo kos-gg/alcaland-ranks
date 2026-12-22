@@ -33,6 +33,30 @@ test.describe('WoW Retail: syncing a ladder', () => {
     await expect(page.getByRole('button', { name: /^Next sync in/ })).toBeDisabled();
   });
 
+  test('a sync goes on when the user leaves the ladder, and it is up to date when they return', async ({
+    page,
+  }) => {
+    await seedAuth(page);
+    await mockStaticData(page);
+    const backend = await mockLadderBackend<WowProfile, WowEntity>(page, {
+      game: 'WOW',
+      members: [{ ...mockCharacter, score: 3000 }],
+    });
+    backend.membersAfterSync = [{ ...mockCharacter, score: 3100 }];
+
+    await page.goto(`/wow/${VALID_VIEW_ID}`);
+    await page.getByRole('button', { name: 'Sync' }).click();
+    await page.getByRole('link', { name: 'Back' }).click();
+    await page.getByRole('button', { name: /My Ladder/ }).click();
+    await expect(page.getByRole('button', { name: 'Syncing...' })).toBeDisabled();
+
+    await page.getByRole('link', { name: 'Back' }).click();
+    await expect(page.getByText('My Ladder synced')).toBeVisible({ timeout: 10_000 });
+    await page.getByRole('button', { name: /My Ladder/ }).click();
+    await expect(page.getByRole('button').filter({ hasText: 'Arthas' })).toContainText('3,100');
+    await expect(page.getByRole('button', { name: /^Next sync in/ })).toBeDisabled();
+  });
+
   test('a sync that takes too long asks for patience, and is never called failed', async ({
     page,
   }) => {
@@ -53,10 +77,10 @@ test.describe('WoW Retail: syncing a ladder', () => {
     await page.goto(`/wow/${VALID_VIEW_ID}`);
     await page.getByRole('button', { name: 'Sync' }).click();
 
-    await passTimeUntilTold('This sync is taking longer than usual. Hang on a little longer.');
+    await passTimeUntilTold('My Ladder is taking longer than usual to sync. Hang on a little longer.');
     await expect(page.getByRole('button', { name: 'Syncing...' })).toBeDisabled();
     await passTimeUntilTold(
-      'This ladder is taking longer than expected. Check it in a few minutes.',
+      'My Ladder is taking longer than expected. Check it in a few minutes.',
     );
     await expect(page.getByRole('button', { name: 'Sync' })).toBeEnabled();
     await expect(page.getByText(/failed/)).toBeHidden();

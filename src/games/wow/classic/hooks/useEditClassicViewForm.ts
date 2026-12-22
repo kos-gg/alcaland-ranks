@@ -20,7 +20,6 @@ export function useEditClassicViewForm(
     entityRows,
     key: characterKey,
     toEntity: toCharacterRef,
-    formatEntity: formatCharacterName,
     formatRow: formatCharacterName,
     notFoundHint: NOT_FOUND_HINT,
   });
