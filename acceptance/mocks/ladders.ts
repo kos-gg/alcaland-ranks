@@ -68,6 +68,8 @@ export interface LadderBackend<M, E> {
   operationStatus: OperationStatus;
   /** The members a new ladder is left without, as the backend could not check they exist. */
   uncheckedMembers: { name: string }[];
+  /** The sync never ends. */
+  isSyncStuck: boolean;
   /** The members a sync brings, once it starts. */
   membersAfterSync: M[] | null;
   /** The token of the invitation to VALID_VIEW_ID that can still be accepted: once. */
@@ -104,6 +106,7 @@ export async function mockLadderBackend<M, E>(
     members,
     operationStatus: 'COMPLETED',
     uncheckedMembers: [],
+    isSyncStuck: false,
     membersAfterSync: null,
     invitation: null,
     created: () => bodyOf('POST', '/views'),
@@ -224,7 +227,7 @@ export async function mockLadderBackend<M, E>(
         id: 'sync-task',
         type: 'CACHE_GAME_VIEW_DATA_TASK',
         taskStatus: {
-          status: polls > 1 ? 'SUCCESSFUL' : 'PENDING',
+          status: polls > 1 && !backend.isSyncStuck ? 'SUCCESSFUL' : 'PENDING',
           retryAfter: new Date(Date.now() + 60_000).toISOString(),
         },
         inserted: new Date().toISOString(),

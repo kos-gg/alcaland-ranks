@@ -13,8 +13,7 @@ export interface TaskResponse {
   inserted: string;
 }
 
-const POLL_INTERVAL_MS = 2000;
-const MAX_POLL_ATTEMPTS = 10;
+const POLL_INTERVAL_MS = 5000;
 
 export async function createSyncTask(viewId: string): Promise<{ id: string }> {
   return serviceRequest<{ id: string }>('POST', '/tasks', {
@@ -27,19 +26,16 @@ export async function getTask(taskId: string, signal?: AbortSignal): Promise<Tas
   return serviceGet<TaskResponse>(`/tasks/${taskId}`, signal);
 }
 
-export async function pollSyncTask(taskId: string, signal?: AbortSignal): Promise<TaskResponse> {
-  return (
-    (await poll(
-      (sig) => getTask(taskId, sig),
-      (task) => task.taskStatus.status !== 'PENDING',
-      POLL_INTERVAL_MS,
-      MAX_POLL_ATTEMPTS,
-      signal,
-    )) ?? {
-      id: taskId,
-      type: 'CACHE_GAME_VIEW_DATA_TASK',
-      taskStatus: { status: 'ERROR', retryAfter: null },
-      inserted: new Date().toISOString(),
-    }
+/** The task once it ends, or null when it is still running after `limitMs`. */
+export const pollSyncTask = (
+  taskId: string,
+  limitMs: number,
+  signal?: AbortSignal,
+): Promise<TaskResponse | null> =>
+  poll(
+    (sig) => getTask(taskId, sig),
+    (task) => task.taskStatus.status !== 'PENDING',
+    POLL_INTERVAL_MS,
+    Math.ceil(limitMs / POLL_INTERVAL_MS),
+    signal,
   );
-}
