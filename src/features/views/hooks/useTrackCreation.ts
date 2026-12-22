@@ -11,10 +11,6 @@ import { useToast } from '@/shared/components/toaster/toast.ts';
 const POLL_INTERVAL_MS = 2000;
 const GUILD_POLL_INTERVAL_MS = 5000;
 
-/**
- * Waits for a ladder to be created and tells how it went. One that takes a while is marked as
- * incomplete, and waited for until its limit.
- */
 export const useTrackCreation = (
   { operationId, simpleView, status }: View,
   formatEntity: (entity: UncheckedEntity) => string,
@@ -31,7 +27,6 @@ export const useTrackCreation = (
     const controller = new AbortController();
     const { signal } = controller;
 
-    // Also the lists out of sight, so the ladder is already there when the user goes back to them.
     const refreshLists = () =>
       queryClient.invalidateQueries({ queryKey: viewKeys.ownList(), refetchType: 'all' });
 

@@ -14,10 +14,6 @@ async function sleep(ms: number, signal?: AbortSignal): Promise<void> {
   });
 }
 
-/**
- * Asks until the answer is done, or null when it never is. A connection cut or a server error says
- * nothing of what is being waited for, so it asks again; a refusal ends the wait.
- */
 export async function poll<T>(
   fetchFn: (signal?: AbortSignal) => Promise<T>,
   isDone: (result: T) => boolean,

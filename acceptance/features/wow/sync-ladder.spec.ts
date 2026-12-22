@@ -27,7 +27,6 @@ test.describe('WoW Retail: syncing a ladder', () => {
       type: 'CACHE_GAME_VIEW_DATA_TASK',
       arguments: { viewId: VALID_VIEW_ID },
     } satisfies SyncRequest);
-    // The task is polled every 5s.
     await expect(arthas).toContainText('3,100', { timeout: 10_000 });
     // The button counts down to the next sync, and waits for it.
     await expect(page.getByRole('button', { name: /^Next sync in/ })).toBeDisabled();

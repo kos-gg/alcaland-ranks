@@ -3,7 +3,6 @@ import { RootState } from '@/app/store';
 
 const initialState: string[] = [];
 
-/** The ids of the ladders being synced by hand, whatever page is open. */
 export const syncingViewsSlice = createSlice({
   name: 'syncingViews',
   initialState,

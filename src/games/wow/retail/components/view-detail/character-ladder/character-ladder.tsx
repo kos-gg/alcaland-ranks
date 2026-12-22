@@ -106,7 +106,6 @@ export const CharacterLadder = memo(function CharacterLadder({
             <ChevronDown className="chevron-icon ladder-header-chevron" aria-hidden={true} />
           )}
         </button>
-        {/* Both narrow the dungeons too, so they stay when the ladder is folded. */}
         <div className="ladder-header-controls">
           <NameSearch label="Search character" value={search} onChange={filterBy(onSearch)} />
           <IconFilter

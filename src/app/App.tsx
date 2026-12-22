@@ -20,7 +20,6 @@ import { CharacterRef, formatCharacterName } from '@/games/wow/forever/model/cha
 import { formatRiotId, RiotId } from '@/games/lol/model/riot-id.ts';
 import './App.css';
 
-/** How each game names a character or player that could not be added to a new ladder. */
 const formatEntity: Record<Game, (entity: UncheckedEntity) => string> = {
   WOW: ({ name }) => name,
   WOW_CLASSIC: ({ name }) => name,

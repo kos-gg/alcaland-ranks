@@ -76,7 +76,6 @@ test.describe('WoW Classic: creating a ladder', () => {
     await page.getByLabel('Name', { exact: true }).fill('Yolo');
     await page.getByPlaceholder('Realm').fill('nek');
 
-    // The first Enter picks the realm in the list, the next one adds the character.
     await page.keyboard.press('Enter');
     await expect(page.getByPlaceholder('Realm')).toHaveValue("Nek'Rosh");
     await expect(page.getByTitle('Character found')).toBeHidden();

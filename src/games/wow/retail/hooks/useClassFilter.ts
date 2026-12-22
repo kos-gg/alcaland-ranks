@@ -5,7 +5,6 @@ import { filterOptions } from '@/games/wow/model/filter-options.ts';
 
 /** The classes the whole ladder is filtered by, the character list and the dungeons alike. */
 export function useClassFilter(characters: WowProfile[]) {
-  // A character still syncing has no class yet.
   const classes = useMemo(
     () => filterOptions(characters.filter((c) => c.score !== null).map((c) => c.class)),
     [characters],

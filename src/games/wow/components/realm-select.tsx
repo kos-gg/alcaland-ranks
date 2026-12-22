@@ -11,7 +11,6 @@ interface RealmSelectProps {
   onRealmChange: (realm: string) => void;
 }
 
-/** Only its letters and digits, without accents: nobody types the apostrophe of Zul'jin. */
 const fold = (text: string) =>
   text
     .normalize('NFD')

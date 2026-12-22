@@ -66,9 +66,7 @@ export interface LadderBackend<M, E> {
   members: M[];
   /** What every create, edit and delete operation answers when polled. */
   operationStatus: OperationStatus;
-  /** The members a new ladder is left without, as the backend could not check they exist. */
   uncheckedMembers: { name: string }[];
-  /** The sync never ends. */
   isSyncStuck: boolean;
   /** The members a sync brings, once it starts. */
   membersAfterSync: M[] | null;

@@ -203,10 +203,6 @@ describe('useSyncView', () => {
     expect(localStorage.getItem(COOLDOWN_KEY)).toBe(future);
   });
 
-  // ---------------------------------------------------------------------------
-  // Slow sync
-  // ---------------------------------------------------------------------------
-
   it('asks for patience when the sync takes long, and tells when it ends', async () => {
     mockCreateSyncTask.mockResolvedValue({ id: 'task-1' });
     mockPollSyncTask.mockResolvedValueOnce(null).mockResolvedValueOnce(makeTask('SUCCESSFUL'));
@@ -310,10 +306,6 @@ describe('useSyncView', () => {
     expect(result.current.statusMessage).toBe('Sync failed — please try again');
     expect(result.current.isRunning).toBe(false);
   });
-
-  // ---------------------------------------------------------------------------
-  // Leaving the ladder while it syncs
-  // ---------------------------------------------------------------------------
 
   describe('leaving the ladder while it syncs', () => {
     const syncAndLeave = async () => {

@@ -4,7 +4,6 @@ export interface Toast {
   id: number;
   message: string;
   variant: 'error' | 'info';
-  /** Stays until the user closes it, for what they must not miss. */
   isSticky: boolean;
 }
 

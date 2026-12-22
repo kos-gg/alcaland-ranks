@@ -70,7 +70,6 @@ export interface GetViewsResponse {
 
 export type OperationStatus = 'PENDING' | 'COMPLETED' | 'FAILED';
 
-/** Named as each game does: a surname in WoW Forever, a tag in League of Legends. */
 export interface UncheckedEntity {
   name: string;
 }
@@ -79,6 +78,5 @@ export interface OperationResult {
   id: string;
   status: OperationStatus;
   resourceId?: string;
-  /** The entities left out of the ladder because the backend could not check that they exist. */
   uncheckedEntities?: UncheckedEntity[];
 }

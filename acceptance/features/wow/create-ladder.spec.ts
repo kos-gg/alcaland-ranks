@@ -52,7 +52,6 @@ test.describe('create view', () => {
     await page.getByPlaceholder('Name').first().fill('Arthas');
     await page.getByLabel('Realm').fill('Tar');
 
-    // The first Enter picks the realm in the list, the next one adds the character.
     await page.keyboard.press('Enter');
     await expect(page.getByLabel('Realm')).toHaveValue('Tarren Mill');
     await expect(page.getByTitle('Character found')).toBeHidden();

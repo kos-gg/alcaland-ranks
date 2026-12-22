@@ -108,14 +108,9 @@ export function useViewsData(isAuthenticated: boolean, game: GameSlug) {
     );
   }, [serverOwnViews, creatingViews, deletingViews, game]);
 
-  /**
-   * Deletes a ladder. One with other owners, or a guild's, only takes the user out. It goes on
-   * when the user leaves the list: the ladder is still marked when they return.
-   */
   const deleteView = async (viewId: string) => {
     const view = ownViews.find((v) => v.simpleView.id === viewId)?.simpleView;
     const onlyLeaves = !!view && isShared(view);
-    // Signing out drops it from the store: there is no one left to tell.
     const isStillDeleting = () => selectDeletingViews(store.getState()).includes(viewId);
 
     dispatch(deletionStarted(viewId));
@@ -133,7 +128,6 @@ export function useViewsData(isAuthenticated: boolean, game: GameSlug) {
         );
       }
     }
-    // The lists first, also the ones out of sight, so the ladder never looks like any other.
     await queryClient.invalidateQueries({ queryKey: viewKeys.ownList(), refetchType: 'all' });
     dispatch(deletionEnded(viewId));
   };
@@ -146,7 +140,6 @@ export function useViewsData(isAuthenticated: boolean, game: GameSlug) {
       dispatch(creationStarted(view));
     },
     deleteView,
-    /** One of the game's ladders is being deleted. */
     isDeleting: ownViews.some((v) => v.status === 'deleting'),
   };
 }

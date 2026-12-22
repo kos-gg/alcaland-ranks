@@ -29,10 +29,6 @@ export interface SyncViewResult {
   triggerSync: () => void;
 }
 
-/**
- * Syncs a ladder on demand. It goes on when the user leaves the ladder: it is still syncing when
- * they return, and they are told how it went wherever they are.
- */
 export function useSyncView(viewId: string | undefined): SyncViewResult {
   const queryClient = useQueryClient();
   const { showError, showInfo } = useToast();
@@ -64,7 +60,6 @@ export function useSyncView(viewId: string | undefined): SyncViewResult {
 
     const ladder = queryClient.getQueryData<ViewDataResponse<unknown>>(viewKeys.data(viewId));
     const name = ladder?.viewName || 'Ladder';
-    // Deleting the ladder drops it from the store: there is nothing left to tell.
     const isStillSyncing = () => selectIsSyncing(viewId)(store.getState());
 
     const waitForTask = async (taskId: string) => {

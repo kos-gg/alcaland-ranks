@@ -4,7 +4,6 @@ import { RootState } from '@/app/store';
 
 const initialState: string[] = [];
 
-/** The ids of the ladders the user is deleting, or leaving, of every game. */
 export const deletingViewsSlice = createSlice({
   name: 'deletingViews',
   initialState,
