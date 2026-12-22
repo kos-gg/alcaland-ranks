@@ -1,3 +1,5 @@
+import { placesMoved } from '@/features/views/model/places-moved.ts';
+
 /** What a ladder by level ranks its characters on. */
 interface Leveled {
   level: number;
@@ -35,17 +37,19 @@ export function buildLevelLadder<C extends Leveled>(
   key: (character: C) => string | number,
 ): LevelLadderEntry<C>[] {
   const cached = [...cachedCharacters].sort(byProgress);
-  const cachedIndex = new Map(cached.map((c, i) => [key(c), i]));
+  const cachedByKey = new Map(cached.map((c) => [key(c), c]));
+  const ladder = [...characters].sort(byProgress);
+  const moved = placesMoved(cached.map(key), ladder.map(key));
 
-  return [...characters].sort(byProgress).map((character, index) => {
-    const before = cachedIndex.get(key(character));
+  return ladder.map((character) => {
+    const before = cachedByKey.get(key(character));
     return before === undefined
       ? { character, standingChange: null, levelGain: 0, ilvlGain: 0 }
       : {
           character,
-          standingChange: before - index,
-          levelGain: character.level - cached[before].level,
-          ilvlGain: Math.max(0, character.equippedItemLevel - cached[before].equippedItemLevel),
+          standingChange: moved.get(key(character)) ?? null,
+          levelGain: character.level - before.level,
+          ilvlGain: Math.max(0, character.equippedItemLevel - before.equippedItemLevel),
         };
   });
 }

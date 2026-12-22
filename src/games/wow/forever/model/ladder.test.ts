@@ -63,6 +63,15 @@ describe('buildLadder', () => {
     ]);
   });
 
+  it('moves nobody when someone joins above them', () => {
+    const [, steady] = buildLadder(
+      [character('Newcomer', 30), character('Steady', 20)],
+      [character('Steady', 20)],
+    );
+
+    expect(steady.standingChange).toBe(0);
+  });
+
   it('has no change for a character missing from the snapshot', () => {
     const [entry] = buildLadder([character('Newcomer', 20)], [character('Gone', 30)]);
 

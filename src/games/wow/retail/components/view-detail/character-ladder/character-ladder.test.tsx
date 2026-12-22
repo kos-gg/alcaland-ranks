@@ -7,8 +7,16 @@ import { useClassFilter } from '@/games/wow/retail/hooks/useClassFilter.ts';
 import { WowProfile } from '@/games/wow/retail/api/wow-types.ts';
 
 vi.mock('./ladder-row.tsx', () => ({
-  LadderRow: ({ character, index }: { character: WowProfile; index: number }) => (
-    <div data-testid={`ladder-row-${character.id}`}>
+  LadderRow: ({
+    character,
+    index,
+    positionChange,
+  }: {
+    character: WowProfile;
+    index: number;
+    positionChange: number;
+  }) => (
+    <div data-testid={`ladder-row-${character.id}`} data-moved={positionChange}>
       #{index + 1} {character.name}
     </div>
   ),
@@ -67,6 +75,27 @@ describe('CharacterLadder', () => {
 
     expect(screen.getByTestId('ladder-row-1').textContent).toBe('#1 High');
     expect(screen.getByTestId('ladder-row-2').textContent).toBe('#2 Low');
+  });
+
+  it('moves nobody when someone joins the ladder above them', () => {
+    const steady = makeProfile(1, 'Steady', 2000);
+    const riser = makeProfile(2, 'Riser', 1500);
+    const joined = makeProfile(3, 'Joined', 3000);
+
+    renderLadder([joined, steady, riser], [steady, makeProfile(2, 'Riser', 1000)]);
+
+    expect(screen.getByTestId('ladder-row-1').dataset.moved).toBe('0');
+    expect(screen.getByTestId('ladder-row-2').dataset.moved).toBe('0');
+  });
+
+  it('counts the places climbed and lost since the last snapshot', () => {
+    renderLadder(
+      [makeProfile(1, 'Riser', 3000), makeProfile(2, 'Faller', 2900)],
+      [makeProfile(1, 'Riser', 1000), makeProfile(2, 'Faller', 2900)],
+    );
+
+    expect(screen.getByTestId('ladder-row-1').dataset.moved).toBe('1');
+    expect(screen.getByTestId('ladder-row-2').dataset.moved).toBe('-1');
   });
 
   it('collapses and expands on header click', async () => {

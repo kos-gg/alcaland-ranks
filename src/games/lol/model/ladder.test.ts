@@ -49,6 +49,14 @@ describe('buildLadder standing change', () => {
     expect(changes).toEqual({ Steady: 0 });
   });
 
+  it('moves nobody when a player joins above them or one above them leaves', () => {
+    const steady = player('Steady', league('GOLD', 50));
+    const best = player('Best', league('GOLD', 90));
+
+    expect(standingChanges([best, steady], [steady])).toEqual({ Best: null, Steady: 0 });
+    expect(standingChanges([steady], [best, steady])).toEqual({ Steady: 0 });
+  });
+
   it('has no change for a player missing from the snapshot or unranked in either', () => {
     const changes = standingChanges(
       [
