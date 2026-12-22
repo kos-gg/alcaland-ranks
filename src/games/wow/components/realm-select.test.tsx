@@ -74,6 +74,25 @@ describe('RealmSelect', () => {
       expect(realmOption('Sanguino')).toBeInTheDocument();
     });
 
+    it.each([
+      ['zuljin', "Zul'jin"],
+      ["zul'j", "Zul'jin"],
+      ['azjolnerub', 'Azjol-Nerub'],
+      ['tarrenmill', 'Tarren Mill'],
+      ['confrerie', 'Confrérie du Thorium'],
+    ])('finds a realm typed without its accents or punctuation: %s', async (typed, label) => {
+      renderSelect({
+        realms: [
+          ...REALMS,
+          { label: "Zul'jin", slug: 'zuljin' },
+          { label: 'Azjol-Nerub', slug: 'azjolnerub' },
+          { label: 'Confrérie du Thorium', slug: 'confrerie-du-thorium' },
+        ],
+      });
+      await userEvent.type(screen.getByLabelText('Realm'), typed);
+      expect(realmOptions().map((o) => o.textContent)).toEqual([label]);
+    });
+
     it('reports when nothing matches', async () => {
       renderSelect();
       await userEvent.type(screen.getByLabelText('Realm'), 'zzzzz');
