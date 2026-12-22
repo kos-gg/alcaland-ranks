@@ -142,7 +142,7 @@ export function ViewsList({
                       ? `Cannot ${onlyLeaves ? 'leave' : 'delete'} while syncing`
                       : onlyLeaves
                         ? 'Leave ladder'
-                        : 'Delete view'
+                        : 'Delete ladder'
                   }
                   disabled={pendingViews || isDeletingAny}
                   onClick={() => onDeleteView(view.simpleView.id)}

@@ -14,7 +14,7 @@ test.describe('WoW Classic: deleting a ladder', () => {
 
     await page.goto('/wow-classic');
     await expect(page.getByRole('heading', { name: 'My Ladder' })).toBeVisible();
-    await page.getByTitle('Delete view').click();
+    await page.getByTitle('Delete ladder').click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();
 
     await expect(page.getByRole('heading', { name: 'My Ladder' })).toBeHidden();

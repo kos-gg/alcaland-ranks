@@ -156,7 +156,7 @@ test.describe('WoW Retail: creating a ladder', () => {
     backend.operationStatus = 'COMPLETED';
 
     await expect(page.getByText('Synchronizing with server...')).toBeHidden();
-    await expect(page.getByTitle('Delete view')).toBeVisible();
+    await expect(page.getByTitle('Delete ladder')).toBeVisible();
   });
 
   test('a ladder being created is still in the list after a visit to another game', async ({
@@ -190,7 +190,7 @@ test.describe('WoW Retail: creating a ladder', () => {
     backend.operationStatus = 'COMPLETED';
 
     await expect(page.getByText('Synchronizing with server...')).toBeHidden();
-    await expect(page.getByTitle('Delete view')).toBeVisible();
+    await expect(page.getByTitle('Delete ladder')).toBeVisible();
   });
 
   test('a ladder is still created when the connection drops for a moment', async ({ page }) => {
@@ -222,7 +222,7 @@ test.describe('WoW Retail: creating a ladder', () => {
     isConnected = true;
     backend.operationStatus = 'COMPLETED';
 
-    await expect(page.getByTitle('Delete view')).toBeVisible();
+    await expect(page.getByTitle('Delete ladder')).toBeVisible();
     await expect(page.getByRole('alert')).toBeHidden();
   });
 
