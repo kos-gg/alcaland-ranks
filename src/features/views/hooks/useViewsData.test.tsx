@@ -6,6 +6,8 @@ import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
 import authReducer, { clearTokens } from '@/app/authSlice.ts';
 import creatingViewsReducer, { selectCreatingViews } from '@/app/creatingViewsSlice.ts';
+import deletingViewsReducer from '@/app/deletingViewsSlice.ts';
+import syncingViewsReducer from '@/app/syncingViewsSlice.ts';
 import { useAppSelector } from '@/app/hooks.ts';
 import { CreatingView } from '@/features/views/components/views-page/creating-view.tsx';
 import { ToastProvider } from '@/shared/components/toaster/ToastProvider.tsx';
@@ -67,7 +69,12 @@ const CreatingViews = () =>
 
 const makeWrapper = () => {
   const store = configureStore({
-    reducer: { auth: authReducer, creatingViews: creatingViewsReducer },
+    reducer: {
+      auth: authReducer,
+      creatingViews: creatingViewsReducer,
+      deletingViews: deletingViewsReducer,
+      syncingViews: syncingViewsReducer,
+    },
   });
   const queryClient = new QueryClient({
     defaultOptions: {
@@ -147,23 +154,24 @@ describe('useViewsData', () => {
       expect(screen.queryByText(/Guild Ladder/)).not.toBeInTheDocument();
     });
 
-    it('stops polling a delete, without the failure toast', async () => {
+    it('forgets a delete, without the failure toast', async () => {
+      let endOperation!: (result: { id: string; status: string }) => void;
       mockUserRequest.mockImplementation((method: string) =>
-        method === 'DELETE'
-          ? Promise.resolve({ id: 'del-op' })
-          : Promise.resolve({ records: [], metadata: { totalCount: 0 } }),
+        Promise.resolve(
+          method === 'DELETE' ? { id: 'del-op' } : { records: [makeSimpleView('v1', 'My View')] },
+        ),
       );
-      mockPollOperation.mockImplementation(pollUntilAborted);
-      const { result, rerender } = await renderSignedIn();
+      mockPollOperation.mockReturnValue(new Promise((r) => (endOperation = r)));
+      const { result, rerender, store } = await renderSignedIn();
       act(() => {
         result.current.deleteView('v1');
       });
       await waitFor(() => expect(mockPollOperation).toHaveBeenCalled());
-      const signal = mockPollOperation.mock.calls[0][1].signal as AbortSignal;
 
-      await act(async () => rerender({ isAuthenticated: false }));
+      await act(async () => store.dispatch(clearTokens()));
+      rerender({ isAuthenticated: false });
+      await act(async () => endOperation({ id: 'del-op', status: 'FAILED' }));
 
-      expect(signal.aborted).toBe(true);
       expect(screen.queryByText(/Failed to delete/)).not.toBeInTheDocument();
     });
   });
@@ -184,7 +192,7 @@ describe('useViewsData', () => {
 
     await act(() => result.current.deleteView('v1'));
 
-    expect(screen.getByText(/Failed to leave ladder/)).toBeInTheDocument();
+    expect(screen.getByText(/Failed to leave Method/)).toBeInTheDocument();
   });
 
   describe('own views', () => {
@@ -526,6 +534,41 @@ describe('useViewsData', () => {
       expect(result.current.ownViews[0].status).toBe('deleting');
     });
 
+    it('is still deleting when the user leaves the list and returns, until it is gone', async () => {
+      let views = [makeSimpleView('v1', 'My View'), makeSimpleView('v2', 'Other View')];
+      let endOperation!: (result: { id: string; status: string }) => void;
+      mockUserRequest.mockImplementation((method: string) =>
+        Promise.resolve(method === 'DELETE' ? { id: 'del-op' } : { records: views }),
+      );
+      mockPollOperation.mockReturnValue(new Promise((r) => (endOperation = r)));
+      const { wrapper } = makeWrapper();
+      const first = renderHook(() => useViewsData(true, 'wow'), { wrapper });
+      await waitFor(() => expect(first.result.current.ownViews).toHaveLength(2));
+      await act(async () => {
+        first.result.current.deleteView('v1');
+      });
+      first.unmount();
+
+      const statuses: string[][] = [];
+      const { result } = renderHook(
+        () => {
+          const data = useViewsData(true, 'wow');
+          statuses.push(data.ownViews.map((v) => `${v.simpleView.name}: ${v.status}`));
+          return data;
+        },
+        { wrapper },
+      );
+      expect(result.current.isDeleting).toBe(true);
+
+      views = [views[1]];
+      await act(async () => endOperation({ id: 'del-op', status: 'COMPLETED' }));
+
+      await waitFor(() => expect(result.current.ownViews).toHaveLength(1));
+      expect(result.current.isDeleting).toBe(false);
+      // It never looks like any other ladder on its way out.
+      expect(statuses.flat()).not.toContain('My View: synced');
+    });
+
     it('says so when the backend accepts the delete but does not complete it', async () => {
       mockUserRequest.mockImplementation((method: string) =>
         Promise.resolve(
@@ -539,7 +582,7 @@ describe('useViewsData', () => {
 
       await act(() => result.current.deleteView('v1'));
 
-      expect(screen.getByRole('alert')).toHaveTextContent('Failed to delete ladder');
+      expect(screen.getByRole('alert')).toHaveTextContent('Failed to delete My View');
       expect(result.current.ownViews).toHaveLength(1);
     });
 
@@ -552,7 +595,10 @@ describe('useViewsData', () => {
 
       await act(async () => result.current.deleteView('v1'));
 
-      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: viewKeys.ownList() });
+      expect(invalidateSpy).toHaveBeenCalledWith({
+        queryKey: viewKeys.ownList(),
+        refetchType: 'all',
+      });
     });
 
     it('still invalidates the own views list when the DELETE request fails', async () => {
@@ -568,7 +614,10 @@ describe('useViewsData', () => {
 
       await act(async () => result.current.deleteView('v1'));
 
-      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: viewKeys.ownList() });
+      expect(invalidateSpy).toHaveBeenCalledWith({
+        queryKey: viewKeys.ownList(),
+        refetchType: 'all',
+      });
     });
   });
 });

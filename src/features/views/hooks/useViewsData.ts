@@ -1,7 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
+import { useStore } from 'react-redux';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAppDispatch, useAppSelector } from '@/app/hooks.ts';
 import { creationEnded, creationStarted, selectCreatingViews } from '@/app/creatingViewsSlice.ts';
+import { deletionEnded, deletionStarted, selectDeletingViews } from '@/app/deletingViewsSlice.ts';
+import type { RootState } from '@/app/store';
 import { syncEnded } from '@/app/syncingViewsSlice.ts';
 import { useToast } from '@/shared/components/toaster/toast.ts';
 import { userRequest } from '@/shared/api/httpClient.ts';
@@ -74,14 +77,8 @@ export function useViewsData(isAuthenticated: boolean, game: GameSlug) {
   const { showError } = useToast();
   const dispatch = useAppDispatch();
   const creatingViews = useAppSelector(selectCreatingViews);
-  const [deletingViewId, setDeletingViewId] = useState<string | null>(null);
-
-  const sessionAbortController = useRef(new AbortController());
-  useEffect(() => {
-    if (isAuthenticated) return;
-    sessionAbortController.current.abort();
-    sessionAbortController.current = new AbortController();
-  }, [isAuthenticated]);
+  const store = useStore<RootState>();
+  const deletingViews = useAppSelector(selectDeletingViews);
 
   const {
     views: serverOwnViews,
@@ -106,33 +103,39 @@ export function useViewsData(isAuthenticated: boolean, game: GameSlug) {
       .filter((v) => !serverIds.has(v.simpleView.id))
       .map((v) => ({ ...v, status: 'pending' as const }));
     const all = [...listed, ...notListed];
-    return deletingViewId
-      ? all.map((v) =>
-          v.simpleView.id === deletingViewId ? { ...v, status: 'deleting' as const } : v,
-        )
-      : all;
-  }, [serverOwnViews, creatingViews, deletingViewId, game]);
+    return all.map((v) =>
+      deletingViews.includes(v.simpleView.id) ? { ...v, status: 'deleting' as const } : v,
+    );
+  }, [serverOwnViews, creatingViews, deletingViews, game]);
 
-  /** Deletes a ladder. One with other owners, or a guild's, only takes the user out. */
+  /**
+   * Deletes a ladder. One with other owners, or a guild's, only takes the user out. It goes on
+   * when the user leaves the list: the ladder is still marked when they return.
+   */
   const deleteView = async (viewId: string) => {
-    const view = ownViews.find((v) => v.simpleView.id === viewId);
-    const onlyLeaves = !!view && isShared(view.simpleView);
-    const { signal } = sessionAbortController.current;
-    setDeletingViewId(viewId);
+    const view = ownViews.find((v) => v.simpleView.id === viewId)?.simpleView;
+    const onlyLeaves = !!view && isShared(view);
+    // Signing out drops it from the store: there is no one left to tell.
+    const isStillDeleting = () => selectDeletingViews(store.getState()).includes(viewId);
+
+    dispatch(deletionStarted(viewId));
     try {
       const { id: operationId } = await userRequest<{ id: string }>('DELETE', `/views/${viewId}`);
-      const { status } = await pollOperation(operationId, { signal });
+      const { status } = await pollOperation(operationId);
       if (status !== 'COMPLETED') throw new Error('The ladder could not be deleted');
       forgetView(queryClient, viewId);
       dispatch(creationEnded(viewId));
       if (!onlyLeaves) dispatch(syncEnded(viewId));
     } catch {
-      if (!signal.aborted)
-        showError(`Failed to ${onlyLeaves ? 'leave' : 'delete'} ladder — please try again`);
-    } finally {
-      setDeletingViewId(null);
-      queryClient.invalidateQueries({ queryKey: viewKeys.ownList() });
+      if (isStillDeleting()) {
+        showError(
+          `Failed to ${onlyLeaves ? 'leave' : 'delete'} ${view?.name ?? 'ladder'} — please try again`,
+        );
+      }
     }
+    // The lists first, also the ones out of sight, so the ladder never looks like any other.
+    await queryClient.invalidateQueries({ queryKey: viewKeys.ownList(), refetchType: 'all' });
+    dispatch(deletionEnded(viewId));
   };
 
   return {
@@ -143,6 +146,7 @@ export function useViewsData(isAuthenticated: boolean, game: GameSlug) {
       dispatch(creationStarted(view));
     },
     deleteView,
-    deletingViewId,
+    /** One of the game's ladders is being deleted. */
+    isDeleting: ownViews.some((v) => v.status === 'deleting'),
   };
 }

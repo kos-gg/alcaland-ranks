@@ -3,12 +3,10 @@ import type { SimpleView } from '@/features/views/api/view-types.ts';
 
 export const MockViewsList = ({
   views,
-  deletingViewId: _deletingViewId,
   onViewClick,
   onDeleteView,
 }: {
   views: View[];
-  deletingViewId: string | null;
   onViewClick: (id: string) => void;
   onDeleteView: (id: string) => void;
 }) => (

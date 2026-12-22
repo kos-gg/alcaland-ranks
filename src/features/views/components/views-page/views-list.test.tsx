@@ -77,7 +77,7 @@ const renderList = (
         <ViewsList
           views={views}
           copy={COPY}
-          deletingViewId={null}
+          isDeletingAny={false}
           onViewClick={onViewClick}
           onDeleteView={onDeleteView}
           onUnfollow={onUnfollow}

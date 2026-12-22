@@ -20,6 +20,25 @@ test.describe('WoW Retail: deleting a ladder', () => {
     expect(backend.deleted()).toBe(true);
   });
 
+  test('a ladder is still being deleted when the user goes to another game and returns', async ({ page }) => {
+    await seedAuth(page);
+    await mockStaticData(page);
+    const backend = await mockLadderBackend<WowProfile, WowEntity>(page, { game: 'WOW' });
+    backend.operationStatus = 'PENDING';
+
+    await page.goto('/wow');
+    await page.getByTitle('Delete view').click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();
+    await expect(page.getByText('Deleting...')).toBeVisible();
+    await page.getByRole('link', { name: 'Forever' }).click();
+    await expect(page.getByRole('heading', { name: 'Forever ladder tracker' })).toBeVisible();
+    await page.getByRole('link', { name: 'Retail' }).click();
+
+    await expect(page.getByText('Deleting...')).toBeVisible();
+    backend.operationStatus = 'COMPLETED';
+    await expect(page.getByRole('heading', { name: 'My Ladder' })).toBeHidden();
+  });
+
   test('the owner deletes a ladder from the ladder itself', async ({ page }) => {
     await seedAuth(page);
     await mockStaticData(page);

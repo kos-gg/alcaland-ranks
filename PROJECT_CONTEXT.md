@@ -13,8 +13,9 @@ week-over-week movement.
 
 - React + TypeScript + Vite
 - **TanStack Query** — all data fetching and mutations
-- **Redux Toolkit** — auth state, and the ladders being created (`creatingViewsSlice`) or edited
-  (`savingViewsSlice`), which outlive the page that started it
+- **Redux Toolkit** — auth state, and the ladders being created (`creatingViewsSlice`), edited
+  (`savingViewsSlice`), synced (`syncingViewsSlice`) or deleted (`deletingViewsSlice`), which
+  outlive the page that started it
 - React Router, lucide-react icons, date-fns
 - **Radix UI** — `react-dialog` (the three modals) and `react-dropdown-menu` (the account
   menu and the character menu)
