@@ -35,12 +35,14 @@ export function useEntityRows<F extends object>({
     setRows((prev) => prev.map((r) => (r.id === id ? { ...r, ...changes, status: 'draft' } : r)));
   };
 
-  const verifyRow = async (id: string) => {
+  /** `isTaken` tells whether the row is already somewhere else, such as in the ladder being edited. */
+  const verifyRow = async (id: string, isTaken?: (fields: F) => boolean) => {
     const row = rows.find((r) => r.id === id);
     const key = row && keyOf(row);
     if (!row || !key) return;
 
-    if (rows.some((r) => r.id !== id && r.status !== 'draft' && keyOf(r) === key)) {
+    const isListed = rows.some((r) => r.id !== id && r.status !== 'draft' && keyOf(r) === key);
+    if (isListed || isTaken?.(row)) {
       setDuplicate(row);
       return;
     }

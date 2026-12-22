@@ -48,7 +48,6 @@ export function useEditViewForm(
     entityRows,
     key: characterKey,
     toEntity: toProfile,
-    formatEntity: formatName,
     formatRow: formatName,
     notFoundHint: NOT_FOUND_HINT,
   });

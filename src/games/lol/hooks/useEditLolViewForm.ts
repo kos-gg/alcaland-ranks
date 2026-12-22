@@ -11,9 +11,8 @@ export function useEditLolViewForm(
   const form = useEditEntitiesForm(members, onSave, onClose, {
     entityRows,
     key: riotIdKey,
-    // Added rows were verified, so they always parse.
+    // Only complete rows are verified or added, so they always parse.
     toEntity: ({ riotId }) => parseRiotId(riotId)!,
-    formatEntity: ({ name, tag }) => `${name}#${tag}`,
     formatRow: ({ riotId }) => riotId.trim(),
     notFoundHint: NOT_FOUND_HINT,
   });
