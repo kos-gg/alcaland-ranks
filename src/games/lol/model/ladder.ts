@@ -38,7 +38,6 @@ export function buildLadder(
   const previous = new Map(cachedPlayers.map((p) => [playerKey(p), p.leagues[queueKey] ?? null]));
 
   const standings = standingsOf(players, queueKey);
-  // Places moved count only those ranked both times: who joins or leaves overtakes nobody.
   const current = new Map(players.map((p) => [playerKey(p), p.leagues[queueKey] ?? null]));
   const rankedBoth = (p: LolPlayer) => !!current.get(playerKey(p)) && !!previous.get(playerKey(p));
   const comparedStandings = standingsOf(players.filter(rankedBoth), queueKey);

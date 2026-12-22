@@ -15,7 +15,6 @@ import { getClassSlug } from '@/games/wow/class-colors.ts';
 
 interface LadderRowProps {
   index: number;
-  /** Places climbed (positive) or lost in the last 24 hours. */
   positionChange: number;
   character: WowProfile;
   pendingStatus?: EntityStatus;

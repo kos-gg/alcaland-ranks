@@ -4,10 +4,6 @@ export const formatPlacesMoved = (change: number): string => {
   return change > 0 ? `▲${formatted}` : `▼${formatted}`;
 };
 
-/**
- * Places climbed (positive) or lost by each one in both ladders, given best first. Only those
- * count: who joins or leaves the ladder overtakes nobody.
- */
 export const placesMoved = <K>(before: K[], now: K[]): Map<K, number> => {
   const wasThere = new Set(before);
   const isHere = new Set(now);
