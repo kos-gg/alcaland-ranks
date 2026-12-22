@@ -22,6 +22,7 @@ import { LadderNoResults } from '@/games/wow/components/ladder-no-results.tsx';
 import { CLASS_IMAGES, getClassImageKey } from '@/games/wow/class-images.ts';
 import { getRaceFilterImage } from '@/games/wow/race-images.ts';
 import { usePicks } from '@/games/wow/hooks/usePicks.ts';
+import { filterOptions } from '@/games/wow/model/filter-options.ts';
 import { passesPicks } from '@/features/views/model/picks.ts';
 import { IconFilter } from '@/games/wow/components/icon-filter.tsx';
 import { SortHeader } from '@/games/wow/components/sort-header.tsx';
@@ -29,8 +30,6 @@ import { nextSort } from '@/games/wow/column-sort.ts';
 import { ForeverLadderRow } from './forever-ladder-row.tsx';
 import { ForeverPendingRow } from './forever-pending-row.tsx';
 import './forever-ladder.css';
-
-const uniqueSorted = (values: string[]) => [...new Set(values)].sort((a, b) => a.localeCompare(b));
 
 interface ForeverLadderProps {
   characters: ForeverCharacter[];
@@ -52,12 +51,11 @@ export function ForeverLadder({
   );
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<LadderSort>(DEFAULT_SORT);
-  // The options come from the ladder itself, so there is no list of classes or races to keep up.
   const classes = useMemo(
-    () => uniqueSorted(characters.map((c) => c.characterClass)),
+    () => filterOptions(characters.map((c) => c.characterClass)),
     [characters],
   );
-  const races = useMemo(() => uniqueSorted(characters.map((c) => c.race)), [characters]);
+  const races = useMemo(() => filterOptions(characters.map((c) => c.race)), [characters]);
   const [pickedClasses, setPickedClasses] = usePicks(classes);
   const [pickedRaces, setPickedRaces] = usePicks(races);
   const isFiltered = pickedClasses.length > 0 || pickedRaces.length > 0;

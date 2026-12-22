@@ -62,7 +62,8 @@ Each game's own logo, shown on its landing, is `assets/logo.webp` in its folder.
 `src/games/wow/` itself holds what every Warcraft game uses: class and spec icons, class
 colours, the race art (`assets/races/<race>_<gender>.webp`, e.g. `nightelf_male.webp`),
 the Characters/Guild toggle of the create dialog (`components/create-mode-toggle.tsx`)
-and the ladder's toolbar: the class and race filters (`icon-filter.tsx`), `ladder-toolbar.tsx`,
+and the ladder's toolbar: the class and race filters (`icon-filter.tsx`,
+offering only what the ladder has: `model/filter-options.ts`), `ladder-toolbar.tsx`,
 `ladder-no-results.tsx`, and the sortable column headers (`sort-header.tsx`, with the
 sort state in `column-sort.ts`). In every game a filter takes
 several picks, which add up, and filters cross each other (`src/features/views/model/picks.ts`).
