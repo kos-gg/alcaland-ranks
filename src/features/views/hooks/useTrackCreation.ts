@@ -2,16 +2,17 @@ import { useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAppDispatch } from '@/app/hooks.ts';
 import { creationEnded, creationIncomplete } from '@/app/creatingViewsSlice.ts';
-import { pollOperation, viewKeys } from '@/features/views/api/viewQueries.ts';
+import { pollOperation, viewKeys, ViewsPage } from '@/features/views/api/viewQueries.ts';
+import { creationLimitMs, USABLE_AFTER_MS } from '@/features/views/model/creation-wait.ts';
 import { View } from '@/features/views/model/view.ts';
 import { useToast } from '@/shared/components/toaster/toast.ts';
 
-const GUILD_POLL = { intervalMs: 5000, maxAttempts: 12 };
-const BACKGROUND_POLL = { intervalMs: 15000, maxAttempts: 20 };
+const POLL_INTERVAL_MS = 2000;
+const GUILD_POLL_INTERVAL_MS = 5000;
 
 /**
- * Waits for a ladder to be created and tells how it went. One that takes too long is marked as
- * incomplete, and waited for at a slower pace.
+ * Waits for a ladder to be created and tells how it went. One that takes a while is marked as
+ * incomplete, and waited for until its limit.
  */
 export const useTrackCreation = ({ operationId, simpleView, status }: View) => {
   const dispatch = useAppDispatch();
@@ -35,16 +36,31 @@ export const useTrackCreation = ({ operationId, simpleView, status }: View) => {
         isSticky: true,
       });
 
-    const track = async () => {
-      const foregroundPoll = isGuild ? GUILD_POLL : {};
-      const result = await pollOperation(operationId, {
-        ...(isIncomplete ? BACKGROUND_POLL : foregroundPoll),
+    const listedMemberCount = () =>
+      queryClient
+        .getQueriesData<ViewsPage>({ queryKey: viewKeys.ownList() })
+        .flatMap(([, page]) => page?.views ?? [])
+        .find((v) => v.simpleView.id === viewId)?.simpleView.entitiesIds.length;
+
+    const waitFor = (ms: number) => {
+      const intervalMs = isGuild ? GUILD_POLL_INTERVAL_MS : POLL_INTERVAL_MS;
+      return pollOperation(operationId, {
+        intervalMs,
+        maxAttempts: Math.ceil(ms / intervalMs),
         signal,
       });
+    };
+
+    const waitUntilLimit = async () => {
+      await refreshLists();
+      return waitFor(creationLimitMs(isGuild, listedMemberCount()) - USABLE_AFTER_MS);
+    };
+
+    const track = async () => {
+      const result = await (isIncomplete ? waitUntilLimit() : waitFor(USABLE_AFTER_MS));
       if (signal.aborted) return;
       if (result.timedOut && !isIncomplete) {
         dispatch(creationIncomplete(viewId));
-        await refreshLists();
         return;
       }
       await refreshLists();

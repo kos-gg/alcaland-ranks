@@ -318,7 +318,7 @@ describe('useViewsData', () => {
       });
     });
 
-    it('keeps waiting, more slowly, for a ladder that takes long to be created', async () => {
+    it('waits up to a minute for a ladder of characters', async () => {
       mockPollOperation
         .mockResolvedValueOnce({ id: 'op-123', status: 'FAILED', timedOut: true })
         .mockReturnValue(new Promise(() => {}));
@@ -330,8 +330,8 @@ describe('useViewsData', () => {
 
       await waitFor(() =>
         expect(mockPollOperation).toHaveBeenLastCalledWith('op-123', {
-          intervalMs: 15000,
-          maxAttempts: 20,
+          intervalMs: 2000,
+          maxAttempts: 15,
           signal: expect.any(AbortSignal),
         }),
       );
@@ -374,10 +374,12 @@ describe('useViewsData', () => {
 
       const timedOut = { id: 'op-123', status: 'FAILED', timedOut: true };
 
+      const HUNDRED_MEMBERS = Array.from({ length: 100 }, (_, i) => i);
+
       const createTimedOutGuild = async (backgroundResult: Promise<unknown>) => {
         mockPollOperation.mockResolvedValueOnce(timedOut).mockReturnValueOnce(backgroundResult);
         mockUserRequest.mockResolvedValue({
-          records: [makeSimpleView('view-1', 'Guild Ladder')],
+          records: [{ ...makeSimpleView('view-1', 'Guild Ladder'), entitiesIds: HUNDRED_MEMBERS }],
           metadata: { totalCount: 1 },
         });
         const { wrapper } = makeWrapper();
@@ -387,7 +389,7 @@ describe('useViewsData', () => {
         return result;
       };
 
-      it('marks the ladder incomplete and keeps polling in the background on timeout', async () => {
+      it('marks the ladder incomplete and waits as long as its members need', async () => {
         const result = await createTimedOutGuild(new Promise(() => {}));
 
         await waitFor(() =>
@@ -396,8 +398,8 @@ describe('useViewsData', () => {
           ),
         );
         expect(mockPollOperation).toHaveBeenLastCalledWith('op-123', {
-          intervalMs: 15000,
-          maxAttempts: 20,
+          intervalMs: 5000,
+          maxAttempts: 30,
           signal: expect.any(AbortSignal),
         });
         expect(screen.queryByRole('alert')).not.toBeInTheDocument();
