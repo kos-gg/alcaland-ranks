@@ -30,6 +30,11 @@ export const useTrackCreation = ({ operationId, simpleView, status }: View) => {
     const refreshLists = () =>
       queryClient.invalidateQueries({ queryKey: viewKeys.ownList(), refetchType: 'all' });
 
+    const showUnconfirmed = () =>
+      showError(`We couldn't confirm that ${name} was created. Check your list in a few minutes.`, {
+        isSticky: true,
+      });
+
     const track = async () => {
       const foregroundPoll = isGuild ? GUILD_POLL : {};
       const result = await pollOperation(operationId, {
@@ -47,7 +52,8 @@ export const useTrackCreation = ({ operationId, simpleView, status }: View) => {
       if (signal.aborted) return;
       dispatch(creationEnded(viewId));
       if (result.status !== 'COMPLETED') {
-        if (isIncomplete) showError(`${name} failed to sync`);
+        if (result.timedOut) showUnconfirmed();
+        else if (isIncomplete) showError(`${name} failed to sync`);
         else showError(`Failed to create ${name}`, { isSticky: true });
       } else if (isIncomplete) showInfo(`${name} is ready`);
     };
@@ -55,7 +61,9 @@ export const useTrackCreation = ({ operationId, simpleView, status }: View) => {
     track().catch(async () => {
       if (signal.aborted || isIncomplete) return;
       await refreshLists();
+      if (signal.aborted) return;
       dispatch(creationEnded(viewId));
+      showUnconfirmed();
     });
 
     return () => controller.abort();

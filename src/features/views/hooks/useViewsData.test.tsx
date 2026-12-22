@@ -11,6 +11,7 @@ import { CreatingView } from '@/features/views/components/views-page/creating-vi
 import { ToastProvider } from '@/shared/components/toaster/ToastProvider.tsx';
 import { useViewsData } from './useViewsData.ts';
 import { GameSlug } from '@/shared/game/game.ts';
+import { ApiError } from '@/shared/api/ApiError.ts';
 import { viewKeys } from '@/features/views/api/viewQueries.ts';
 import { View } from '@/features/views/model/view.ts';
 import { SimpleView } from '@/features/views/api/view-types.ts';
@@ -317,24 +318,26 @@ describe('useViewsData', () => {
       });
     });
 
-    it('removes the pending view and invalidates when polling throws a network error', async () => {
-      mockPollOperation.mockRejectedValue(new Error('Network error'));
+    it.each([
+      ['no answer comes in time', () => Promise.resolve({ status: 'FAILED', timedOut: true })],
+      ['the backend refuses to answer', () => Promise.reject(new ApiError(404))],
+    ])('asks the user to check their list when %s', async (_, answer) => {
+      mockPollOperation.mockImplementation(answer);
       const { wrapper, queryClient } = makeWrapper();
       const invalidateSpy = vi.spyOn(queryClient, 'invalidateQueries');
       const { result } = renderHook(() => useViewsData(true, 'wow'), { wrapper });
-
       await waitFor(() => expect(result.current.isLoadingOwn).toBe(false));
 
       act(() => result.current.createView(makeView('op-123', 'New View', 'pending')));
 
-      await waitFor(() => {
-        expect(result.current.ownViews.find((v) => v.operationId === 'op-123')).toBeUndefined();
-        expect(invalidateSpy).toHaveBeenCalledWith({
-          queryKey: viewKeys.ownList(),
-          refetchType: 'all',
-        });
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        "We couldn't confirm that New View was created. Check your list in a few minutes.",
+      );
+      expect(result.current.ownViews).toEqual([]);
+      expect(invalidateSpy).toHaveBeenCalledWith({
+        queryKey: viewKeys.ownList(),
+        refetchType: 'all',
       });
-      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
 
     describe('guild ladder', () => {
@@ -478,6 +481,23 @@ describe('useViewsData', () => {
 
       expect(result.current.ownViews).toHaveLength(1);
       expect(result.current.ownViews[0].status).toBe('deleting');
+    });
+
+    it('says so when the backend accepts the delete but does not complete it', async () => {
+      mockUserRequest.mockImplementation((method: string) =>
+        Promise.resolve(
+          method === 'DELETE' ? { id: 'del-op' } : { records: [makeSimpleView('v1', 'My View')] },
+        ),
+      );
+      mockPollOperation.mockResolvedValue({ id: 'del-op', status: 'FAILED' });
+      const { wrapper } = makeWrapper();
+      const { result } = renderHook(() => useViewsData(true, 'wow'), { wrapper });
+      await waitFor(() => expect(result.current.ownViews).toHaveLength(1));
+
+      await act(() => result.current.deleteView('v1'));
+
+      expect(screen.getByRole('alert')).toHaveTextContent('Failed to delete ladder');
+      expect(result.current.ownViews).toHaveLength(1);
     });
 
     it('invalidates the own views list after a successful delete', async () => {

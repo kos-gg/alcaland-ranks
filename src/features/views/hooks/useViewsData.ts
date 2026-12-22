@@ -117,7 +117,8 @@ export function useViewsData(isAuthenticated: boolean, game: GameSlug) {
     setDeletingViewId(viewId);
     try {
       const { id: operationId } = await userRequest<{ id: string }>('DELETE', `/views/${viewId}`);
-      await pollOperation(operationId, { signal });
+      const { status } = await pollOperation(operationId, { signal });
+      if (status !== 'COMPLETED') throw new Error('The ladder could not be deleted');
       forgetView(queryClient, viewId);
       dispatch(creationEnded(viewId));
     } catch {

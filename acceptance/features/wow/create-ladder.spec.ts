@@ -177,6 +177,39 @@ test.describe('WoW Retail: creating a ladder', () => {
     await expect(page.getByTitle('Delete view')).toBeVisible();
   });
 
+  test('a ladder is still created when the connection drops for a moment', async ({ page }) => {
+    await seedAuth(page);
+    await mockStaticData(page);
+    const backend = await mockLadderBackend<WowProfile, WowEntity>(page, {
+      game: 'WOW',
+      ladders: [],
+    });
+    backend.operationStatus = 'PENDING';
+    let isConnected = false;
+    let failedRequests = 0;
+    await page.route(`${API}/operations/*`, (route) => {
+      if (isConnected) return route.fallback();
+      failedRequests += 1;
+      return route.abort();
+    });
+    await page.goto('/wow');
+    await page.getByRole('button', { name: 'Track your friends' }).click();
+    await page.getByPlaceholder('e.g., Main Push Team').fill('Push Crew');
+    await page.getByPlaceholder('Name', { exact: true }).fill('Arthas');
+    await pickRealm(page, 'Tarren Mill');
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    await page.getByRole('button', { name: 'Create', exact: true }).click();
+
+    await expect.poll(() => failedRequests).toBeGreaterThan(1);
+    await expect(page.getByText('Synchronizing with server...')).toBeVisible();
+
+    isConnected = true;
+    backend.operationStatus = 'COMPLETED';
+
+    await expect(page.getByTitle('Delete view')).toBeVisible();
+    await expect(page.getByRole('alert')).toBeHidden();
+  });
+
   test('a ladder that fails to be created is told from another game', async ({ page }) => {
     await seedAuth(page);
     await mockStaticData(page);

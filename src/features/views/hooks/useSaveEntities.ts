@@ -73,9 +73,10 @@ export function useSaveEntities<D, E>(
     ]);
 
     pollOperation(operationId)
-      .then(async () => {
+      .then(async ({ timedOut }) => {
         queryClient.invalidateQueries({ queryKey: viewKeys.ownList() });
         const refetched = await fetchViewData<D>(safeViewId).catch(() => null);
+        if (timedOut && !refetched) throw new Error('The changes could not be confirmed');
         if (refetched) {
           // Swap in the refreshed ladder before dropping the pending rows, so they never blink out.
           queryClient.setQueryData(viewKeys.data(safeViewId), refetched);

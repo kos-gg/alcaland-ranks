@@ -101,6 +101,20 @@ export const fetchCachedViewData = <T>(viewId: string): Promise<ViewDataResponse
 const fetchOperation = (operationId: string, signal?: AbortSignal): Promise<OperationResult> =>
   serviceGet<OperationResult>(`/operations/${operationId}`, signal);
 
+/** A connection cut or a server error says nothing of the operation: it counts as still pending. */
+const fetchOperationIfReachable = async (
+  operationId: string,
+  signal?: AbortSignal,
+): Promise<OperationResult> => {
+  try {
+    return await fetchOperation(operationId, signal);
+  } catch (err) {
+    const isRefused = err instanceof ApiError && err.statusCode < 500;
+    if (signal?.aborted || isRefused) throw err;
+    return { id: operationId, status: 'PENDING' };
+  }
+};
+
 const POLL_INTERVAL_MS = 2000;
 const MAX_POLL_ATTEMPTS = 30;
 
@@ -125,7 +139,7 @@ export async function pollOperation(
 ): Promise<PolledOperation> {
   return (
     (await poll(
-      (sig) => fetchOperation(operationId, sig),
+      (sig) => fetchOperationIfReachable(operationId, sig),
       (op) => op.status !== 'PENDING',
       intervalMs,
       maxAttempts,
