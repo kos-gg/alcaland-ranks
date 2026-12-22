@@ -8,6 +8,7 @@ import { EntityStatus } from '@/features/views/hooks/useSaveEntities.ts';
 import { characterKey } from '@/games/wow/retail/utils.ts';
 import { LadderRow } from './ladder-row.tsx';
 import { Pager } from '@/features/views/components/shared/pager.tsx';
+import { placesMoved } from '@/features/views/model/places-moved.ts';
 import { passesPicks } from '@/features/views/model/picks.ts';
 import { matchesName } from '@/features/views/model/name-search.ts';
 import { NameSearch } from '@/features/views/components/shared/name-search.tsx';
@@ -56,6 +57,11 @@ export const CharacterLadder = memo(function CharacterLadder({
     [cachedCharacters],
   );
 
+  const moved = useMemo(() => {
+    const synced = (ladder: WowProfile[]) =>
+      ladder.filter((c) => c.score !== null).map((c) => c.id);
+    return placesMoved(synced(sortedCachedCharacters), synced(sortedCharacters));
+  }, [sortedCachedCharacters, sortedCharacters]);
   const [sort, setSort] = useState<LadderSort>(DEFAULT_SORT);
   // Each character keeps its real standing, so a filtered or sorted row still shows its rank and movement.
   const visibleCharacters = useMemo(
@@ -145,6 +151,7 @@ export const CharacterLadder = memo(function CharacterLadder({
               <LadderRow
                 key={character.id}
                 index={index}
+                positionChange={moved.get(character.id) ?? 0}
                 character={character}
                 pendingStatus={pendingStatuses.get(characterKey(character))}
                 cachedCharacters={sortedCachedCharacters}

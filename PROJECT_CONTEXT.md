@@ -337,9 +337,10 @@ user-facing strings, API wording in types and network code. Do not "unify" them.
 ### `data` vs `cached-data`
 
 `/views/:id/data` is current; `/views/:id/cached-data` is the **previous snapshot**. The
-app renders both to show movement — rank change and score delta. When `cachedCharacters`
-is empty there is no history yet and deltas must not render; `hasHistoricalData` guards
-this.
+app renders both to show movement — rank change and score delta. Rank change compares only
+those in both (`placesMoved` in `src/features/views/model/places-moved.ts`; LoL, where equal LP
+shares a place, has its own in `model/ladder.ts`), so joining or leaving a ladder moves nobody
+else.
 
 ### Ownership
 

@@ -15,6 +15,7 @@ import { getClassSlug } from '@/games/wow/class-colors.ts';
 
 interface LadderRowProps {
   index: number;
+  positionChange: number;
   character: WowProfile;
   pendingStatus?: EntityStatus;
   cachedCharacters: WowProfile[];
@@ -25,6 +26,7 @@ interface LadderRowProps {
 
 export const LadderRow = memo(function LadderRow({
   index,
+  positionChange,
   character,
   pendingStatus,
   cachedCharacters,
@@ -33,13 +35,7 @@ export const LadderRow = memo(function LadderRow({
 }: Readonly<LadderRowProps>) {
   const [isExpanded, setIsExpanded] = useState(false);
   const isSyncing = character.score === null;
-  const hasHistoricalData = cachedCharacters.length > 0;
-  const cachedIndex = cachedCharacters.findIndex((c) => c.id === character.id);
-  const positionChange = hasHistoricalData && cachedIndex !== -1 ? cachedIndex - index : null;
-
-  const showPositionChange =
-    !isSyncing && hasHistoricalData && positionChange !== null && positionChange !== 0;
-  const cachedCharacter = cachedIndex !== -1 ? cachedCharacters[cachedIndex] : undefined;
+  const cachedCharacter = cachedCharacters.find((c) => c.id === character.id);
   const ilvlGain = ilvlGained(character, cachedCharacter);
   const gained = scoreGained(character, cachedCharacter);
 
@@ -56,7 +52,7 @@ export const LadderRow = memo(function LadderRow({
             {/* The movement under the place, so a glance down the column shows who climbed. */}
             <span className="ladder-place">
               <span className="rank-number num">{index + 1}</span>
-              {showPositionChange && (
+              {positionChange !== 0 && (
                 <span
                   className={`ladder-position-change num ${positionChange > 0 ? 'improved' : 'declined'}`}
                 >

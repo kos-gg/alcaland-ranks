@@ -46,6 +46,7 @@ describe('LadderRow', () => {
       <LadderRow
         onShowRun={() => {}}
         index={0}
+        positionChange={0}
         character={makeProfile({ score: null, class: '', spec: '' })}
         pendingStatus="syncing"
         cachedCharacters={[]}
@@ -60,6 +61,7 @@ describe('LadderRow', () => {
       <LadderRow
         onShowRun={() => {}}
         index={0}
+        positionChange={0}
         character={makeProfile({ score: null, class: 'Warrior' })}
         pendingStatus="deleting"
         cachedCharacters={[]}
@@ -74,6 +76,7 @@ describe('LadderRow', () => {
       <LadderRow
         onShowRun={() => {}}
         index={0}
+        positionChange={0}
         character={makeProfile({ score: 3000 })}
         cachedCharacters={[]}
         season={null}
@@ -89,6 +92,7 @@ describe('LadderRow', () => {
       <LadderRow
         onShowRun={() => {}}
         index={0}
+        positionChange={0}
         character={makeProfile({ alias: 'The Lich King' })}
         cachedCharacters={[]}
         season={null}
@@ -102,6 +106,7 @@ describe('LadderRow', () => {
       <LadderRow
         onShowRun={() => {}}
         index={0}
+        positionChange={0}
         character={makeProfile()}
         cachedCharacters={[]}
         season={null}
@@ -110,15 +115,14 @@ describe('LadderRow', () => {
     expect(screen.queryByTitle('Alias')).not.toBeInTheDocument();
   });
 
-  it('shows position improvement when ranked higher than cached', () => {
-    const char = makeProfile({ id: 1 });
-    const cachedAtRank2 = makeProfile({ id: 1, score: 2000 });
+  it('shows the places climbed', () => {
     render(
       <LadderRow
         onShowRun={() => {}}
         index={0}
-        character={char}
-        cachedCharacters={[makeProfile({ id: 99 }), cachedAtRank2]}
+        positionChange={1}
+        character={makeProfile()}
+        cachedCharacters={[]}
         season={null}
       />,
     );
@@ -131,6 +135,7 @@ describe('LadderRow', () => {
       <LadderRow
         onShowRun={() => {}}
         index={0}
+        positionChange={0}
         character={makeProfile()}
         cachedCharacters={[]}
         season={null}
@@ -148,6 +153,7 @@ describe('LadderRow', () => {
       <LadderRow
         onShowRun={() => {}}
         index={0}
+        positionChange={0}
         character={makeProfile({ equippedItemLevel: 335.8 })}
         cachedCharacters={[]}
         season={null}
@@ -161,6 +167,7 @@ describe('LadderRow', () => {
       <LadderRow
         onShowRun={() => {}}
         index={0}
+        positionChange={0}
         character={makeProfile({ guild: 'De Tardes' })}
         cachedCharacters={[]}
         season={null}
@@ -174,6 +181,7 @@ describe('LadderRow', () => {
       <LadderRow
         onShowRun={() => {}}
         index={0}
+        positionChange={0}
         character={makeProfile()}
         cachedCharacters={[]}
         season={null}
@@ -187,6 +195,7 @@ describe('LadderRow', () => {
       <LadderRow
         onShowRun={() => {}}
         index={0}
+        positionChange={0}
         character={makeProfile({ score: 3001.6 })}
         cachedCharacters={[makeProfile({ score: 3000 })]}
         season={null}
@@ -200,6 +209,7 @@ describe('LadderRow', () => {
       <LadderRow
         onShowRun={() => {}}
         index={0}
+        positionChange={0}
         character={makeProfile({ score: 3000.3 })}
         cachedCharacters={[makeProfile({ score: 3000 })]}
         season={null}
@@ -213,6 +223,7 @@ describe('LadderRow', () => {
       <LadderRow
         onShowRun={() => {}}
         index={0}
+        positionChange={0}
         character={makeProfile({ equippedItemLevel: now })}
         cachedCharacters={[makeProfile({ equippedItemLevel: before })]}
         season={null}
