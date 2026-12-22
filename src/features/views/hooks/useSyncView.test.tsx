@@ -198,6 +198,67 @@ describe('useSyncView', () => {
   });
 
   // ---------------------------------------------------------------------------
+  // Slow sync
+  // ---------------------------------------------------------------------------
+
+  it('asks for patience when the sync takes long, and tells when it ends', async () => {
+    mockCreateSyncTask.mockResolvedValue({ id: 'task-1' });
+    mockPollSyncTask.mockResolvedValueOnce(null).mockResolvedValueOnce(makeTask('SUCCESSFUL'));
+    const { wrapper } = makeWrapper();
+
+    const { result } = renderHook(() => useSyncView(VIEW_ID), { wrapper });
+    await act(async () => {
+      result.current.triggerSync();
+    });
+
+    expect(mockShowInfo.mock.calls).toEqual([
+      ['This sync is taking longer than usual. Hang on a little longer.'],
+      ['Ladder synced'],
+    ]);
+  });
+
+  it('does not call a sync failed when it stops waiting for it', async () => {
+    mockCreateSyncTask.mockResolvedValue({ id: 'task-1' });
+    mockPollSyncTask.mockResolvedValue(null);
+    const { wrapper, queryClient } = makeWrapper();
+    const invalidateSpy = vi.spyOn(queryClient, 'invalidateQueries');
+
+    const { result } = renderHook(() => useSyncView(VIEW_ID), { wrapper });
+    await act(async () => {
+      result.current.triggerSync();
+    });
+
+    expect(mockShowInfo).toHaveBeenLastCalledWith(
+      'This ladder is taking longer than expected. Check it in a few minutes.',
+    );
+    expect(mockShowError).not.toHaveBeenCalled();
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: viewKeys.data(VIEW_ID) });
+    expect(result.current.isDisabled).toBe(false);
+    expect(result.current.statusMessage).toBeNull();
+  });
+
+  it.each([
+    ['a ladder of characters', { isGuild: false }, 60_000],
+    ['a guild ladder', { isGuild: true }, 120_000],
+  ])('waits for %s as long as its size needs', async (_, extraArguments, limitMs) => {
+    mockCreateSyncTask.mockResolvedValue({ id: 'task-1' });
+    mockPollSyncTask.mockResolvedValue(null);
+    const { wrapper, queryClient } = makeWrapper();
+    queryClient.setQueryData(viewKeys.data(VIEW_ID), {
+      data: Array.from({ length: 50 }),
+      extraArguments,
+    });
+
+    const { result } = renderHook(() => useSyncView(VIEW_ID), { wrapper });
+    await act(async () => {
+      result.current.triggerSync();
+    });
+
+    const waitedMs = mockPollSyncTask.mock.calls.reduce((total, [, ms]) => total + ms, 0);
+    expect(waitedMs).toBe(limitMs);
+  });
+
+  // ---------------------------------------------------------------------------
   // Error cases
   // ---------------------------------------------------------------------------
 

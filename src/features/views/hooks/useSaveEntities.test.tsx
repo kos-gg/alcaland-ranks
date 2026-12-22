@@ -168,6 +168,33 @@ describe('useSaveEntities', () => {
     expect(result.current.isSaving).toBe(false);
   });
 
+  it.each([
+    ['the ladder does not have them yet', () => Promise.resolve({ data: [row('Faker')] })],
+    ['the ladder cannot be read either', () => Promise.reject(new Error('network'))],
+  ])('calls no one failed when it stops waiting and %s', async (_, readLadder) => {
+    mockPollOperation.mockResolvedValue({ id: 'op-1', status: 'FAILED', timedOut: true });
+    mockServiceGet.mockImplementation(readLadder);
+    const { result } = renderSave();
+
+    await act(() => result.current.save(['Faker', 'Chovy']));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Your changes to Squad are taking longer than expected. Check it in a few minutes.',
+    );
+    expect(result.current.failed).toEqual([]);
+    expect(result.current.isSaving).toBe(false);
+  });
+
+  it('says nothing when it stops waiting but the changes are already in', async () => {
+    mockPollOperation.mockResolvedValue({ id: 'op-1', status: 'FAILED', timedOut: true });
+    const { result } = renderSave();
+
+    await act(() => result.current.save(['Faker', 'Chovy']));
+
+    await waitFor(() => expect(result.current.isSaving).toBe(false));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
   it('says nothing of the changes when the user signed out in the meantime', async () => {
     const finish = holdOperation();
     mockServiceGet.mockResolvedValue({ viewName: 'Squad', data: [row('Faker')] });

@@ -326,11 +326,11 @@ user-facing strings, API wording in types and network code. Do not "unify" them.
 
 - **Operation** — the result of any *write* (create/update/delete a view). The write
   returns `{id}`; poll `/operations/:id` until the status leaves `PENDING`. 2s × 30;
-  creating a ladder has its own limits (`model/creation-wait.ts`).
+  creating a ladder has its own limits (`model/ladder-wait.ts`).
 - **Task** — the manual **Sync** button only. `POST /tasks` with
-  `CACHE_GAME_VIEW_DATA_TASK`, poll `/tasks/:id`. 2s × 10, and the server may respond
-  with a `retryAfter` cooldown (persisted in `localStorage` under
-  `alcaland:cooldown:<viewId>`).
+  `CACHE_GAME_VIEW_DATA_TASK`, poll `/tasks/:id` every 5s, within the same limits as
+  creating a ladder. The server may respond with a `retryAfter` cooldown (persisted in
+  `localStorage` under `alcaland:cooldown:<viewId>`).
 
 ### `data` vs `cached-data`
 

@@ -37,7 +37,8 @@ const isOpen = (viewId: string) => window.location.pathname.includes(`/${viewId}
  * entities are pending as "syncing" and removed ones as "deleting" until the operation ends
  * and the refreshed /data has arrived. Entities the operation could not add or remove end
  * up in `failed`, whatever the operation's status: the backend completes it even when some
- * entities fail to sync, and an entity that never synced is simply absent from /data.
+ * entities fail to sync, and an entity that never synced is simply absent from /data. When the
+ * wait runs out no one is called failed: the backend may still be at it.
  * Both are kept in the store, so they are still there when the user leaves the ladder and returns.
  */
 export function useSaveEntities<D, E>(
@@ -93,7 +94,6 @@ export function useSaveEntities<D, E>(
         queryClient.invalidateQueries({ queryKey: viewKeys.ownList() });
         const refetched = await fetchViewData<D>(safeViewId).catch(() => null);
         if (!isStillSaving()) return;
-        if (timedOut && !refetched) throw new Error('The changes could not be confirmed');
         let notSaved: E[] = [];
         if (refetched) {
           // Swap in the refreshed ladder before dropping the pending rows, so they never blink out.
@@ -106,6 +106,16 @@ export function useSaveEntities<D, E>(
           ];
         } else {
           queryClient.invalidateQueries({ queryKey: viewKeys.data(safeViewId) });
+        }
+        if (timedOut) {
+          dispatch(savingEnded({ viewId: safeViewId, failed: [] }));
+          if (!refetched || notSaved.length > 0) {
+            showError(
+              `Your changes to ${viewName} are taking longer than expected. Check it in a few minutes.`,
+              { isSticky: true },
+            );
+          }
+          return;
         }
         dispatch(savingEnded({ viewId: safeViewId, failed: notSaved }));
         if (notSaved.length > 0 && !isOpen(safeViewId)) {

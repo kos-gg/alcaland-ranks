@@ -27,9 +27,38 @@ test.describe('WoW Retail: syncing a ladder', () => {
       type: 'CACHE_GAME_VIEW_DATA_TASK',
       arguments: { viewId: VALID_VIEW_ID },
     } satisfies SyncRequest);
-    // The task is polled every 2s.
+    // The task is polled every 5s.
     await expect(arthas).toContainText('3,100', { timeout: 10_000 });
     // The button counts down to the next sync, and waits for it.
     await expect(page.getByRole('button', { name: /^Next sync in/ })).toBeDisabled();
+  });
+
+  test('a sync that takes too long asks for patience, and is never called failed', async ({
+    page,
+  }) => {
+    await seedAuth(page);
+    await mockStaticData(page);
+    const backend = await mockLadderBackend<WowProfile, WowEntity>(page, {
+      game: 'WOW',
+      members: [mockCharacter],
+    });
+    backend.isSyncStuck = true;
+    await page.clock.install();
+    const passTimeUntilTold = (message: string) =>
+      expect(async () => {
+        await page.clock.runFor(2_500);
+        await expect(page.getByText(message)).toBeVisible({ timeout: 200 });
+      }).toPass({ intervals: [50] });
+
+    await page.goto(`/wow/${VALID_VIEW_ID}`);
+    await page.getByRole('button', { name: 'Sync' }).click();
+
+    await passTimeUntilTold('This sync is taking longer than usual. Hang on a little longer.');
+    await expect(page.getByRole('button', { name: 'Syncing...' })).toBeDisabled();
+    await passTimeUntilTold(
+      'This ladder is taking longer than expected. Check it in a few minutes.',
+    );
+    await expect(page.getByRole('button', { name: 'Sync' })).toBeEnabled();
+    await expect(page.getByText(/failed/)).toBeHidden();
   });
 });
