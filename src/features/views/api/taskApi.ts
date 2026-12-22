@@ -1,4 +1,4 @@
-import { serviceGet, serviceRequest } from '@/shared/api/httpClient.ts';
+import { serviceGet, userRequest } from '@/shared/api/httpClient.ts';
 import { poll } from '@/shared/utils/poll.ts';
 
 export interface TaskStatusDetails {
@@ -16,7 +16,7 @@ export interface TaskResponse {
 const POLL_INTERVAL_MS = 5000;
 
 export async function createSyncTask(viewId: string): Promise<{ id: string }> {
-  return serviceRequest<{ id: string }>('POST', '/tasks', {
+  return userRequest<{ id: string }>('POST', '/tasks', {
     type: 'CACHE_GAME_VIEW_DATA_TASK',
     arguments: { viewId },
   });

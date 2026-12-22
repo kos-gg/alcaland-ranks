@@ -5,7 +5,7 @@ const mockServiceGet = vi.fn();
 
 vi.mock('@/shared/api/httpClient.ts', () => ({
   serviceGet: (...args: unknown[]) => mockServiceGet(...args),
-  serviceRequest: vi.fn(),
+  userRequest: vi.fn(),
 }));
 
 const task = (status: string) => ({ id: 'task-1', taskStatus: { status, retryAfter: null } });
