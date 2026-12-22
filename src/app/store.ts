@@ -1,11 +1,13 @@
 import { configureStore } from '@reduxjs/toolkit';
 import authReducer from '@/app/authSlice.ts';
 import creatingViewsReducer from '@/app/creatingViewsSlice.ts';
+import savingViewsReducer from '@/app/savingViewsSlice.ts';
 
 export const store = configureStore({
   reducer: {
     auth: authReducer,
     creatingViews: creatingViewsReducer,
+    savingViews: savingViewsReducer,
   },
 });
 

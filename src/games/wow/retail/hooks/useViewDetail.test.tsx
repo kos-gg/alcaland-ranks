@@ -6,6 +6,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { Provider } from 'react-redux';
 import { ToastProvider } from '@/shared/components/toaster/ToastProvider.tsx';
 import { configureStore } from '@reduxjs/toolkit';
+import savingViewsReducer from '@/app/savingViewsSlice.ts';
 import authReducer from '@/app/authSlice.ts';
 import { useViewDetail } from './useViewDetail.ts';
 import { viewKeys } from '@/features/views/api/viewQueries.ts';
@@ -75,7 +76,7 @@ const makeNewProfile = (name: string): WowProfile => ({
 
 const makeWrapper = (username: string | null = null) => {
   const store = configureStore({
-    reducer: { auth: authReducer },
+    reducer: { auth: authReducer, savingViews: savingViewsReducer },
     preloadedState: {
       auth: {
         accessToken: username ? 'token' : null,

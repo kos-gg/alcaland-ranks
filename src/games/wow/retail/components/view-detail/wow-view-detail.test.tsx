@@ -2,6 +2,7 @@ import { ReactNode } from 'react';
 import { render, screen } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
+import savingViewsReducer from '@/app/savingViewsSlice.ts';
 import authReducer from '@/app/authSlice.ts';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
@@ -98,7 +99,9 @@ const renderView = (
   mockUseViewDetail.mockReturnValue({ ...defaultViewDetail, ...viewDetail });
   mockUseSyncView.mockReturnValue({ ...defaultSyncView, ...syncView });
   return render(
-    <Provider store={configureStore({ reducer: { auth: authReducer } })}>
+    <Provider
+      store={configureStore({ reducer: { auth: authReducer, savingViews: savingViewsReducer } })}
+    >
       <GameContext.Provider value="wow">
         <WowViewDetail />
       </GameContext.Provider>
