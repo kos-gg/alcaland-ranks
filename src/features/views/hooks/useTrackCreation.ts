@@ -47,7 +47,8 @@ export const useTrackCreation = ({ operationId, simpleView, status }: View) => {
       if (signal.aborted) return;
       dispatch(creationEnded(viewId));
       if (result.status !== 'COMPLETED') {
-        showError(isIncomplete ? `${name} failed to sync` : `Failed to create ${name}`);
+        if (isIncomplete) showError(`${name} failed to sync`);
+        else showError(`Failed to create ${name}`, { isSticky: true });
       } else if (isIncomplete) showInfo(`${name} is ready`);
     };
 

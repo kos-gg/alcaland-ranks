@@ -199,6 +199,9 @@ test.describe('WoW Retail: creating a ladder', () => {
     await expect(page).toHaveURL('/wow-forever');
     backend.operationStatus = 'FAILED';
 
-    await expect(page.getByRole('alert')).toHaveText('Failed to create Push Crew');
+    const failure = page.getByRole('alert');
+    await expect(failure).toHaveText('Failed to create Push Crew');
+    await failure.getByRole('button', { name: 'Close' }).click();
+    await expect(failure).toBeHidden();
   });
 });

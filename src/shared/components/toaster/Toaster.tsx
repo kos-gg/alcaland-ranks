@@ -1,3 +1,4 @@
+import { X } from 'lucide-react';
 import { useToast } from './toast.ts';
 import './Toaster.css';
 
@@ -15,6 +16,11 @@ export function Toaster() {
           onClick={() => dismiss(t.id)}
         >
           {t.message}
+          {t.isSticky && (
+            <button type="button" className="toast-close" aria-label="Close">
+              <X size={16} />
+            </button>
+          )}
         </div>
       ))}
     </div>

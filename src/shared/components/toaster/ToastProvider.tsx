@@ -19,16 +19,20 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const show = useCallback(
-    (message: string, variant: Toast['variant']) => {
+    (message: string, variant: Toast['variant'], isSticky = false) => {
       const id = nextId++;
-      setToasts((prev) => [...prev, { id, message, variant }]);
+      setToasts((prev) => [...prev, { id, message, variant, isSticky }]);
+      if (isSticky) return;
       const timer = setTimeout(() => dismiss(id), DISMISS_AFTER_MS[variant]);
       timers.current.push(timer);
     },
     [dismiss],
   );
 
-  const showError = useCallback((message: string) => show(message, 'error'), [show]);
+  const showError = useCallback(
+    (message: string, options?: { isSticky: boolean }) => show(message, 'error', options?.isSticky),
+    [show],
+  );
   const showInfo = useCallback((message: string) => show(message, 'info'), [show]);
 
   return (
