@@ -42,6 +42,7 @@ export function WowViewDetail() {
 
   const sync = useSyncView(viewId);
   const { classes, pickedClasses, setPickedClasses } = useClassFilter(profiles);
+  const [search, setSearch] = useState('');
 
   const [shownRun, setShownRun] = useState<ShownRun | null>(null);
   const showRun = useCallback(
@@ -107,6 +108,8 @@ export function WowViewDetail() {
               classes={classes}
               pickedClasses={pickedClasses}
               onPickClasses={setPickedClasses}
+              search={search}
+              onSearch={setSearch}
               onShowRun={showRun}
             />
             {season && (
@@ -115,6 +118,7 @@ export function WowViewDetail() {
                 cachedProfiles={cachedProfiles}
                 season={season}
                 pickedClasses={pickedClasses}
+                search={search}
                 shownRun={shownRun}
                 onRunShown={markRunShown}
               />

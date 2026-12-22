@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { CharacterLadder } from './character-ladder.tsx';
 import { useClassFilter } from '@/games/wow/retail/hooks/useClassFilter.ts';
@@ -40,6 +41,7 @@ const makeLadder = (count: number) =>
 
 function Ladder({ characters, cachedCharacters }: Record<string, WowProfile[]>) {
   const { classes, pickedClasses, setPickedClasses } = useClassFilter(characters);
+  const [search, setSearch] = useState('');
   return (
     <CharacterLadder
       characters={characters}
@@ -49,6 +51,8 @@ function Ladder({ characters, cachedCharacters }: Record<string, WowProfile[]>) 
       classes={classes}
       pickedClasses={pickedClasses}
       onPickClasses={setPickedClasses}
+      search={search}
+      onSearch={setSearch}
       onShowRun={() => {}}
     />
   );
@@ -76,7 +80,7 @@ describe('CharacterLadder', () => {
     expect(screen.getByTestId('ladder-row-1')).toBeInTheDocument();
   });
 
-  it('folds from a header button that says whether it is open, hiding the controls too', async () => {
+  it('folds from a header button that says whether it is open, keeping the search for the dungeons', async () => {
     renderLadder([makeProfile(1, 'Arthas', 3000)]);
     const toggle = screen.getByRole('button', { name: 'Ladder' });
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
@@ -84,7 +88,7 @@ describe('CharacterLadder', () => {
     await userEvent.click(toggle);
 
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
+    expect(screen.getByRole('searchbox')).toBeInTheDocument();
   });
 
   it('does not fold when a class filter in the header is picked', async () => {
