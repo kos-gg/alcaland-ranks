@@ -1,12 +1,14 @@
 .realm-combobox {
   position: relative;
-  flex: 1;
+  /* Realms have longer names than characters, up to "Chamber of Aspects". */
+  flex: 1.8;
   min-width: 0;
 }
 
 .realm-combobox-input {
   width: 100%;
   cursor: text;
+  text-overflow: ellipsis;
 }
 
 .realm-options {
