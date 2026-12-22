@@ -318,6 +318,28 @@ describe('useViewsData', () => {
       });
     });
 
+    it('keeps waiting, more slowly, for a ladder that takes long to be created', async () => {
+      mockPollOperation
+        .mockResolvedValueOnce({ id: 'op-123', status: 'FAILED', timedOut: true })
+        .mockReturnValue(new Promise(() => {}));
+      const { wrapper } = makeWrapper();
+      const { result } = renderHook(() => useViewsData(true, 'wow'), { wrapper });
+      await waitFor(() => expect(result.current.isLoadingOwn).toBe(false));
+
+      act(() => result.current.createView(makeView('op-123', 'New View', 'pending')));
+
+      await waitFor(() =>
+        expect(mockPollOperation).toHaveBeenLastCalledWith('op-123', {
+          intervalMs: 15000,
+          maxAttempts: 20,
+          signal: expect.any(AbortSignal),
+        }),
+      );
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      // The backend doesn't list it yet, so it can't be opened.
+      expect(result.current.ownViews).toEqual([makeView('op-123', 'New View', 'pending')]);
+    });
+
     it.each([
       ['no answer comes in time', () => Promise.resolve({ status: 'FAILED', timedOut: true })],
       ['the backend refuses to answer', () => Promise.reject(new ApiError(404))],

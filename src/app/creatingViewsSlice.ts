@@ -13,7 +13,7 @@ export const creatingViewsSlice = createSlice({
     creationStarted: (state, action: PayloadAction<View>) => {
       state.push(action.payload);
     },
-    /** Its guild is taking long: the ladder can be opened, but members are missing. */
+    /** It is taking long: once the backend lists it, it can be opened, but members are missing. */
     creationIncomplete: (state, action: PayloadAction<string>) => {
       const view = state.find((v) => v.simpleView.id === action.payload);
       if (view) view.status = 'incomplete';

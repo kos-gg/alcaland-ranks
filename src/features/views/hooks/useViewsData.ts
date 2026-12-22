@@ -98,10 +98,13 @@ export function useViewsData(isAuthenticated: boolean, game: GameSlug) {
     const incompleteIds = new Set(
       creating.filter((v) => v.status === 'incomplete').map((v) => v.simpleView.id),
     );
-    const notListed = creating.filter((v) => !serverIds.has(v.simpleView.id));
-    const all = [...serverOwnViews, ...notListed].map((v) =>
+    const listed = serverOwnViews.map((v) =>
       incompleteIds.has(v.simpleView.id) ? { ...v, status: 'incomplete' as const } : v,
     );
+    const notListed = creating
+      .filter((v) => !serverIds.has(v.simpleView.id))
+      .map((v) => ({ ...v, status: 'pending' as const }));
+    const all = [...listed, ...notListed];
     return deletingViewId
       ? all.map((v) =>
           v.simpleView.id === deletingViewId ? { ...v, status: 'deleting' as const } : v,

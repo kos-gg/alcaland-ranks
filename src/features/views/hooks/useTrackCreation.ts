@@ -10,8 +10,8 @@ const GUILD_POLL = { intervalMs: 5000, maxAttempts: 12 };
 const BACKGROUND_POLL = { intervalMs: 15000, maxAttempts: 20 };
 
 /**
- * Waits for a ladder to be created and tells how it went. A guild that takes too long is
- * marked as incomplete, and waited for at a slower pace.
+ * Waits for a ladder to be created and tells how it went. One that takes too long is marked as
+ * incomplete, and waited for at a slower pace.
  */
 export const useTrackCreation = ({ operationId, simpleView, status }: View) => {
   const dispatch = useAppDispatch();
@@ -42,8 +42,7 @@ export const useTrackCreation = ({ operationId, simpleView, status }: View) => {
         signal,
       });
       if (signal.aborted) return;
-      if (isGuild && result.timedOut) {
-        if (isIncomplete) return;
+      if (result.timedOut && !isIncomplete) {
         dispatch(creationIncomplete(viewId));
         await refreshLists();
         return;
@@ -53,13 +52,16 @@ export const useTrackCreation = ({ operationId, simpleView, status }: View) => {
       dispatch(creationEnded(viewId));
       if (result.status !== 'COMPLETED') {
         if (result.timedOut) showUnconfirmed();
-        else if (isIncomplete) showError(`${name} failed to sync`);
-        else showError(`Failed to create ${name}`, { isSticky: true });
+        else {
+          showError(isIncomplete ? `${name} failed to sync` : `Failed to create ${name}`, {
+            isSticky: true,
+          });
+        }
       } else if (isIncomplete) showInfo(`${name} is ready`);
     };
 
     track().catch(async () => {
-      if (signal.aborted || isIncomplete) return;
+      if (signal.aborted) return;
       await refreshLists();
       if (signal.aborted) return;
       dispatch(creationEnded(viewId));
