@@ -32,6 +32,9 @@ yarn-error.log*
 .idea/
 .claude/*
 !.claude/skills/
+.claude/skills/*
+!.claude/skills/commit/
+!.claude/skills/pull-request/
 
 # typescript: tsc -b's cache, and what it emits from vite.config.ts
 *.tsbuildinfo

@@ -22,7 +22,7 @@ Fill in `.github/pull_request_template.md`. Keep its headings and checkboxes, an
 
 1. Make sure the work is committed (use the `commit` skill) and that you are not on `main`.
 2. Before pushing, run everything in "Before calling it done" in `CODING_RULES.md`. Do not open the PR with failures unless you tell the user about them.
-   If port 5173 is in use, it is usually the user's own dev server: leave it running, because Playwright would reuse it without the API mocks. Run the suite on port 5174 instead, with the temporary config described in the `add-game` skill's "Step 6 — Verify".
+   If port 5173 is in use, it is usually the user's own dev server: leave it running, because Playwright would reuse it without the API mocks. Run the suite on port 5174 instead, with a temporary `playwright.tmp-5174.config.ts`: a copy of `playwright.config.ts` with `baseURL` and the web server `url` on `http://localhost:5174`, the command `pnpm dev --mode acceptance --port 5174 --strictPort` and `reuseExistingServer: false`. Delete it afterwards.
 3. Push the branch: `git push -u origin <branch>`.
 4. Create the PR against `main` with a heredoc body:
    ```bash
