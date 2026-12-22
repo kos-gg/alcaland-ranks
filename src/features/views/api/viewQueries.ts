@@ -85,6 +85,13 @@ export const fetchCurrentOwners = async (
     })
   ).owners;
 
+/** Drops a ladder that was deleted from the cache, so going back to it asks the backend again. */
+export const forgetView = (queryClient: QueryClient, viewId: string): void => {
+  queryClient.removeQueries({ queryKey: viewKeys.detail(viewId) });
+  queryClient.removeQueries({ queryKey: viewKeys.data(viewId) });
+  queryClient.removeQueries({ queryKey: viewKeys.cachedData(viewId) });
+};
+
 export const fetchViewData = <T>(viewId: string): Promise<ViewDataResponse<T>> =>
   serviceGet<ViewDataResponse<T>>(`/views/${viewId}/data`);
 

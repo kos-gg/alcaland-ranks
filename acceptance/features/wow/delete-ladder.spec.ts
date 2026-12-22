@@ -34,4 +34,37 @@ test.describe('WoW Retail: deleting a ladder', () => {
     await expect(page).toHaveURL('/wow');
     expect(backend.deleted()).toBe(true);
   });
+
+  test('going back to a ladder deleted from its page says it no longer exists', async ({ page }) => {
+    await seedAuth(page);
+    await mockStaticData(page);
+    await mockLadderBackend<WowProfile, WowEntity>(page, { game: 'WOW' });
+    await page.goto(`/wow/${VALID_VIEW_ID}`);
+    await page.getByRole('button', { name: 'More actions' }).click();
+    await page.getByRole('menuitem', { name: 'Delete' }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();
+    await expect(page.getByText('My Ladder deleted')).toBeVisible();
+    await expect(page).toHaveURL('/wow');
+
+    await page.goBack();
+
+    await expect(page.getByRole('dialog', { name: 'Ladder not found' })).toBeVisible();
+    await expect(page).toHaveURL('/wow');
+  });
+
+  test('going back to a ladder deleted from the list says it no longer exists', async ({ page }) => {
+    await seedAuth(page);
+    await mockStaticData(page);
+    await mockLadderBackend<WowProfile, WowEntity>(page, { game: 'WOW' });
+    await page.goto(`/wow/${VALID_VIEW_ID}`);
+    await page.getByRole('link', { name: 'Back' }).click();
+    await page.getByTitle('Delete view').click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();
+    await expect(page.getByRole('heading', { name: 'My Ladder' })).toBeHidden();
+
+    await page.goBack();
+
+    await expect(page.getByRole('dialog', { name: 'Ladder not found' })).toBeVisible();
+    await expect(page).toHaveURL('/wow');
+  });
 });

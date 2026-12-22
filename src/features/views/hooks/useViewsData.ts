@@ -8,6 +8,7 @@ import { GameSlug } from '@/shared/game/game.ts';
 import {
   viewKeys,
   fetchOwnViews,
+  forgetView,
   pollOperation,
   ViewsPage,
   VIEWS_PAGE_SIZE,
@@ -187,6 +188,7 @@ export function useViewsData(isAuthenticated: boolean, game: GameSlug) {
     try {
       const { id: operationId } = await userRequest<{ id: string }>('DELETE', `/views/${viewId}`);
       await pollOperation(operationId, { signal });
+      forgetView(queryClient, viewId);
     } catch {
       if (!signal.aborted)
         showError(`Failed to ${onlyLeaves ? 'leave' : 'delete'} ladder — please try again`);

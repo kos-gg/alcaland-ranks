@@ -6,6 +6,7 @@ import { userRequest } from '@/shared/api/httpClient.ts';
 import { useToast } from '@/shared/components/toaster/toast.ts';
 import {
   fetchCurrentOwners,
+  forgetView,
   OWNER_POLL_INTERVAL_MS,
   pollOperation,
   viewKeys,
@@ -42,8 +43,10 @@ export function useLeaveLadder(viewId: string, name: string) {
       if (status !== 'COMPLETED') throw new Error('The ladder could not be left');
 
       showInfo(isLastOwner ? `${name} deleted` : `You left ${name}`);
-      if (isLastOwner) goToOwnLadders();
-      else await queryClient.invalidateQueries({ queryKey: detailKey });
+      if (isLastOwner) {
+        goToOwnLadders();
+        forgetView(queryClient, viewId);
+      } else await queryClient.invalidateQueries({ queryKey: detailKey });
     },
     onError: () => showError('Failed to leave ladder — please try again'),
     onSettled: () => {

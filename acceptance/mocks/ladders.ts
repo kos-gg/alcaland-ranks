@@ -179,6 +179,10 @@ export async function mockLadderBackend<M, E>(
       backend.followed = method === 'PUT' ? [{ ...ladder(game), owners: ['sanxei'], extraArguments }] : [];
       return route.fulfill({ status: 204 });
     }
+    const isGone = backend.deleted() && backend.owners.length === 0;
+    if (isGone && path.startsWith(`/views/${VALID_VIEW_ID}`)) {
+      return route.fulfill({ status: 404, json: { status: 404, code: 'NOT_FOUND' } });
+    }
     if (path === `/views/${VALID_VIEW_ID}/data`) {
       return reply<ViewDataResponse<M>>(route, {
         viewName: ladderName(),
