@@ -11,6 +11,7 @@ import { GameContext } from '@/shared/game/game.ts';
 import { viewKeys } from '@/features/views/api/viewQueries.ts';
 import { ApiError } from '@/shared/api/ApiError.ts';
 import authReducer from '@/app/authSlice.ts';
+import creatingViewsReducer from '@/app/creatingViewsSlice.ts';
 import { MockViewsList, MockCreateView, makeSimpleView } from '@/app/App.mocks.tsx';
 
 // ---------------------------------------------------------------------------
@@ -66,7 +67,7 @@ vi.mock('@/features/views/components/views-page/views-list.tsx', () => ({
 // ---------------------------------------------------------------------------
 const createStore = (authenticated = true, username: string | null = null) =>
   configureStore({
-    reducer: { auth: authReducer },
+    reducer: { auth: authReducer, creatingViews: creatingViewsReducer },
     preloadedState: {
       auth: authenticated
         ? {

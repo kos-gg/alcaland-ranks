@@ -11,13 +11,36 @@ import { LolViewDetail } from '@/games/lol/components/view-detail/lol-view-detai
 import { WowViewDetail } from '@/games/wow/retail/components/view-detail/wow-view-detail.tsx';
 import { LoginPage } from '@/features/auth/LoginPage.tsx';
 import { GameLayout } from '@/shared/game/game-layout.tsx';
+import { CreatingView } from '@/features/views/components/views-page/creating-view.tsx';
+import { useAppSelector } from '@/app/hooks.ts';
+import { selectCreatingViews } from '@/app/creatingViewsSlice.ts';
 import { LegacyViewRedirect } from './legacy-view-redirect.tsx';
+import { Game, UncheckedEntity } from '@/features/views/api/view-types.ts';
+import { CharacterRef, formatCharacterName } from '@/games/wow/forever/model/character.ts';
+import { formatRiotId, RiotId } from '@/games/lol/model/riot-id.ts';
 import './App.css';
 
+/** How each game names a character or player that could not be added to a new ladder. */
+const formatEntity: Record<Game, (entity: UncheckedEntity) => string> = {
+  WOW: ({ name }) => name,
+  WOW_CLASSIC: ({ name }) => name,
+  WOW_FOREVER: (character) => formatCharacterName(character as CharacterRef),
+  LOL: (riotId) => formatRiotId(riotId as RiotId),
+};
+
 export function App() {
+  const creatingViews = useAppSelector(selectCreatingViews);
+
   return (
     <div className="app-layout">
       <Spinner />
+      {creatingViews.map((view) => (
+        <CreatingView
+          key={view.operationId}
+          view={view}
+          formatEntity={formatEntity[view.simpleView.game]}
+        />
+      ))}
       <main className="app-main">
         <Routes>
           <Route path="/" element={<Navigate to="/wow" replace />} />

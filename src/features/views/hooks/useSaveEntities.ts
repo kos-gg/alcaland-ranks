@@ -1,5 +1,8 @@
-import { useState } from 'react';
+import { useStore } from 'react-redux';
 import { useQueryClient } from '@tanstack/react-query';
+import { useAppDispatch, useAppSelector } from '@/app/hooks.ts';
+import { savingEnded, savingStarted, selectSavingView } from '@/app/savingViewsSlice.ts';
+import type { RootState } from '@/app/store';
 import { userRequest } from '@/shared/api/httpClient.ts';
 import { useToast } from '@/shared/components/toaster/toast.ts';
 import { Game } from '@/features/views/api/view-types.ts';
@@ -25,6 +28,9 @@ export interface SaveEntitiesOptions<D, E> {
 }
 
 const SAVE_FAILED = 'Failed to save changes — please try again';
+const NOTHING: never[] = [];
+
+const isOpen = (viewId: string) => window.location.pathname.includes(`/${viewId}`);
 
 /**
  * Saves a ladder's new entity list and tracks it until the backend has synced it: added
@@ -32,6 +38,7 @@ const SAVE_FAILED = 'Failed to save changes — please try again';
  * and the refreshed /data has arrived. Entities the operation could not add or remove end
  * up in `failed`, whatever the operation's status: the backend completes it even when some
  * entities fail to sync, and an entity that never synced is simply absent from /data.
+ * Both are kept in the store, so they are still there when the user leaves the ladder and returns.
  */
 export function useSaveEntities<D, E>(
   viewId: string | undefined,
@@ -41,9 +48,12 @@ export function useSaveEntities<D, E>(
 ) {
   const queryClient = useQueryClient();
   const { showError } = useToast();
-  const [pending, setPending] = useState<PendingEntity<E>[]>([]);
-  const [failed, setFailed] = useState<E[]>([]);
+  const dispatch = useAppDispatch();
+  const store = useStore<RootState>();
   const safeViewId = viewId ?? '';
+  const saving = useAppSelector(selectSavingView(safeViewId));
+  const pending = (saving?.pending ?? NOTHING) as PendingEntity<E>[];
+  const failed = (saving?.failed ?? NOTHING) as E[];
 
   const save = async (entities: E[]): Promise<string | null> => {
     const current = data.map(fromData);
@@ -52,7 +62,6 @@ export function useSaveEntities<D, E>(
     const added = entities.filter((e) => !currentKeys.has(key(e)));
     const removed = current.filter((e) => !savedKeys.has(key(e)));
     if (added.length === 0 && removed.length === 0) return null;
-    setFailed([]);
 
     let operationId: string;
     try {
@@ -67,33 +76,49 @@ export function useSaveEntities<D, E>(
       return formatLimitError(err, noun) ?? SAVE_FAILED;
     }
 
-    setPending([
-      ...added.map((entity) => ({ entity, status: 'syncing' as const })),
-      ...removed.map((entity) => ({ entity, status: 'deleting' as const })),
-    ]);
+    dispatch(
+      savingStarted({
+        viewId: safeViewId,
+        pending: [
+          ...added.map((entity) => ({ entity, status: 'syncing' as const })),
+          ...removed.map((entity) => ({ entity, status: 'deleting' as const })),
+        ],
+      }),
+    );
+    // Signing out drops it from the store: there is no one left to tell.
+    const isStillSaving = () => !!selectSavingView(safeViewId)(store.getState());
 
     pollOperation(operationId)
-      .then(async () => {
+      .then(async ({ timedOut }) => {
         queryClient.invalidateQueries({ queryKey: viewKeys.ownList() });
         const refetched = await fetchViewData<D>(safeViewId).catch(() => null);
+        if (!isStillSaving()) return;
+        if (timedOut && !refetched) throw new Error('The changes could not be confirmed');
+        let notSaved: E[] = [];
         if (refetched) {
           // Swap in the refreshed ladder before dropping the pending rows, so they never blink out.
           queryClient.setQueryData(viewKeys.data(safeViewId), refetched);
           const synced = (refetched.data ?? []).map(fromData);
           const syncedKeys = new Set(synced.map(key));
-          setFailed([
+          notSaved = [
             ...entities.filter((e) => !syncedKeys.has(key(e))),
             ...synced.filter((e) => !savedKeys.has(key(e))),
-          ]);
+          ];
         } else {
           queryClient.invalidateQueries({ queryKey: viewKeys.data(safeViewId) });
         }
-        setPending([]);
+        dispatch(savingEnded({ viewId: safeViewId, failed: notSaved }));
+        if (notSaved.length > 0 && !isOpen(safeViewId)) {
+          showError(`Some changes to ${viewName} couldn't be saved. Open it to see which.`, {
+            isSticky: true,
+          });
+        }
       })
       .catch(() => {
-        setPending([]);
+        if (!isStillSaving()) return;
+        dispatch(savingEnded({ viewId: safeViewId, failed: [] }));
         queryClient.invalidateQueries({ queryKey: viewKeys.data(safeViewId) });
-        showError(SAVE_FAILED);
+        showError(`Failed to save changes to ${viewName} — please try again`, { isSticky: true });
       });
     return null;
   };
@@ -107,6 +132,8 @@ export function useSaveEntities<D, E>(
     failed,
     isSaving: pending.length > 0,
     save,
-    clearFailed: () => setFailed([]),
+    clearFailed: () => {
+      dispatch(savingEnded({ viewId: safeViewId, failed: [] }));
+    },
   };
 }

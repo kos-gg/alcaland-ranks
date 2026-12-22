@@ -1,7 +1,11 @@
 import React from 'react';
-import { renderHook, act, waitFor } from '@testing-library/react';
+import { renderHook, act, screen, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { Provider } from 'react-redux';
+import { configureStore } from '@reduxjs/toolkit';
+import authReducer, { clearTokens } from '@/app/authSlice.ts';
+import savingViewsReducer from '@/app/savingViewsSlice.ts';
 import { ToastProvider } from '@/shared/components/toaster/ToastProvider.tsx';
 import { ApiError } from '@/shared/api/ApiError.ts';
 import { OperationResult } from '@/features/views/api/view-types.ts';
@@ -43,13 +47,18 @@ const OPTIONS = {
 
 const renderSave = (data: Row[] = [row('Faker'), row('Caps')]) => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const store = configureStore({
+    reducer: { auth: authReducer, savingViews: savingViewsReducer },
+  });
   const wrapper = ({ children }: { children: React.ReactNode }) => (
-    <QueryClientProvider client={queryClient}>
-      <ToastProvider>{children}</ToastProvider>
-    </QueryClientProvider>
+    <Provider store={store}>
+      <QueryClientProvider client={queryClient}>
+        <ToastProvider>{children}</ToastProvider>
+      </QueryClientProvider>
+    </Provider>
   );
   const hook = renderHook(() => useSaveEntities(VIEW_ID, 'Squad', data, OPTIONS), { wrapper });
-  return { ...hook, queryClient };
+  return { ...hook, queryClient, store };
 };
 
 /** Lets a test decide when the backend operation ends. */
@@ -157,6 +166,21 @@ describe('useSaveEntities', () => {
 
     await waitFor(() => expect(result.current.failed).toEqual(['Chovy']));
     expect(result.current.isSaving).toBe(false);
+  });
+
+  it('says nothing of the changes when the user signed out in the meantime', async () => {
+    const finish = holdOperation();
+    mockServiceGet.mockResolvedValue({ viewName: 'Squad', data: [row('Faker')] });
+    const { result, store } = renderSave();
+    await act(() => result.current.save(['Faker', 'Chovy']));
+
+    act(() => {
+      store.dispatch(clearTokens());
+    });
+    await finish('COMPLETED');
+
+    expect(result.current.failed).toEqual([]);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('names the entities in the limit message', async () => {

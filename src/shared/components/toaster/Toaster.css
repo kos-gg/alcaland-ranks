@@ -20,6 +20,17 @@
   box-shadow: var(--lift);
 }
 
+.toast-close {
+  float: right;
+  display: flex;
+  margin-left: 0.75rem;
+  padding: 0.125rem;
+  background: transparent;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+}
+
 .toast--error {
   border: 1px solid var(--danger-edge);
   border-left: 3px solid var(--danger);

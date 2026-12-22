@@ -25,7 +25,7 @@ export function HeaderSync({
       info={
         <>
           <Clock className="header-button-info-icon" aria-hidden={true} />
-          Syncs every day automatically
+          Syncs every couple of hours automatically
         </>
       }
     >

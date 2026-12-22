@@ -164,6 +164,68 @@ test.describe('WoW Retail: editing a ladder', () => {
     await expect(rowOf(page, 'Jaina')).toHaveCount(0);
   });
 
+  test('the changes being saved are still in sight after leaving the ladder', async ({ page }) => {
+    const backend = await mockLadderBackend<WowProfile, WowEntity>(page, {
+      game: 'WOW',
+      members: [arthas, jaina],
+    });
+    backend.operationStatus = 'PENDING';
+    await page.goto(`/wow/${VALID_VIEW_ID}`);
+    await page.getByRole('button', { name: 'Edit' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Edit your ladder' });
+    await dialog.getByRole('button', { name: 'Remove Jaina' }).click();
+    await dialog.getByPlaceholder('Name', { exact: true }).fill('Sylvanas');
+    await pickRealm(page, 'Silvermoon');
+    await dialog.getByRole('button', { name: 'Add', exact: true }).click();
+    await dialog.getByRole('button', { name: 'Save' }).click();
+    await expect(rowOf(page, 'Sylvanas')).toContainText('Syncing…');
+
+    await page.getByRole('link', { name: 'Back' }).click();
+    await page.getByRole('heading', { name: 'My Ladder' }).click();
+
+    await expect(rowOf(page, 'Sylvanas')).toContainText('Syncing…');
+    await expect(rowOf(page, 'Jaina')).toContainText('Deleting…');
+    await expect(page.getByRole('button', { name: 'Edit' })).toBeDisabled();
+
+    backend.members = [arthas, sylvanas];
+    backend.operationStatus = 'COMPLETED';
+
+    await expect(rowOf(page, 'Sylvanas')).toContainText('2,500');
+    await expect(rowOf(page, 'Jaina')).toHaveCount(0);
+  });
+
+  test('changes that fail after leaving the ladder are told there, and listed on the way back', async ({
+    page,
+  }) => {
+    const backend = await mockLadderBackend<WowProfile, WowEntity>(page, {
+      game: 'WOW',
+      members: [arthas, jaina],
+    });
+    backend.operationStatus = 'PENDING';
+    await page.goto(`/wow/${VALID_VIEW_ID}`);
+    await page.getByRole('button', { name: 'Edit' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Edit your ladder' });
+    await dialog.getByRole('button', { name: 'Remove Jaina' }).click();
+    await dialog.getByPlaceholder('Name', { exact: true }).fill('Sylvanas');
+    await pickRealm(page, 'Silvermoon');
+    await dialog.getByRole('button', { name: 'Add', exact: true }).click();
+    await dialog.getByRole('button', { name: 'Save' }).click();
+    await expect(rowOf(page, 'Sylvanas')).toContainText('Syncing…');
+
+    await page.getByRole('link', { name: 'Back' }).click();
+    await expect(page).toHaveURL('/wow');
+    backend.members = [arthas];
+    backend.operationStatus = 'COMPLETED';
+
+    await expect(page.getByRole('alert')).toHaveText(
+      "Some changes to My Ladder couldn't be saved. Open it to see which.",
+    );
+    await page.getByRole('heading', { name: 'My Ladder' }).click();
+
+    const errorDialog = page.getByRole('dialog', { name: "Some characters couldn't be synced" });
+    await expect(errorDialog.getByText('Sylvanas')).toBeVisible();
+  });
+
   // The backend tells of a character it couldn't sync in two ways: the operation fails, or it
   // completes without them.
   for (const [outcome, status] of [

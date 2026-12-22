@@ -15,4 +15,6 @@ export function parseRiotId(input: string): RiotId | null {
 export const riotIdKey = ({ name, tag }: RiotId): string =>
   `${name.toLowerCase()}#${tag.toLowerCase()}`;
 
+export const formatRiotId = ({ name, tag }: RiotId): string => `${name}#${tag}`;
+
 export const NOT_FOUND_HINT = 'Check the Riot ID.';

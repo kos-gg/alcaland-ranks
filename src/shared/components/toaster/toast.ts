@@ -4,11 +4,13 @@ export interface Toast {
   id: number;
   message: string;
   variant: 'error' | 'info';
+  /** Stays until the user closes it, for what they must not miss. */
+  isSticky: boolean;
 }
 
 export interface ToastContextValue {
   toasts: Toast[];
-  showError: (message: string) => void;
+  showError: (message: string, options?: { isSticky: boolean }) => void;
   showInfo: (message: string) => void;
   dismiss: (id: number) => void;
 }

@@ -85,6 +85,13 @@ export const fetchCurrentOwners = async (
     })
   ).owners;
 
+/** Drops a ladder that was deleted from the cache, so going back to it asks the backend again. */
+export const forgetView = (queryClient: QueryClient, viewId: string): void => {
+  queryClient.removeQueries({ queryKey: viewKeys.detail(viewId) });
+  queryClient.removeQueries({ queryKey: viewKeys.data(viewId) });
+  queryClient.removeQueries({ queryKey: viewKeys.cachedData(viewId) });
+};
+
 export const fetchViewData = <T>(viewId: string): Promise<ViewDataResponse<T>> =>
   serviceGet<ViewDataResponse<T>>(`/views/${viewId}/data`);
 
@@ -93,6 +100,20 @@ export const fetchCachedViewData = <T>(viewId: string): Promise<ViewDataResponse
 
 const fetchOperation = (operationId: string, signal?: AbortSignal): Promise<OperationResult> =>
   serviceGet<OperationResult>(`/operations/${operationId}`, signal);
+
+/** A connection cut or a server error says nothing of the operation: it counts as still pending. */
+const fetchOperationIfReachable = async (
+  operationId: string,
+  signal?: AbortSignal,
+): Promise<OperationResult> => {
+  try {
+    return await fetchOperation(operationId, signal);
+  } catch (err) {
+    const isRefused = err instanceof ApiError && err.statusCode < 500;
+    if (signal?.aborted || isRefused) throw err;
+    return { id: operationId, status: 'PENDING' };
+  }
+};
 
 const POLL_INTERVAL_MS = 2000;
 const MAX_POLL_ATTEMPTS = 30;
@@ -118,7 +139,7 @@ export async function pollOperation(
 ): Promise<PolledOperation> {
   return (
     (await poll(
-      (sig) => fetchOperation(operationId, sig),
+      (sig) => fetchOperationIfReachable(operationId, sig),
       (op) => op.status !== 'PENDING',
       intervalMs,
       maxAttempts,

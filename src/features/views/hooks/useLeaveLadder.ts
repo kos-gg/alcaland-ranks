@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useAppSelector } from '@/app/hooks.ts';
+import { useAppDispatch, useAppSelector } from '@/app/hooks.ts';
 import { selectUsername } from '@/app/authSlice.ts';
+import { creationEnded } from '@/app/creatingViewsSlice.ts';
 import { userRequest } from '@/shared/api/httpClient.ts';
 import { useToast } from '@/shared/components/toaster/toast.ts';
 import {
   fetchCurrentOwners,
+  forgetView,
   OWNER_POLL_INTERVAL_MS,
   pollOperation,
   viewKeys,
@@ -18,6 +20,7 @@ import { useGoToOwnLadders } from './useGoToOwnLadders.ts';
  * confirm it, since that deletes the ladder, and is then taken to their list.
  */
 export function useLeaveLadder(viewId: string, name: string) {
+  const dispatch = useAppDispatch();
   const username = useAppSelector(selectUsername);
   const goToOwnLadders = useGoToOwnLadders();
   const queryClient = useQueryClient();
@@ -42,8 +45,11 @@ export function useLeaveLadder(viewId: string, name: string) {
       if (status !== 'COMPLETED') throw new Error('The ladder could not be left');
 
       showInfo(isLastOwner ? `${name} deleted` : `You left ${name}`);
-      if (isLastOwner) goToOwnLadders();
-      else await queryClient.invalidateQueries({ queryKey: detailKey });
+      dispatch(creationEnded(viewId));
+      if (isLastOwner) {
+        goToOwnLadders();
+        forgetView(queryClient, viewId);
+      } else await queryClient.invalidateQueries({ queryKey: detailKey });
     },
     onError: () => showError('Failed to leave ladder — please try again'),
     onSettled: () => {
