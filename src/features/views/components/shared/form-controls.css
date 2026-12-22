@@ -44,7 +44,9 @@
 
 .form-select-region {
   flex: 0 0 auto;
-  width: 5rem;
+  width: 4rem;
+  padding-right: 1.5rem;
+  background-position: right 0.5rem center;
 }
 
 .btn-icon {

@@ -79,7 +79,7 @@
 }
 
 .dialog-panel--form {
-  max-width: 27rem;
+  max-width: 31rem;
   padding: 1.5rem;
   overflow-y: auto;
   /* The height of the sticky footer: what scrolls into view stops above it. */

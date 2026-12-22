@@ -56,6 +56,22 @@ test.describe("a ladder dialog's realm list", () => {
         .evaluate((el) => el.scrollHeight > el.clientHeight);
       expect(panelScrolls).toBe(false);
     });
+
+    test('a long realm and the longest name are read whole in an added row', async ({ page }) => {
+      await page.goto('/');
+      await page.getByRole('button', { name: 'Track your friends' }).click();
+      const name = page.getByPlaceholder('Name', { exact: true }).first();
+      const realm = page.getByLabel('Realm').first();
+
+      await name.fill('Deadlyknight');
+      await realm.fill('Chamber of Aspects');
+      await page.keyboard.press('Enter');
+      await page.keyboard.press('Enter');
+      await expect(page.getByTitle('Character found')).toBeVisible();
+
+      for (const field of [name, realm])
+        expect(await field.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    });
   });
 
   test.describe('editing a ladder', () => {

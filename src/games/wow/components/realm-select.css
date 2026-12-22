@@ -1,12 +1,13 @@
 .realm-combobox {
   position: relative;
-  flex: 1;
+  flex: 1.8;
   min-width: 0;
 }
 
 .realm-combobox-input {
   width: 100%;
   cursor: text;
+  text-overflow: ellipsis;
 }
 
 .realm-options {
