@@ -9,7 +9,7 @@ for (const game of ['wow', 'wow-forever', 'wow-classic', 'lol']) {
   test(`${game}: the first ladder fits a laptop's screen`, async ({ page }) => {
     await seedAuth(page);
     await mockStaticData(page);
-    await mockOwnViews(page, []);
+    await mockOwnViews(page, [], game.replace('-', '_'));
     await page.setViewportSize({ width: 1280, height: 800 });
 
     await page.goto(`/${game}`);
