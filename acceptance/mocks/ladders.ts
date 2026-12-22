@@ -66,6 +66,8 @@ export interface LadderBackend<M, E> {
   members: M[];
   /** What every create, edit and delete operation answers when polled. */
   operationStatus: OperationStatus;
+  /** The members a new ladder is left without, as the backend could not check they exist. */
+  uncheckedMembers: { name: string }[];
   /** The members a sync brings, once it starts. */
   membersAfterSync: M[] | null;
   /** The token of the invitation to VALID_VIEW_ID that can still be accepted: once. */
@@ -101,6 +103,7 @@ export async function mockLadderBackend<M, E>(
         : (ladders?.find((l) => l.id === VALID_VIEW_ID)?.owners ?? [owner]),
     members,
     operationStatus: 'COMPLETED',
+    uncheckedMembers: [],
     membersAfterSync: null,
     invitation: null,
     created: () => bodyOf('POST', '/views'),
@@ -207,6 +210,7 @@ export async function mockLadderBackend<M, E>(
         id: operation[1],
         status: backend.operationStatus,
         resourceId: CREATED_ID,
+        uncheckedEntities: backend.uncheckedMembers,
       });
     }
     if (path === '/tasks' && method === 'POST') {

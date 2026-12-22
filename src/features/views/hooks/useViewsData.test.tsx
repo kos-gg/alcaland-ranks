@@ -14,7 +14,7 @@ import { GameSlug } from '@/shared/game/game.ts';
 import { ApiError } from '@/shared/api/ApiError.ts';
 import { viewKeys } from '@/features/views/api/viewQueries.ts';
 import { View } from '@/features/views/model/view.ts';
-import { SimpleView } from '@/features/views/api/view-types.ts';
+import { SimpleView, UncheckedEntity } from '@/features/views/api/view-types.ts';
 
 // ---------------------------------------------------------------------------
 // Mocks
@@ -57,10 +57,12 @@ const makeView = (id: string, name: string, status: View['status'] = 'synced'): 
   status,
 });
 
+const formatEntity = ({ name }: UncheckedEntity) => name;
+
 /** What App does with the ladders being created, whatever page is open. */
 const CreatingViews = () =>
   useAppSelector(selectCreatingViews).map((view) => (
-    <CreatingView key={view.operationId} view={view} />
+    <CreatingView key={view.operationId} view={view} formatEntity={formatEntity} />
   ));
 
 const makeWrapper = () => {
@@ -299,6 +301,23 @@ describe('useViewsData', () => {
 
       await waitFor(() =>
         expect(result.current.ownViews).toEqual([makeView('op-123', 'New View')]),
+      );
+    });
+
+    it('names the characters the ladder was left without', async () => {
+      mockPollOperation.mockResolvedValue({
+        id: 'op-123',
+        status: 'COMPLETED',
+        uncheckedEntities: [{ name: 'Arthas' }, { name: 'Jaina' }],
+      });
+      const { wrapper } = makeWrapper();
+      const { result } = renderHook(() => useViewsData(true, 'wow'), { wrapper });
+      await waitFor(() => expect(result.current.isLoadingOwn).toBe(false));
+
+      act(() => result.current.createView(makeView('op-123', 'New View', 'pending')));
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        "Arthas, Jaina couldn't be added to New View. Try again from Edit.",
       );
     });
 

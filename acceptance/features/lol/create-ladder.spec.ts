@@ -42,4 +42,25 @@ test.describe('League of Legends: creating a ladder', () => {
     await expect(page.getByText('Synchronizing with server...')).toBeHidden();
     await expect(page.getByTitle('Delete view')).toBeVisible();
   });
+
+  test('names the players left out because they could not be checked', async ({ page }) => {
+    const backend = await mockLadderBackend<LolPlayer, LolEntity>(page, {
+      game: 'LOL',
+      ladders: [],
+    });
+    const faker = { name: 'Faker', tag: 'KR1' };
+    const bush = { name: 'Hide on bush', tag: 'KR1' };
+    backend.uncheckedMembers = [faker, bush];
+
+    await page.goto('/lol');
+    await page.getByRole('button', { name: 'Track your friends' }).click();
+    await page.getByPlaceholder('e.g., Friday Flex Squad').fill('Solo Grinders');
+    await page.getByLabel('Riot ID').fill('Faker#KR1');
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    await page.getByRole('button', { name: 'Create', exact: true }).click();
+
+    await expect(page.getByRole('alert')).toHaveText(
+      "Faker#KR1, Hide on bush#KR1 couldn't be added to Solo Grinders. Try again from Edit.",
+    );
+  });
 });

@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useAppDispatch } from '@/app/hooks.ts';
 import { creationEnded, creationIncomplete } from '@/app/creatingViewsSlice.ts';
 import { pollOperation, viewKeys, ViewsPage } from '@/features/views/api/viewQueries.ts';
+import { UncheckedEntity } from '@/features/views/api/view-types.ts';
 import { creationLimitMs, USABLE_AFTER_MS } from '@/features/views/model/creation-wait.ts';
 import { View } from '@/features/views/model/view.ts';
 import { useToast } from '@/shared/components/toaster/toast.ts';
@@ -14,7 +15,10 @@ const GUILD_POLL_INTERVAL_MS = 5000;
  * Waits for a ladder to be created and tells how it went. One that takes a while is marked as
  * incomplete, and waited for until its limit.
  */
-export const useTrackCreation = ({ operationId, simpleView, status }: View) => {
+export const useTrackCreation = (
+  { operationId, simpleView, status }: View,
+  formatEntity: (entity: UncheckedEntity) => string,
+) => {
   const dispatch = useAppDispatch();
   const queryClient = useQueryClient();
   const { showError, showInfo } = useToast();
@@ -73,7 +77,15 @@ export const useTrackCreation = ({ operationId, simpleView, status }: View) => {
             isSticky: true,
           });
         }
-      } else if (isIncomplete) showInfo(`${name} is ready`);
+        return;
+      }
+      if (isIncomplete) showInfo(`${name} is ready`);
+      const leftOut = (result.uncheckedEntities ?? []).map(formatEntity);
+      if (leftOut.length > 0) {
+        showError(`${leftOut.join(', ')} couldn't be added to ${name}. Try again from Edit.`, {
+          isSticky: true,
+        });
+      }
     };
 
     track().catch(async () => {
@@ -91,6 +103,7 @@ export const useTrackCreation = ({ operationId, simpleView, status }: View) => {
     name,
     isGuild,
     isIncomplete,
+    formatEntity,
     dispatch,
     queryClient,
     showError,

@@ -40,4 +40,26 @@ test.describe('WoW Forever: creating a ladder', () => {
     await expect(page.getByText('Synchronizing with server...')).toBeHidden();
     await expect(page.getByTitle('Delete view')).toBeVisible();
   });
+
+  test('names the characters left out because they could not be checked', async ({ page }) => {
+    await seedAuth(page);
+    const backend = await mockLadderBackend<ForeverCharacter, ForeverEntity>(page, {
+      game: 'WOW_FOREVER',
+      ladders: [],
+    });
+    const daxan = { name: 'Daxan', surname: 'Windfury', region: 'us' };
+    backend.uncheckedMembers = [daxan];
+
+    await page.goto('/wow-forever');
+    await page.getByRole('button', { name: 'Track your friends' }).click();
+    await page.getByPlaceholder('e.g., Fresh start crew').fill('Fresh Start');
+    await page.getByLabel('Name', { exact: true }).fill('Daxan');
+    await page.getByLabel('Surname').fill('Windfury');
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    await page.getByRole('button', { name: 'Create', exact: true }).click();
+
+    await expect(page.getByRole('alert')).toHaveText(
+      "Daxan Windfury couldn't be added to Fresh Start. Try again from Edit.",
+    );
+  });
 });
