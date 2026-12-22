@@ -18,6 +18,7 @@ export function EditView({ characters, onClose, onSave }: Readonly<EditViewProps
     members,
     rows,
     canSave,
+    hasChanges,
     errorMessage,
     isSubmitting,
     removeMember,
@@ -34,6 +35,7 @@ export function EditView({ characters, onClose, onSave }: Readonly<EditViewProps
       title="Edit your ladder"
       submitLabel={isSubmitting ? 'Saving...' : 'Save'}
       canSubmit={canSave}
+      hasChanges={hasChanges}
       onSubmit={handleSubmit}
       onClose={onClose}
     >

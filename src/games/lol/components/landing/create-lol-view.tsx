@@ -11,6 +11,7 @@ export function CreateLolView({ onClose, onCreateView }: Readonly<CreateDialogPr
     setName,
     rows,
     canSubmit,
+    hasChanges,
     errorMessage,
     isSubmitting,
     updateRow,
@@ -25,6 +26,7 @@ export function CreateLolView({ onClose, onCreateView }: Readonly<CreateDialogPr
       submitLabel={isSubmitting ? 'Creating...' : 'Create'}
       canSubmit={canSubmit}
       blockedHint={'Name the ladder and add at least one player'}
+      hasChanges={hasChanges}
       onSubmit={handleSubmit}
       onClose={onClose}
     >

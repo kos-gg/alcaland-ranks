@@ -22,6 +22,7 @@ export function CreateClassicView({ onClose, onCreateView, start }: Readonly<Cre
     selectContents,
     rows,
     canSubmit,
+    hasChanges,
     errorMessage,
     trackedViewId,
     isAlreadyOwned,
@@ -39,6 +40,7 @@ export function CreateClassicView({ onClose, onCreateView, start }: Readonly<Cre
       canSubmit={canSubmit}
       blockedHint={isGuild ? 'Add a guild' : 'Name the ladder and add at least one character'}
       action={<GuildLadderLink trackedViewId={trackedViewId} isAlreadyOwned={isAlreadyOwned} />}
+      hasChanges={hasChanges}
       onSubmit={handleSubmit}
       onClose={onClose}
     >

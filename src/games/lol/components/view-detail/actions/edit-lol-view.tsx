@@ -16,6 +16,7 @@ export function EditLolView({ players, onClose, onSave }: Readonly<EditLolViewPr
     members,
     rows,
     canSave,
+    hasChanges,
     errorMessage,
     isSubmitting,
     removeMember,
@@ -30,6 +31,7 @@ export function EditLolView({ players, onClose, onSave }: Readonly<EditLolViewPr
       title="Edit your ladder"
       submitLabel={isSubmitting ? 'Saving...' : 'Save'}
       canSubmit={canSave}
+      hasChanges={hasChanges}
       onSubmit={handleSubmit}
       onClose={onClose}
     >

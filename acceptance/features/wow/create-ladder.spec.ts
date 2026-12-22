@@ -46,6 +46,21 @@ test.describe('create view', () => {
     await expect(page.getByPlaceholder('e.g., Main Push Team')).toBeVisible();
   });
 
+  test('a click outside closes the dialog only while there is nothing typed', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Track your friends' }).click();
+    const name = page.getByPlaceholder('e.g., Main Push Team');
+    await expect(name).toBeFocused();
+
+    await page.keyboard.type('My New Ladder');
+    await page.mouse.click(5, 5);
+    await expect(name).toHaveValue('My New Ladder');
+
+    await name.fill('');
+    await page.mouse.click(5, 5);
+    await expect(page.getByRole('dialog')).toBeHidden();
+  });
+
   test('characters are added one after another with Enter, without the mouse', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Track your friends' }).click();
