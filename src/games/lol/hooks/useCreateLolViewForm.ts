@@ -14,8 +14,17 @@ export function useCreateLolViewForm(onClose: () => void, onCreateView: (view: V
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const { rows, updateRow, verifyRow, removeRow, addedRows, notFoundRows, duplicate, isReady } =
-    useRiotIdRows();
+  const {
+    rows,
+    updateRow,
+    verifyRow,
+    removeRow,
+    addedRows,
+    notFoundRows,
+    duplicate,
+    hasEntries,
+    isReady,
+  } = useRiotIdRows();
 
   const errorMessage =
     formatDuplicateMessage(duplicate && duplicate.riotId.trim()) ??
@@ -57,6 +66,7 @@ export function useCreateLolViewForm(onClose: () => void, onCreateView: (view: V
     setName,
     rows,
     canSubmit,
+    hasChanges: !!name || hasEntries,
     errorMessage,
     isSubmitting,
     updateRow: (id: string, riotId: string) => updateRow(id, { riotId }),

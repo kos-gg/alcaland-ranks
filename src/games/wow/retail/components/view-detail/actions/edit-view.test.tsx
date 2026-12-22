@@ -107,6 +107,20 @@ describe('EditView', () => {
     expect(second).toHaveTextContent('Mid');
   });
 
+  it('is not lost to a click outside once a character is typed or removed', async () => {
+    const clickOutside = () => userEvent.click(document.querySelector('.dialog-overlay')!);
+    const { onClose } = renderEdit([makeProfile(1, 'Mid'), makeProfile(2, 'Top')]);
+
+    await userEvent.type(screen.getByPlaceholderText('Name'), 'Jaina');
+    await clickOutside();
+    expect(onClose).not.toHaveBeenCalled();
+
+    await userEvent.clear(screen.getByPlaceholderText('Name'));
+    await userEvent.click(screen.getByRole('button', { name: 'Remove Mid' }));
+    await clickOutside();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it('lists a character without a score, so saving does not drop them', async () => {
     const { onSave } = renderEdit([makeProfile(1, 'Arthas'), makeProfile(2, 'Newbie', null)]);
     expect(screen.getAllByRole('listitem')[1]).toHaveTextContent('Newbie');

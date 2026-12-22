@@ -1,7 +1,7 @@
 import { FormEvent, ReactNode, useRef } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
-import { hasOpenPopupInside } from './dialog.ts';
+import { firstField, hasOpenPopupInside, hasTouchKeyboard } from './dialog.ts';
 import './dialog.css';
 import './form-controls.css';
 
@@ -14,6 +14,7 @@ interface FormDialogProps {
   blockedHint?: string;
   /** Another way on, before the submit button. */
   action?: ReactNode;
+  hasChanges: boolean;
   onSubmit: (e: FormEvent) => void;
   onClose: () => void;
   /** The fields, and the error if there is one. */
@@ -27,6 +28,7 @@ export function FormDialog({
   canSubmit,
   blockedHint,
   action,
+  hasChanges,
   onSubmit,
   onClose,
   children,
@@ -41,6 +43,14 @@ export function FormDialog({
           ref={panelRef}
           className="dialog-panel dialog-panel--form"
           aria-describedby={undefined}
+          onOpenAutoFocus={(e) => {
+            if (hasTouchKeyboard()) return;
+            e.preventDefault();
+            firstField(panelRef.current)?.focus();
+          }}
+          onInteractOutside={(e) => {
+            if (hasChanges) e.preventDefault();
+          }}
           onEscapeKeyDown={(e) => {
             // Escape closes an open realm list first.
             if (hasOpenPopupInside(panelRef.current)) e.preventDefault();

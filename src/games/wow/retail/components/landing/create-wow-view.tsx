@@ -18,6 +18,7 @@ export function CreateWowView({ onClose, onCreateView, start }: Readonly<CreateD
     selectMode,
     rows,
     canSubmit,
+    hasChanges,
     errorMessage,
     trackedViewId,
     isAlreadyOwned,
@@ -35,6 +36,7 @@ export function CreateWowView({ onClose, onCreateView, start }: Readonly<CreateD
       canSubmit={canSubmit}
       blockedHint={isGuild ? 'Add a guild' : 'Name the ladder and add at least one character'}
       action={<GuildLadderLink trackedViewId={trackedViewId} isAlreadyOwned={isAlreadyOwned} />}
+      hasChanges={hasChanges}
       onSubmit={handleSubmit}
       onClose={onClose}
     >

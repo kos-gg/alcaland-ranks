@@ -21,6 +21,7 @@ export function EditForeverView({ characters, onClose, onSave }: Readonly<EditFo
     members,
     rows,
     canSave,
+    hasChanges,
     errorMessage,
     isSubmitting,
     removeMember,
@@ -35,6 +36,7 @@ export function EditForeverView({ characters, onClose, onSave }: Readonly<EditFo
       title="Edit your ladder"
       submitLabel={isSubmitting ? 'Saving...' : 'Save'}
       canSubmit={canSave}
+      hasChanges={hasChanges}
       onSubmit={handleSubmit}
       onClose={onClose}
     >

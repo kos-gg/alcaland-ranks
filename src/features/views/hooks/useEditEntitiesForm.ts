@@ -26,7 +26,7 @@ export function useEditEntitiesForm<E, F extends object>(
   const [removed, setRemoved] = useState<Set<string>>(new Set());
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const { addedRows, notFoundRows, duplicate, hasUnfinishedRows } = entityRows;
+  const { addedRows, notFoundRows, duplicate, hasUnfinishedRows, hasEntries } = entityRows;
 
   const remaining = members.filter((m) => !removed.has(key(m)));
   const remainingKeys = new Set(remaining.map(key));
@@ -64,6 +64,7 @@ export function useEditEntitiesForm<E, F extends object>(
   return {
     members: remaining,
     canSave,
+    hasChanges: removed.size > 0 || hasEntries,
     errorMessage,
     isSubmitting,
     removeMember,

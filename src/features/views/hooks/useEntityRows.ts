@@ -81,6 +81,7 @@ export function useEntityRows<F extends object>({
   const hasUnfinishedRows = rows.some(
     (r) => r.status === 'checking' || (r.status === 'draft' && !isBlank(r)),
   );
+  const hasEntries = rows.some((r) => !isBlank(r));
   const isReady = addedRows.length > 0 && notFoundRows.length === 0 && !hasUnfinishedRows;
 
   return {
@@ -93,6 +94,7 @@ export function useEntityRows<F extends object>({
     notFoundRows,
     duplicate,
     hasUnfinishedRows,
+    hasEntries,
     isReady,
   };
 }
