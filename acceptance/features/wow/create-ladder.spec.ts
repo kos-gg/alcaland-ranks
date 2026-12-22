@@ -46,6 +46,23 @@ test.describe('create view', () => {
     await expect(page.getByPlaceholder('e.g., Main Push Team')).toBeVisible();
   });
 
+  test('characters are added one after another with Enter, without the mouse', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Track your friends' }).click();
+    await page.getByPlaceholder('Name').first().fill('Arthas');
+    await page.getByLabel('Realm').fill('Tar');
+
+    // The first Enter picks the realm in the list, the next one adds the character.
+    await page.keyboard.press('Enter');
+    await expect(page.getByLabel('Realm')).toHaveValue('Tarren Mill');
+    await expect(page.getByTitle('Character found')).toBeHidden();
+    await page.keyboard.press('Enter');
+
+    await expect(page.getByTitle('Character found')).toBeVisible();
+    await page.keyboard.type('Jaina');
+    await expect(page.getByPlaceholder('Name').nth(1)).toHaveValue('Jaina');
+  });
+
   test('flags a character that does not exist and blocks submitting', async ({ page }) => {
     await page.route(`${API}/entities/exists`, (route) =>
       route.fulfill({

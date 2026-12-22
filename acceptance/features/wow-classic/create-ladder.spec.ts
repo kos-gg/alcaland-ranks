@@ -63,4 +63,27 @@ test.describe('WoW Classic: creating a ladder', () => {
     await expect(page.getByText('Stonespine')).toBeVisible();
     await expect(page.getByText('Stitches')).toHaveCount(0);
   });
+
+  test('characters are added one after another with Enter, without the mouse', async ({ page }) => {
+    await seedAuth(page);
+    await mockLadderBackend<ClassicCharacter, ClassicEntity>(page, {
+      game: 'WOW_CLASSIC',
+      ladders: [],
+    });
+
+    await page.goto('/wow-classic');
+    await page.getByRole('button', { name: 'Track your friends' }).click();
+    await page.getByLabel('Name', { exact: true }).fill('Yolo');
+    await page.getByPlaceholder('Realm').fill('nek');
+
+    // The first Enter picks the realm in the list, the next one adds the character.
+    await page.keyboard.press('Enter');
+    await expect(page.getByPlaceholder('Realm')).toHaveValue("Nek'Rosh");
+    await expect(page.getByTitle('Character found')).toBeHidden();
+    await page.keyboard.press('Enter');
+
+    await expect(page.getByTitle('Character found')).toBeVisible();
+    await page.keyboard.type('Onelife');
+    await expect(page.getByLabel('Name', { exact: true }).nth(1)).toHaveValue('Onelife');
+  });
 });

@@ -140,7 +140,7 @@ A game's URL slug and the name the backend expects in `?game=` can differ
 - `src/features/views/components/shared/` — cross-screen UI parts and their mechanics
   (`verification-badge`, `pager`, `name-search` (matching in `model/name-search.ts`, case- and
   accent-insensitive), `form-dialog`, `edit-members-list` (searched and paged past 10),
-  `entity-rows-list` (the rows being added, scrolled past 5), `dialog.css` / `dialog.ts`, `form-controls.css`,
+  `entity-rows-list` (the rows being added, scrolled past 5; Enter adds one), `dialog.css` / `dialog.ts`, `form-controls.css`,
   `ladder-empty-state`). Not in `hooks/`, which is reserved for screen concerns.
 - `src/features/views/api/viewQueries.ts` — the shared query keys and fetch functions;
   game-only ones live in the game's `api/` (e.g. `wowStatic` in `games/wow/retail/api/wow-static.ts`)
