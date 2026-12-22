@@ -5,7 +5,6 @@ import { RootState } from '@/app/store';
 
 const initialState: View[] = [];
 
-/** The ladders the user asked for that the backend is still creating, of every game. */
 export const creatingViewsSlice = createSlice({
   name: 'creatingViews',
   initialState,
@@ -13,7 +12,6 @@ export const creatingViewsSlice = createSlice({
     creationStarted: (state, action: PayloadAction<View>) => {
       state.push(action.payload);
     },
-    /** It is taking long: once the backend lists it, it can be opened, but members are missing. */
     creationIncomplete: (state, action: PayloadAction<string>) => {
       const view = state.find((v) => v.simpleView.id === action.payload);
       if (view) view.status = 'incomplete';

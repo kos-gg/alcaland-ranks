@@ -32,15 +32,6 @@ const NOTHING: never[] = [];
 
 const isOpen = (viewId: string) => window.location.pathname.includes(`/${viewId}`);
 
-/**
- * Saves a ladder's new entity list and tracks it until the backend has synced it: added
- * entities are pending as "syncing" and removed ones as "deleting" until the operation ends
- * and the refreshed /data has arrived. Entities the operation could not add or remove end
- * up in `failed`, whatever the operation's status: the backend completes it even when some
- * entities fail to sync, and an entity that never synced is simply absent from /data. When the
- * wait runs out no one is called failed: the backend may still be at it.
- * Both are kept in the store, so they are still there when the user leaves the ladder and returns.
- */
 export function useSaveEntities<D, E>(
   viewId: string | undefined,
   viewName: string,
@@ -86,7 +77,6 @@ export function useSaveEntities<D, E>(
         ],
       }),
     );
-    // Signing out drops it from the store: there is no one left to tell.
     const isStillSaving = () => !!selectSavingView(safeViewId)(store.getState());
 
     pollOperation(operationId)

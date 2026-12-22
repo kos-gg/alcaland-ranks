@@ -1,5 +1,3 @@
-// Layout rule: picking a filter shows the button that clears them, which takes its room from the
-// search. The icons once moved to make room for it, and the next click fell on another filter.
 import { test, expect } from '@playwright/test';
 import { seedAuth } from '../mocks/account';
 import { mockForeverLadder } from '../mocks/wow-forever';

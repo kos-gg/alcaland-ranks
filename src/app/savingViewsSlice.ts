@@ -4,15 +4,12 @@ import type { PendingEntity } from '@/features/views/hooks/useSaveEntities.ts';
 import { RootState } from '@/app/store';
 
 interface SavingView {
-  /** What is being added and removed: each game's own entities. */
   pending: PendingEntity<unknown>[];
-  /** What could not be, until the user has seen it. */
   failed: unknown[];
 }
 
 const initialState: Record<string, SavingView> = {};
 
-/** The ladders whose changes are being saved, or failed to be, by the ladder's id. */
 export const savingViewsSlice = createSlice({
   name: 'savingViews',
   initialState,

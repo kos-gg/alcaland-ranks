@@ -9,7 +9,6 @@ export interface EditEntitiesOptions<E, F extends object> {
   key: (entity: E) => string;
   /** The entity an added row stands for. */
   toEntity: (fields: F) => E;
-  /** How the messages name a row, as the user typed it. */
   formatRow: (fields: F) => string;
   notFoundHint: string;
 }

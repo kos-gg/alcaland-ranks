@@ -42,7 +42,6 @@ export function useLeaveLadder(viewId: string, name: string) {
         return;
       }
 
-      // The list marks it too, if the user goes there meanwhile.
       dispatch(deletionStarted(viewId));
       try {
         const { id } = await userRequest<{ id: string }>('DELETE', `/views/${viewId}`);

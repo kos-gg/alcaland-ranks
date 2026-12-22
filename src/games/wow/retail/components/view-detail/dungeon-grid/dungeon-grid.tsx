@@ -61,9 +61,7 @@ export const DungeonGrid = memo(function DungeonGrid({
         const characterScores = getCharacterScoresForDungeon(profiles, dungeon.shortName);
         return {
           dungeon,
-          // Ranked before filtering, so each one listed still shows their place in the group.
           characterScores: characterScores.filter(({ character }) => listed.has(character)),
-          // The best of the whole ladder, so a filtered dungeon doesn't crown the best of those left.
           winningRun: getWinningRun(characterScores),
         };
       }),
@@ -82,7 +80,6 @@ export const DungeonGrid = memo(function DungeonGrid({
         <div className="dungeon-grid">
           {dungeonData.map(({ dungeon, characterScores, winningRun }) => (
             <DungeonCard
-              // A new filter starts from its first page.
               key={`${dungeon.dungeonId}-${pickedClasses.join()}-${search}`}
               dungeon={dungeon}
               characterScores={characterScores}

@@ -26,7 +26,6 @@ export async function getTask(taskId: string): Promise<TaskResponse> {
   return serviceGet<TaskResponse>(`/tasks/${taskId}`);
 }
 
-/** The task once it ends, or null when it is still running after `limitMs`. */
 export const pollSyncTask = (taskId: string, limitMs: number): Promise<TaskResponse | null> =>
   poll(
     () => getTask(taskId),

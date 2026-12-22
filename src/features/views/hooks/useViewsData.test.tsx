@@ -61,7 +61,6 @@ const makeView = (id: string, name: string, status: View['status'] = 'synced'): 
 
 const formatEntity = ({ name }: UncheckedEntity) => name;
 
-/** What App does with the ladders being created, whatever page is open. */
 const CreatingViews = () =>
   useAppSelector(selectCreatingViews).map((view) => (
     <CreatingView key={view.operationId} view={view} formatEntity={formatEntity} />
@@ -363,7 +362,6 @@ describe('useViewsData', () => {
         }),
       );
       expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-      // The backend doesn't list it yet, so it can't be opened.
       expect(result.current.ownViews).toEqual([makeView('op-123', 'New View', 'pending')]);
     });
 
@@ -565,7 +563,6 @@ describe('useViewsData', () => {
 
       await waitFor(() => expect(result.current.ownViews).toHaveLength(1));
       expect(result.current.isDeleting).toBe(false);
-      // It never looks like any other ladder on its way out.
       expect(statuses.flat()).not.toContain('My View: synced');
     });
 
