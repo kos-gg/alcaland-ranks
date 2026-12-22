@@ -4,7 +4,7 @@ import { useAppDispatch } from '@/app/hooks.ts';
 import { creationEnded, creationIncomplete } from '@/app/creatingViewsSlice.ts';
 import { pollOperation, viewKeys, ViewsPage } from '@/features/views/api/viewQueries.ts';
 import { UncheckedEntity } from '@/features/views/api/view-types.ts';
-import { creationLimitMs, USABLE_AFTER_MS } from '@/features/views/model/creation-wait.ts';
+import { ladderLimitMs, SLOW_AFTER_MS } from '@/features/views/model/ladder-wait.ts';
 import { View } from '@/features/views/model/view.ts';
 import { useToast } from '@/shared/components/toaster/toast.ts';
 
@@ -57,11 +57,11 @@ export const useTrackCreation = (
 
     const waitUntilLimit = async () => {
       await refreshLists();
-      return waitFor(creationLimitMs(isGuild, listedMemberCount()) - USABLE_AFTER_MS);
+      return waitFor(ladderLimitMs(isGuild, listedMemberCount()) - SLOW_AFTER_MS);
     };
 
     const track = async () => {
-      const result = await (isIncomplete ? waitUntilLimit() : waitFor(USABLE_AFTER_MS));
+      const result = await (isIncomplete ? waitUntilLimit() : waitFor(SLOW_AFTER_MS));
       if (signal.aborted) return;
       if (result.timedOut && !isIncomplete) {
         dispatch(creationIncomplete(viewId));

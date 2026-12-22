@@ -1,7 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { createSyncTask, pollSyncTask } from '@/features/views/api/taskApi';
+import { ViewDataResponse } from '@/features/views/api/view-types.ts';
 import { viewKeys } from '@/features/views/api/viewQueries.ts';
+import { ladderLimitMs, SLOW_AFTER_MS } from '@/features/views/model/ladder-wait.ts';
 import { useToast } from '@/shared/components/toaster/toast.ts';
 
 function formatCountdown(seconds: number): string {
@@ -64,6 +66,15 @@ export function useSyncView(viewId: string | undefined): SyncViewResult {
     if (viewId) localStorage.removeItem(cooldownKey(viewId));
   }, [secondsLeft, viewId]);
 
+  const waitForTask = async (id: string, taskId: string, signal: AbortSignal) => {
+    const task = await pollSyncTask(taskId, SLOW_AFTER_MS, signal);
+    if (task) return task;
+    showInfo('This sync is taking longer than usual. Hang on a little longer.');
+    const ladder = queryClient.getQueryData<ViewDataResponse<unknown>>(viewKeys.data(id));
+    const limitMs = ladderLimitMs(ladder?.extraArguments?.isGuild ?? false, ladder?.data?.length);
+    return pollSyncTask(taskId, limitMs - SLOW_AFTER_MS, signal);
+  };
+
   const triggerSync = async () => {
     if (!viewId || isRunning || secondsLeft !== null) return;
 
@@ -75,7 +86,12 @@ export function useSyncView(viewId: string | undefined): SyncViewResult {
 
     try {
       const { id: taskId } = await createSyncTask(viewId);
-      const task = await pollSyncTask(taskId, controller.signal);
+      const task = await waitForTask(viewId, taskId, controller.signal);
+      if (!task) {
+        queryClient.invalidateQueries({ queryKey: viewKeys.data(viewId) });
+        showInfo('This ladder is taking longer than expected. Check it in a few minutes.');
+        return;
+      }
       const { status, retryAfter: retryAfterStr } = task.taskStatus;
 
       if (status === 'SUCCESSFUL') {
