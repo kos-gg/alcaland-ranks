@@ -14,7 +14,6 @@ interface FormDialogProps {
   blockedHint?: string;
   /** Another way on, before the submit button. */
   action?: ReactNode;
-  /** Something would be lost by closing, so a click outside doesn't. */
   hasChanges: boolean;
   onSubmit: (e: FormEvent) => void;
   onClose: () => void;
@@ -45,7 +44,6 @@ export function FormDialog({
           className="dialog-panel dialog-panel--form"
           aria-describedby={undefined}
           onOpenAutoFocus={(e) => {
-            // Ready to type, except where that would bring up a keyboard over the dialog.
             if (hasTouchKeyboard()) return;
             e.preventDefault();
             firstField(panelRef.current)?.focus();
