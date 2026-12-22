@@ -23,9 +23,9 @@ import { LadderToolbar } from '@/games/wow/components/ladder-toolbar.tsx';
 import { IconFilter } from '@/games/wow/components/icon-filter.tsx';
 import { useComparison } from '@/games/wow/classic/hooks/useComparison.ts';
 import { usePicks } from '@/games/wow/hooks/usePicks.ts';
+import { filterOptions } from '@/games/wow/model/filter-options.ts';
 import { CLASS_IMAGES, getClassImageKey } from '@/games/wow/class-images.ts';
 import { getRaceFilterImage } from '@/games/wow/race-images.ts';
-import { VANILLA_CLASSES } from '@/games/wow/classic/constants/classes.ts';
 import { passesPicks } from '@/features/views/model/picks.ts';
 import { ClassicLadderRow } from './classic-ladder-row.tsx';
 import { CompareActions } from './compare/compare-actions.tsx';
@@ -53,11 +53,12 @@ export function ClassicLadder({
     [characters, cachedCharacters],
   );
   const [search, setSearch] = useState('');
-  const [classes, setClasses] = useState<string[]>([]);
-  const raceOptions = useMemo(
-    () => [...new Set(characters.map((c) => c.race))].sort((a, b) => a.localeCompare(b)),
+  const classOptions = useMemo(
+    () => filterOptions(characters.map((c) => c.characterClass)),
     [characters],
   );
+  const [classes, setClasses] = usePicks(classOptions);
+  const raceOptions = useMemo(() => filterOptions(characters.map((c) => c.race)), [characters]);
   const [races, setRaces] = usePicks(raceOptions);
   const isFiltered = classes.length > 0 || races.length > 0;
   const [sort, setSort] = useState<LadderSort>(DEFAULT_SORT);
@@ -122,7 +123,7 @@ export function ClassicLadder({
         {expandable && characters.length > 1 && <CompareActions comparison={comparison} />}
         <IconFilter
           label="Class"
-          options={VANILLA_CLASSES}
+          options={classOptions}
           iconOf={(c) => CLASS_IMAGES[getClassImageKey(c)]}
           picked={classes}
           onChange={filterBy(setClasses)}

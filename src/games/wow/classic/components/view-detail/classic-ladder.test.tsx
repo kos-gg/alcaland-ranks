@@ -145,6 +145,26 @@ describe('ClassicLadder', () => {
     expect(order()).toEqual(['Magi']);
   });
 
+  it('offers only the classes in the ladder', () => {
+    render(
+      <ClassicLadder
+        characters={[
+          character('Yolo', 22),
+          character('Magi', 20, { characterClass: 'Mage' }),
+          character('Mago', 10, { characterClass: 'Mage' }),
+        ]}
+        cachedCharacters={[]}
+        pending={[]}
+      />,
+    );
+
+    const filter = screen.getByRole('group', { name: 'Class' });
+    const offered = within(filter)
+      .getAllByRole('button')
+      .map((button) => button.title);
+    expect(offered).toEqual(['Mage', 'Warrior']);
+  });
+
   it('crosses the classes picked with the races, and clears both at once', async () => {
     render(
       <ClassicLadder
@@ -241,7 +261,7 @@ describe('ClassicLadder', () => {
   it('shows who is syncing or being deleted, until a class filter leaves them out', async () => {
     render(
       <ClassicLadder
-        characters={[character('Yolo', 22)]}
+        characters={[character('Yolo', 22), character('Magi', 20, { characterClass: 'Mage' })]}
         cachedCharacters={[]}
         pending={[
           { entity: { name: 'Brakk', realm: 'stitches', region: 'eu' }, status: 'syncing' },
