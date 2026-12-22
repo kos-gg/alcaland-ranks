@@ -1,6 +1,5 @@
 .realm-combobox {
   position: relative;
-  /* Realms have longer names than characters, up to "Chamber of Aspects". */
   flex: 1.8;
   min-width: 0;
 }

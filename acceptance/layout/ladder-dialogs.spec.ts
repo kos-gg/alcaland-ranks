@@ -2,7 +2,6 @@
 // - the realm list opens hugging its own input and never resizes or scrolls the dialog
 //   around it. The list is position: fixed, and twice a transformed ancestor sent it
 //   somewhere else on the page.
-// - a row has room for its realm's name.
 // - an open dialog freezes the page behind it. Radix does it, and only a browser that
 //   scrolls can show it: jsdom has no scrolling.
 import { test, expect, Locator, Page } from '@playwright/test';
