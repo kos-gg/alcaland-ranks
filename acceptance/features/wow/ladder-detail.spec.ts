@@ -56,6 +56,23 @@ test.describe('WoW ladder detail', () => {
     await expect(dungeon.locator('.character-run-name')).toHaveCount(4);
   });
 
+  test('searching a character in the ladder filters the dungeons too', async ({ page }) => {
+    await page.route(`${API}/views/${VALID_VIEW_ID}/data`, (route) =>
+      route.fulfill({ json: makeLadder(4) }),
+    );
+    await page.goto(`/wow/${VALID_VIEW_ID}`);
+    const dungeon = page.locator('.dungeon-card');
+
+    await page.getByRole('searchbox', { name: 'Search character' }).fill('char3');
+
+    await expect(page.locator('.ladder-character-name')).toHaveText(['Char3']);
+    await expect(dungeon.locator('.character-run-name')).toHaveText(['Char3']);
+
+    await page.getByRole('button', { name: 'Ladder', exact: true }).click();
+    await page.getByRole('searchbox', { name: 'Search character' }).fill('');
+    await expect(dungeon.locator('.character-run-name')).toHaveCount(4);
+  });
+
   test('the ladder and each dungeon card page independently', async ({ page }) => {
     await page.route(`${API}/views/${VALID_VIEW_ID}/data`, (route) =>
       route.fulfill({ json: makeLadder(15) }),

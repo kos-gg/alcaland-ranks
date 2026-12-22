@@ -28,6 +28,8 @@ interface CharacterLadderProps {
   /** The classes shown; none picked shows them all. */
   pickedClasses: string[];
   onPickClasses: (classes: string[]) => void;
+  search: string;
+  onSearch: (search: string) => void;
   /** Takes the visitor to a character's run in a dungeon. */
   onShowRun: (character: WowProfile, shortName: string) => void;
 }
@@ -40,6 +42,8 @@ export const CharacterLadder = memo(function CharacterLadder({
   classes,
   pickedClasses,
   onPickClasses,
+  search,
+  onSearch,
   onShowRun,
 }: Readonly<CharacterLadderProps>) {
   const [isLadderOpen, setIsLadderOpen] = useState(true);
@@ -52,7 +56,6 @@ export const CharacterLadder = memo(function CharacterLadder({
     [cachedCharacters],
   );
 
-  const [search, setSearch] = useState('');
   const [sort, setSort] = useState<LadderSort>(DEFAULT_SORT);
   // Each character keeps its real standing, so a filtered or sorted row still shows its rank and movement.
   const visibleCharacters = useMemo(
@@ -103,12 +106,9 @@ export const CharacterLadder = memo(function CharacterLadder({
             <ChevronDown className="chevron-icon ladder-header-chevron" aria-hidden={true} />
           )}
         </button>
-        {/* Search, then the class filter, as the design reads. The class filters the dungeons too,
-            so it stays when the ladder is folded. */}
+        {/* Both narrow the dungeons too, so they stay when the ladder is folded. */}
         <div className="ladder-header-controls">
-          {isLadderOpen && (
-            <NameSearch label="Search character" value={search} onChange={filterBy(setSearch)} />
-          )}
+          <NameSearch label="Search character" value={search} onChange={filterBy(onSearch)} />
           <IconFilter
             label="Class"
             options={classes}

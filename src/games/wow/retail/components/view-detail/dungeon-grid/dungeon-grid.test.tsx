@@ -35,19 +35,20 @@ const makeProfile = (id: number, name: string, bestRun?: MythicPlusBestRun): Wow
 const rowText = () => screen.getAllByTestId(/^run-/).map((row) => row.textContent);
 const rowRanks = () => screen.getAllByTestId(/^run-/).map((row) => row.dataset.rank);
 
-const gridOf = (profiles: WowProfile[], pickedClasses: string[] = []) => (
+const gridOf = (profiles: WowProfile[], pickedClasses: string[] = [], search = '') => (
   <DungeonGrid
     profiles={profiles}
     cachedProfiles={[]}
     season={season}
     pickedClasses={pickedClasses}
+    search={search}
     shownRun={null}
     onRunShown={() => {}}
   />
 );
 
-const renderGrid = (profiles: WowProfile[], pickedClasses?: string[]) =>
-  render(gridOf(profiles, pickedClasses));
+const renderGrid = (profiles: WowProfile[], pickedClasses?: string[], search?: string) =>
+  render(gridOf(profiles, pickedClasses, search));
 
 describe('DungeonGrid', () => {
   it('heads the dungeons with what each card lists', () => {
@@ -102,6 +103,23 @@ describe('DungeonGrid', () => {
     renderGrid([mage, slowMage, paladin], ['Mage']);
 
     expect(rowRanks()).toEqual(['2', '3']);
+  });
+
+  it('lists only those the search finds, each at their place in the group', () => {
+    const jaina = makeProfile(1, 'Jaina', makeBestRun(200, 1000));
+    const uther = makeProfile(2, 'Uther', makeBestRun(300, 1000));
+
+    renderGrid([jaina, uther], [], 'jai');
+
+    expect(rowText()).toEqual(['Jaina']);
+    expect(rowRanks()).toEqual(['2']);
+  });
+
+  it('says so, in place of the cards, when the search finds nobody', () => {
+    renderGrid([makeProfile(1, 'Jaina', makeBestRun(200, 1000))], [], 'zzz');
+
+    expect(screen.getByText('No characters match.')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Ara-Kara' })).not.toBeInTheDocument();
   });
 
   it('ranks nobody without a run in the dungeon', () => {
