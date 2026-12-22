@@ -13,7 +13,7 @@ test.describe('WoW Retail: deleting a ladder', () => {
 
     await page.goto('/wow');
     await expect(page.getByRole('heading', { name: 'My Ladder' })).toBeVisible();
-    await page.getByTitle('Delete view').click();
+    await page.getByTitle('Delete ladder').click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();
 
     await expect(page.getByRole('heading', { name: 'My Ladder' })).toBeHidden();
@@ -27,7 +27,7 @@ test.describe('WoW Retail: deleting a ladder', () => {
     backend.operationStatus = 'PENDING';
 
     await page.goto('/wow');
-    await page.getByTitle('Delete view').click();
+    await page.getByTitle('Delete ladder').click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();
     await expect(page.getByText('Deleting...')).toBeVisible();
     await page.getByRole('link', { name: 'Forever' }).click();
@@ -77,7 +77,7 @@ test.describe('WoW Retail: deleting a ladder', () => {
     await mockLadderBackend<WowProfile, WowEntity>(page, { game: 'WOW' });
     await page.goto(`/wow/${VALID_VIEW_ID}`);
     await page.getByRole('link', { name: 'Back' }).click();
-    await page.getByTitle('Delete view').click();
+    await page.getByTitle('Delete ladder').click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();
     await expect(page.getByRole('heading', { name: 'My Ladder' })).toBeHidden();
 

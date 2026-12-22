@@ -38,7 +38,7 @@ test.describe('WoW Forever: creating a ladder', () => {
     backend.operationStatus = 'COMPLETED';
 
     await expect(page.getByText('Synchronizing with server...')).toBeHidden();
-    await expect(page.getByTitle('Delete view')).toBeVisible();
+    await expect(page.getByTitle('Delete ladder')).toBeVisible();
   });
 
   test('names the characters left out because they could not be checked', async ({ page }) => {

@@ -12,7 +12,7 @@ test.describe('League of Legends: deleting a ladder', () => {
 
     await page.goto('/lol');
     await expect(page.getByRole('heading', { name: 'My Ladder' })).toBeVisible();
-    await page.getByTitle('Delete view').click();
+    await page.getByTitle('Delete ladder').click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();
 
     await expect(page.getByRole('heading', { name: 'My Ladder' })).toBeHidden();

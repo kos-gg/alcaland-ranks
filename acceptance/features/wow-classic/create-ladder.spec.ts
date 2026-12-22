@@ -45,7 +45,7 @@ test.describe('WoW Classic: creating a ladder', () => {
     backend.operationStatus = 'COMPLETED';
 
     await expect(page.getByText('Synchronizing with server...')).toBeHidden();
-    await expect(page.getByTitle('Delete view')).toBeVisible();
+    await expect(page.getByTitle('Delete ladder')).toBeVisible();
   });
 
   test('an Era ladder is offered the Era realms, not the Hardcore ones', async ({ page }) => {

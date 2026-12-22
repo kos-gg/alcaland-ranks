@@ -184,19 +184,19 @@ describe('ViewsList', () => {
       renderList([makeView('v1', 'My Ladder', 'synced')], {
         username: 'testuser',
       });
-      expect(screen.getByTitle('Delete view')).toBeInTheDocument();
+      expect(screen.getByTitle('Delete ladder')).toBeInTheDocument();
     });
 
     it('does not show delete button for views owned by others', () => {
       renderList([makeView('v1', 'Other Ladder', 'synced', ['otherown'])], {
         username: 'testuser',
       });
-      expect(screen.queryByTitle('Delete view')).not.toBeInTheDocument();
+      expect(screen.queryByTitle('Delete ladder')).not.toBeInTheDocument();
     });
 
     it('calls onDeleteView when delete button is clicked', async () => {
       const { onDeleteView } = renderList([makeView('v1', 'My Ladder')]);
-      await userEvent.click(screen.getByTitle('Delete view'));
+      await userEvent.click(screen.getByTitle('Delete ladder'));
       expect(onDeleteView).toHaveBeenCalledWith('v1');
     });
 
@@ -223,7 +223,7 @@ describe('ViewsList', () => {
 
     it('is left rather than deleted, by any of its owners', async () => {
       const { onDeleteView } = renderList([guildView()]);
-      expect(screen.queryByTitle('Delete view')).not.toBeInTheDocument();
+      expect(screen.queryByTitle('Delete ladder')).not.toBeInTheDocument();
 
       await userEvent.click(screen.getByTitle('Leave ladder'));
       expect(onDeleteView).toHaveBeenCalledWith('v1');
@@ -243,7 +243,7 @@ describe('ViewsList', () => {
       ]);
 
       expect(screen.getAllByTitle('Leave ladder')).toHaveLength(1);
-      expect(screen.getAllByTitle('Delete view')).toHaveLength(1);
+      expect(screen.getAllByTitle('Delete ladder')).toHaveLength(1);
     });
 
     it('says it is leaving while the operation runs', () => {
