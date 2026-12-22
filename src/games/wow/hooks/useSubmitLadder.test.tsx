@@ -153,6 +153,8 @@ describe('useSubmitLadder', () => {
     const { result } = renderSubmit();
     await act(() => result.current.form.submit(METHOD));
 
-    expect(result.current.form.submitError).toBe("You've reached the maximum number of ladders.");
+    expect(result.current.form.submitError).toBe(
+      "You've reached the maximum number of ladders for this game. Delete or leave one first.",
+    );
   });
 });

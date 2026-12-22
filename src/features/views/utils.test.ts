@@ -5,7 +5,7 @@ import { formatFollowError, formatLimitError } from './utils.ts';
 describe('formatLimitError', () => {
   it('explains the ladder limit', () => {
     expect(formatLimitError(new ApiError(400, 'x', 'TOO_MANY_VIEWS'), 'players')).toBe(
-      "You've reached the maximum number of ladders.",
+      "You've reached the maximum number of ladders for this game. Delete or leave one first.",
     );
   });
 

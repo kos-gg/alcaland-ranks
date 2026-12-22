@@ -116,7 +116,7 @@ describe('useJoinLadder', () => {
     [
       'the user has too many ladders',
       new ApiError(400, 'x', 'TOO_MANY_VIEWS'),
-      "You've reached the maximum number of ladders. Delete or leave one first.",
+      "You've reached the maximum number of ladders for this game. Delete or leave one first.",
     ],
     ['anything else fails', new Error('network'), 'Failed to join ladder — please try again'],
   ])('explains it when %s', async (_, error, message) => {

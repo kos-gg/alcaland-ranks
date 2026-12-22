@@ -3,7 +3,8 @@ import { hasErrorCode } from '@/shared/api/ApiError.ts';
 import { useToast } from '@/shared/components/toaster/toast.ts';
 import { createLadder, NewLadder } from '@/features/views/api/viewApi.ts';
 import { pollOperation, viewKeys } from '@/features/views/api/viewQueries.ts';
-import { TOO_MANY_LADDERS_MESSAGE, useBecomeOwner } from './useBecomeOwner.ts';
+import { TOO_MANY_LADDERS_MESSAGE } from '@/features/views/utils.ts';
+import { useBecomeOwner } from './useBecomeOwner.ts';
 import { useGoToOwnLadders } from './useGoToOwnLadders.ts';
 
 const CREATE_POLL_INTERVAL_MS = 5000;

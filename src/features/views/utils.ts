@@ -13,10 +13,13 @@ export const formatNotFoundMessage = (names: string[], hint: string): string | n
 export const formatDuplicateMessage = (name: string | null): string | null =>
   name ? `${name} is already in this ladder.` : null;
 
+export const TOO_MANY_LADDERS_MESSAGE =
+  "You've reached the maximum number of ladders for this game. Delete or leave one first.";
+
 /** The message for a limit the backend enforces (ladders per user, entities per ladder), or null. */
 export const formatLimitError = (err: unknown, noun: string): string | null => {
   if (!(err instanceof ApiError)) return null;
-  if (err.code === 'TOO_MANY_VIEWS') return "You've reached the maximum number of ladders.";
+  if (err.code === 'TOO_MANY_VIEWS') return TOO_MANY_LADDERS_MESSAGE;
   if (err.code === 'TOO_MANY_ENTITIES') return `This ladder has more ${noun} than allowed.`;
   return null;
 };
