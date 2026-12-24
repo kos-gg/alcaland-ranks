@@ -496,6 +496,8 @@ Vercel gotchas:
 - Vercel doesn't bundle the function's `.ts` imports (not even as an Edge function), so
   `vercel.json` ships them with `includeFiles` and Node 24 runs them as TypeScript. A new
   import from `api/` needs adding there too.
+- `vercel.json` also sends the security headers. The dev server doesn't, so what they block only
+  shows on a deploy.
 - `VITE_*` env vars are baked in at build time: after changing one in Vercel, redeploy.
   Production and Preview take the production backend's values, not the local `.env` ones.
 - Every PR gets a preview deploy behind Vercel login; `main` deploys production.
