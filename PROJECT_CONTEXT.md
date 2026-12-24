@@ -481,9 +481,10 @@ config that overrides `baseURL` and `webServer`.
 
 ## Build & deploy
 
-Deployed to **both** Netlify (`alcaland-ranks.netlify.app`) and Vercel
-(`alcaland-ranks.vercel.app`), in parallel. Each keeps its own config, so any routing or
-proxy change goes in both:
+Deployed to Vercel (`alcaland-ranks.vercel.app`). `netlify.toml` cancels every Netlify build,
+so `alcaland-ranks.netlify.app` stays at its last deploy until the site is taken down in
+Netlify's dashboard. Its config is still in the repo, and Vercel and the dev server use its
+`wowhead-item.ts`:
 
 | Netlify | Vercel |
 |---|---|
