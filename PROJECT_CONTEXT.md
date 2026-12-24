@@ -481,15 +481,11 @@ config that overrides `baseURL` and `webServer`.
 
 ## Build & deploy
 
-Deployed to **both** Netlify (`alcaland-ranks.netlify.app`) and Vercel
-(`alcaland-ranks.vercel.app`), in parallel. Each keeps its own config, so any routing or
-proxy change goes in both:
+Deployed to Vercel (`alcaland-ranks.vercel.app`). `vercel.json` has the SPA fallback, the
+`/modelviewer/*` proxy to Wowhead and the rewrite of `/wowhead-item/*` to
+`api/wowhead-item.ts`, which the dev server runs too.
 
-| Netlify | Vercel |
-|---|---|
-| `public/_redirects`: SPA fallback, `/modelviewer/*` proxy to Wowhead | `vercel.json` `rewrites`: the same two |
-| `netlify/edge-functions/wowhead-item.ts` | `api/wowhead-item.ts`, a thin wrapper around the Netlify function |
-| `netlify/edge-functions/modelviewer-compression.ts` | nothing: Vercel gzips the proxied models itself |
+`netlify.toml` only cancels Netlify's builds. Delete it once the old Netlify site is gone.
 
 Vercel gotchas:
 
@@ -500,19 +496,7 @@ Vercel gotchas:
   Production and Preview take the production backend's values, not the local `.env` ones.
 - Every PR gets a preview deploy behind Vercel login; `main` deploys production.
 
-`/dist` is in `.gitignore`, but **two files inside it are tracked anyway**:
-
-- `dist/_redirects` — needed by Netlify so client-side routes don't 404 (Vercel ignores it)
-- `dist/index.html`
-
-Because they are already tracked, `git add` works on them despite the ignore rule (git
-prints an "ignored by one of your .gitignore files" hint that can be disregarded). Any
-build refreshes `dist/index.html`, so it routinely shows as modified after running
-`vite build` for verification.
-
 ## Known rough edges
 
 - `authApi.ts` logout swallows errors — the server session may outlive the local one
 - JWT in localStorage — a documented tradeoff, hard to avoid in a pure SPA
-- The Netlify setup as a whole (why `dist` is partly tracked rather than built by CI)
-  has not been revisited — flagged, deliberately parked

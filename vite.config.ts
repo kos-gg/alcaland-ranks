@@ -1,14 +1,16 @@
 import { defineConfig, Plugin } from 'vite'
 import path from 'path'
 import react from '@vitejs/plugin-react'
-import wowheadItem from './netlify/edge-functions/wowhead-item'
+import { GET as wowheadItem } from './api/wowhead-item'
 
-/** Serves /wowhead-item with the Netlify edge function, so dev answers like production. */
+/** Serves /wowhead-item with Vercel's function, so dev answers like production. */
 const wowheadItemInDev = (): Plugin => ({
   name: 'wowhead-item',
   configureServer(server) {
     server.middlewares.use('/wowhead-item', async (req, res) => {
-      const response = await wowheadItem(new Request(new URL(req.originalUrl ?? '', 'http://localhost')))
+      const [, , env = '', itemId = ''] = (req.originalUrl ?? '').split('/')
+      const query = new URLSearchParams({ env, itemId })
+      const response = await wowheadItem(new Request(`http://localhost/api/wowhead-item?${query}`))
       res.writeHead(response.status, Object.fromEntries(response.headers))
       res.end(await response.text())
     })
