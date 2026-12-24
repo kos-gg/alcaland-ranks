@@ -126,7 +126,8 @@ A game's URL slug and the name the backend expects in `?game=` can differ
   It is on `<html>`, not a wrapper div, so the theme reaches Radix dialogs portalled into
   `<body>`.
 - `src/shared/api/httpClient.ts` — two request tiers:
-  - `serviceGet` / `serviceRequest` — service token, public data
+  - `serviceGet` / `serviceRequest` — service token, public data. The token ships in the
+    bundle, so anyone can read it: nothing only an owner may do goes with it
   - `userRequest` / `userRequestVoid` — user JWT, with 401 refresh + request queueing
 - `src/features/views/hooks/` and each game's `hooks/` — one hook per **screen
   concern** (`useViewsData`, `useSyncView`; WoW: `useViewDetail`, `useCreateViewForm`,

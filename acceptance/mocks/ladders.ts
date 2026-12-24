@@ -12,6 +12,7 @@ import {
 } from '@/features/views/api/view-types';
 import { TaskResponse } from '@/features/views/api/taskApi';
 import { LadderInvitation } from '@/features/views/api/viewApi';
+import { TEST_ACCESS_TOKEN } from './account';
 import { makeSimpleView } from './views';
 import { API, VALID_VIEW_ID } from '../constants';
 
@@ -215,6 +216,9 @@ export async function mockLadderBackend<M, E>(
       });
     }
     if (path === '/tasks' && method === 'POST') {
+      if (request.headers().authorization !== `Bearer ${TEST_ACCESS_TOKEN}`) {
+        return route.fulfill({ status: 403, json: { code: 'FORBIDDEN' } });
+      }
       backend.members = backend.membersAfterSync ?? backend.members;
       return reply(route, { id: 'sync-task' });
     }
