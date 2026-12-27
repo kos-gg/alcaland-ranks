@@ -47,7 +47,7 @@ pnpm preview
 
 ## Testing
 
-### Unit tests — Vitest 2
+### Unit tests — Vitest 4
 
 Tests live alongside source files as `*.test.tsx` / `*.test.ts`. They run in jsdom with no browser required.
 
