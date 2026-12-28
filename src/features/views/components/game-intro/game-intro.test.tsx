@@ -29,6 +29,7 @@ const renderIntro = () =>
           }
         />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/signup" element={<p>Requesting an account</p>} />
       </Routes>
     </MemoryRouter>,
   );
@@ -39,7 +40,7 @@ describe('GameIntro', () => {
 
     expect(
       screen.getByText(
-        'Creating a ladder takes an account. Anyone can open one from its link, no account needed.',
+        /Creating a ladder takes an account. Anyone can open one from its link, no account needed./,
       ),
     ).toBeInTheDocument();
   });
@@ -50,5 +51,13 @@ describe('GameIntro', () => {
     await userEvent.click(screen.getByRole('link', { name: 'Sign in to create a ladder' }));
 
     expect(screen.getByText('Signing in, then back to /wow-forever')).toBeInTheDocument();
+  });
+
+  it('lets a visitor without an account request one', async () => {
+    renderIntro();
+
+    await userEvent.click(screen.getByRole('link', { name: 'Request an account' }));
+
+    expect(screen.getByText('Requesting an account')).toBeInTheDocument();
   });
 });

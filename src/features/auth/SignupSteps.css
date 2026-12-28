@@ -1,0 +1,47 @@
+.signup-steps {
+  list-style: none;
+  width: 100%;
+  margin-bottom: 0.875rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 0.5rem;
+}
+
+.signup-step {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.25;
+  color: var(--ink-2);
+}
+
+.signup-step-bar {
+  height: 1.25rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--rad-sm);
+}
+
+.signup-step:nth-child(2) .signup-step-bar {
+  height: 2.375rem;
+}
+
+.signup-step:nth-child(3) .signup-step-bar {
+  height: 3.5rem;
+}
+
+.signup-step--done .signup-step-bar {
+  border-color: var(--beacon);
+  background: var(--beacon-soft);
+}
+
+.signup-step[aria-current] {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.signup-step[aria-current] .signup-step-bar {
+  border-color: var(--beacon);
+  background: var(--beacon);
+}

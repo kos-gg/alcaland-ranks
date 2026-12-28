@@ -1,22 +1,28 @@
 import { useState, FormEvent } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAppDispatch } from '@/app/hooks';
 import { setTokens } from '@/app/authSlice';
 import { login } from '@/features/auth/authApi';
 import { ApiError } from '@/shared/api/ApiError';
 import { Spinner } from '@/shared/components/spinner';
-import './LoginPage.css';
+import { AuthField } from './AuthField.tsx';
+import { AuthLayout } from './AuthLayout.tsx';
+import { BrandMark } from './BrandMark.tsx';
+
+interface LoginState {
+  from?: string;
+  createdUsername?: string;
+}
 
 export function LoginPage() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const location = useLocation();
-  const [username, setUsername] = useState('');
+  const { from = '/', createdUsername } = (location.state as LoginState | null) ?? {};
+  const [username, setUsername] = useState(createdUsername ?? '');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-
-  const from = (location.state as { from?: string } | null)?.from ?? '/';
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -29,7 +35,7 @@ export function LoginPage() {
       navigate(from, { replace: true });
     } catch (err) {
       if (err instanceof ApiError && err.statusCode === 401) {
-        setError('Invalid username or password.');
+        setError('Wrong username or password.');
       } else {
         setError('Unable to connect to the server. Try again later.');
       }
@@ -41,54 +47,43 @@ export function LoginPage() {
   return (
     <>
       <Spinner />
-      <div className="login-page">
-        <div className="login-card">
-          <h1 className="login-title">Alcaland Ranks</h1>
-          <p className="login-subtitle">Sign in to your account</p>
-
-          <form onSubmit={handleSubmit} className="login-form">
-            <div className="login-field">
-              <label htmlFor="username" className="login-label">
-                Username
-              </label>
-              <input
-                id="username"
-                type="text"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                className="login-input"
-                autoComplete="username"
-                required
-              />
-            </div>
-
-            <div className="login-field">
-              <label htmlFor="password" className="login-label">
-                Password
-              </label>
-              <input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="login-input"
-                autoComplete="current-password"
-                required
-              />
-            </div>
-
-            {error && <p className="login-error">{error}</p>}
-
-            <button
-              type="submit"
-              className="login-btn"
-              disabled={isLoading || !username || !password}
-            >
-              Sign in
-            </button>
-          </form>
-        </div>
-      </div>
+      <AuthLayout mark={<BrandMark />} title="Sign in to Alcaland Ranks">
+        {createdUsername && !error && (
+          <p className="auth-notice" role="status">
+            Account created. Sign in to start.
+          </p>
+        )}
+        {error && (
+          <p className="auth-notice auth-notice--error" role="alert">
+            {error}
+          </p>
+        )}
+        <form onSubmit={handleSubmit} className="auth-card">
+          <AuthField
+            label="Username"
+            type="text"
+            value={username}
+            onChange={setUsername}
+            autoComplete="username"
+          />
+          <AuthField
+            label="Password"
+            type="password"
+            value={password}
+            onChange={setPassword}
+            autoComplete="current-password"
+          />
+          <button type="submit" className="auth-btn" disabled={isLoading}>
+            Sign in
+          </button>
+        </form>
+        <p className="auth-alternative">
+          New here?{' '}
+          <Link to="/signup" state={{ from }} className="auth-link">
+            Request an account
+          </Link>
+        </p>
+      </AuthLayout>
     </>
   );
 }

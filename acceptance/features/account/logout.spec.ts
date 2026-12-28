@@ -24,7 +24,7 @@ test('a signed-in user signs out, and stays signed out after a reload', async ({
 
   await page.goto('/login');
   await page.getByLabel('Username').fill('testuser');
-  await page.getByLabel('Password').fill('secret');
+  await page.getByLabel('Password', { exact: true }).fill('secret');
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByRole('heading', { name: 'My Ladder' })).toBeVisible();
 

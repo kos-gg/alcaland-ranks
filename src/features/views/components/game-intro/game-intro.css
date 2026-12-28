@@ -95,6 +95,16 @@
   color: var(--ink-3);
 }
 
+.game-intro-signup {
+  color: var(--beacon);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+.game-intro-signup:hover {
+  color: var(--beacon-bright);
+}
+
 .game-intro-section {
   display: flex;
   flex-direction: column;
