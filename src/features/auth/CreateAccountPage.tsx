@@ -1,12 +1,12 @@
 import { FormEvent, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useAppDispatch } from '@/app/hooks.ts';
 import { setTokens } from '@/app/authSlice.ts';
 import { login } from '@/features/auth/authApi.ts';
 import { createAccount } from '@/features/auth/registrationApi.ts';
 import { AuthField } from './AuthField.tsx';
 import { AuthLayout } from './AuthLayout.tsx';
-import { BrandMark } from './BrandMark.tsx';
+import { EmailRegisteredPage } from './EmailRegisteredPage.tsx';
 import { InvalidLinkPage } from './InvalidLinkPage.tsx';
 import { PasswordRulesText } from './PasswordRulesText.tsx';
 import { SignupSteps } from './SignupSteps.tsx';
@@ -43,21 +43,7 @@ export const CreateAccountPage = () => {
 
   if (!token || token === rejectedToken) return <InvalidLinkPage />;
 
-  if (rejection?.kind === 'email-registered') {
-    return (
-      <AuthLayout
-        mark={<BrandMark />}
-        title="You already have an account"
-        lead="The email this link was sent to is already registered. Sign in with the username you chose."
-      >
-        <div className="auth-card">
-          <Link to="/login" className="auth-btn">
-            Sign in
-          </Link>
-        </div>
-      </AuthLayout>
-    );
-  }
+  if (rejection?.kind === 'email-registered') return <EmailRegisteredPage />;
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
