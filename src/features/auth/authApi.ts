@@ -13,7 +13,8 @@ export async function login(
   username: string,
   password: string,
 ): Promise<{ accessToken: string; refreshToken: string }> {
-  const credentials = btoa(`${username}:${password}`);
+  const utf8 = new TextEncoder().encode(`${username}:${password}`);
+  const credentials = btoa(String.fromCharCode(...utf8));
   const response = await fetch(`${BASE_URL}/auth`, {
     method: 'POST',
     headers: { Authorization: `Basic ${credentials}` },

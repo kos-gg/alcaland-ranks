@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { store } from '@/app/store.ts';
 import { setTokens, clearTokens } from '@/app/authSlice.ts';
 import { ApiError } from '@/shared/api/ApiError.ts';
-import { serviceGet, userRequest } from './httpClient.ts';
+import { serviceGet, serviceRequestVoid, userRequest } from './httpClient.ts';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -78,6 +78,28 @@ describe('serviceGet', () => {
       statusCode: 404,
       code: undefined,
     });
+  });
+});
+
+// ---------------------------------------------------------------------------
+// serviceRequestVoid
+// ---------------------------------------------------------------------------
+
+describe('serviceRequestVoid', () => {
+  it('accepts a successful response without a body', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 202 })));
+
+    await expect(
+      serviceRequestVoid('POST', '/registrations', { email: 'jaina@example.com' }),
+    ).resolves.toBeUndefined();
+  });
+
+  it('reads the problem code from the error body', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(makeResponse(400, { code: 'INVALID_EMAIL' })));
+
+    await expect(
+      serviceRequestVoid('POST', '/registrations', { email: 'jaina' }),
+    ).rejects.toMatchObject({ statusCode: 400, code: 'INVALID_EMAIL' });
   });
 });
 
