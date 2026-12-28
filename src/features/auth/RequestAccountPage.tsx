@@ -5,6 +5,7 @@ import { AuthField } from './AuthField.tsx';
 import { AuthLayout } from './AuthLayout.tsx';
 import { SignupSteps } from './SignupSteps.tsx';
 import { RequestRejection, requestRejection } from './model/registration-errors.ts';
+import './auth-controls.css';
 
 export const RequestAccountPage = () => {
   const { state } = useLocation();

@@ -11,6 +11,7 @@ import { InvalidLinkPage } from './InvalidLinkPage.tsx';
 import { PasswordRulesText } from './PasswordRulesText.tsx';
 import { SignupSteps } from './SignupSteps.tsx';
 import { CreationRejection, creationRejection } from './model/registration-errors.ts';
+import './auth-controls.css';
 
 export const CreateAccountPage = () => {
   const dispatch = useAppDispatch();

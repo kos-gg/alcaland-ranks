@@ -8,6 +8,7 @@ import { Spinner } from '@/shared/components/spinner';
 import { AuthField } from './AuthField.tsx';
 import { AuthLayout } from './AuthLayout.tsx';
 import { BrandMark } from './BrandMark.tsx';
+import './auth-controls.css';
 
 interface LoginState {
   from?: string;

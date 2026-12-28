@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { AuthLayout } from './AuthLayout.tsx';
 import { BrandMark } from './BrandMark.tsx';
+import './auth-controls.css';
 
 export const EmailRegisteredPage = () => (
   <AuthLayout
