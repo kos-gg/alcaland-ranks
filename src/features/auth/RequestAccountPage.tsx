@@ -1,39 +1,27 @@
 import { FormEvent, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { requestAccount } from '@/features/auth/registrationApi.ts';
-import { ApiError, hasErrorCode } from '@/shared/api/ApiError.ts';
 import { AuthField } from './AuthField.tsx';
 import { AuthLayout } from './AuthLayout.tsx';
 import { SignupSteps } from './SignupSteps.tsx';
-
-const failureText = (err: unknown): string => {
-  if (hasErrorCode(err, 'TOO_MANY_REGISTRATIONS'))
-    return "We aren't taking new requests right now. Try again another day.";
-  if (err instanceof ApiError && err.statusCode === 429)
-    return 'Too many attempts. Wait a minute and try again.';
-  return 'Unable to connect to the server. Try again later.';
-};
+import { RequestRejection, requestRejection } from './model/registration-errors.ts';
 
 export const RequestAccountPage = () => {
   const { state } = useLocation();
   const [email, setEmail] = useState('');
-  const [emailError, setEmailError] = useState<string>();
-  const [failure, setFailure] = useState<string>();
+  const [rejection, setRejection] = useState<RequestRejection>();
   const [isSending, setIsSending] = useState(false);
   const [isSent, setIsSent] = useState(false);
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setEmailError(undefined);
-    setFailure(undefined);
+    setRejection(undefined);
     setIsSending(true);
     try {
       await requestAccount(email);
       setIsSent(true);
     } catch (err) {
-      if (hasErrorCode(err, 'INVALID_EMAIL'))
-        setEmailError('Enter a valid email, like name@example.com.');
-      else setFailure(failureText(err));
+      setRejection(requestRejection(err));
     } finally {
       setIsSending(false);
     }
@@ -76,9 +64,9 @@ export const RequestAccountPage = () => {
       title="Request an account"
       lead="We review requests by hand. If yours is approved, we'll email you a link to create your account."
     >
-      {failure && (
+      {rejection?.kind === 'failure' && (
         <p className="auth-notice auth-notice--error" role="alert">
-          {failure}
+          {rejection.text}
         </p>
       )}
       <form onSubmit={handleSubmit} className="auth-card">
@@ -88,7 +76,7 @@ export const RequestAccountPage = () => {
           value={email}
           onChange={setEmail}
           autoComplete="email"
-          error={emailError}
+          error={rejection?.kind === 'email' ? rejection.text : undefined}
         />
         <button type="submit" className="auth-btn" disabled={isSending}>
           Request account
