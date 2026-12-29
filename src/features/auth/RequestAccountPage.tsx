@@ -43,7 +43,13 @@ export const RequestAccountPage = () => {
           <ul className="auth-list">
             <li>A person reviews each request, so the email won't arrive right away.</li>
             <li>Check your spam folder too.</li>
-            <li>If you already have an account, you can sign in now.</li>
+            <li>
+              If you already have an account, this won't send you an email. Sign in or{' '}
+              <Link to="/password-reset" state={state} className="auth-link">
+                reset your password
+              </Link>
+              .
+            </li>
           </ul>
           <Link to="/login" state={state} className="auth-btn auth-btn--quiet">
             Sign in

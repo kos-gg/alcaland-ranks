@@ -12,6 +12,8 @@ import { WowViewDetail } from '@/games/wow/retail/components/view-detail/wow-vie
 import { LoginPage } from '@/features/auth/LoginPage.tsx';
 import { RequestAccountPage } from '@/features/auth/RequestAccountPage.tsx';
 import { CreateAccountPage } from '@/features/auth/CreateAccountPage.tsx';
+import { RequestPasswordResetPage } from '@/features/auth/RequestPasswordResetPage.tsx';
+import { ChoosePasswordPage } from '@/features/auth/ChoosePasswordPage.tsx';
 import { GameLayout } from '@/shared/game/game-layout.tsx';
 import { CreatingView } from '@/features/views/components/views-page/creating-view.tsx';
 import { useAppSelector } from '@/app/hooks.ts';
@@ -64,6 +66,8 @@ export function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<RequestAccountPage />} />
           <Route path="/signup/complete" element={<CreateAccountPage />} />
+          <Route path="/password-reset" element={<RequestPasswordResetPage />} />
+          <Route path="/password-reset/complete" element={<ChoosePasswordPage />} />
           <Route path="/:viewId" element={<LegacyViewRedirect />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

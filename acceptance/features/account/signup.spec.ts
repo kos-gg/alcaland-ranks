@@ -22,8 +22,10 @@ test('a visitor requests an account from the landing', async ({ page }) => {
 
   await expect(page.getByRole('heading', { name: 'Request received' })).toBeVisible();
   await expect(page.getByText('jaina@example.com')).toBeVisible();
-  await expect(page.getByText('If you already have an account, you can sign in now.')).toBeVisible();
   expect(sent).toEqual({ email: 'jaina@example.com' });
+
+  await page.getByRole('link', { name: 'reset your password' }).click();
+  await expect(page).toHaveURL('/password-reset');
 });
 
 test('a request that is not accepted says why', async ({ page }) => {

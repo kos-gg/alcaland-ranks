@@ -170,6 +170,13 @@ the username is decoded from the access token's JWT payload.
 Accounts are by request: `/signup` sends an email address, an admin approves it in
 osborno-gestiones, and the email's link opens `/signup/complete#token=…`, which creates the
 account and signs in. The route is the backend's `REGISTRATION_URL`, so the two change together.
+
+A forgotten password goes the same way: `/password-reset` asks for the email and always gives
+the same answer, so it doesn't reveal who has an account. The email's link opens
+`/password-reset/complete#token=…` (the backend's `PASSWORD_RESET_URL`), which changes the
+password, signs out and goes to `/login`. The 15 minutes between two emails are a fixed rule of
+the backend, repeated in `auth/model/another-link.ts`.
+
 The account pages keep the default theme, whichever game the visitor comes from.
 
 Migrating to httpOnly cookies is deferred — it needs backend changes that another

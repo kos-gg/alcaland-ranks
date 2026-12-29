@@ -1,21 +1,13 @@
-import { ApiError } from '@/shared/api/ApiError.ts';
-import { meetsPasswordRules } from './password-rules.ts';
+import { codeOf, failureText, PasswordRejection, passwordRejection } from './account-errors.ts';
 
 export type RequestRejection = { kind: 'email' | 'failure'; text: string };
 
 export type CreationRejection =
   | { kind: 'link' }
   | { kind: 'email-registered' }
-  | { kind: 'username' | 'password'; text: string; breaksRules: boolean }
+  | { kind: 'username'; text: string; breaksRules: boolean }
+  | PasswordRejection
   | { kind: 'failure'; text: string };
-
-const failureText = (err: unknown): string =>
-  err instanceof ApiError && err.statusCode === 429
-    ? 'Too many attempts. Wait a minute and try again.'
-    : 'Unable to connect to the server. Try again later.';
-
-const codeOf = (err: unknown): string | undefined =>
-  err instanceof ApiError ? err.code : undefined;
 
 export const requestRejection = (err: unknown): RequestRejection => {
   switch (codeOf(err)) {
@@ -50,17 +42,7 @@ export const creationRejection = (err: unknown, password: string): CreationRejec
         breaksRules: true,
       };
     case 'INVALID_PASSWORD':
-      return meetsPasswordRules(password)
-        ? {
-            kind: 'password',
-            text: 'That password is too long. Use a shorter one.',
-            breaksRules: false,
-          }
-        : {
-            kind: 'password',
-            text: "That password doesn't follow the rules.",
-            breaksRules: true,
-          };
+      return passwordRejection(password);
     default:
       return { kind: 'failure', text: failureText(err) };
   }

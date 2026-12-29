@@ -42,7 +42,9 @@ export const CreateAccountPage = () => {
     }
   };
 
-  if (!token || token === rejectedToken) return <InvalidLinkPage />;
+  if (!token || token === rejectedToken) {
+    return <InvalidLinkPage newLink={{ to: '/signup', text: 'Request an account' }} />;
+  }
 
   if (rejection?.kind === 'email-registered') return <EmailRegisteredPage />;
 
