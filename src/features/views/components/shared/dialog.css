@@ -132,6 +132,7 @@
 
 /* A dialog taller than the screen scrolls under its button, which stays in sight. */
 .dialog-form .dialog-footer {
+  flex-wrap: wrap;
   position: sticky;
   bottom: -0.75rem;
   margin: 0.75rem 0 -0.75rem;
