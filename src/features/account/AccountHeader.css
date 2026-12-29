@@ -1,0 +1,50 @@
+.account-header {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding-bottom: 2rem;
+}
+
+.account-header-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 4.75rem;
+  height: 4.75rem;
+  border-radius: 50%;
+  background: var(--panel-3);
+  color: var(--beacon-bright);
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  font-weight: 700;
+}
+
+.account-header-name {
+  font-size: 2.375rem;
+  font-weight: 700;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.account-header-text {
+  margin-top: 0.25rem;
+  font-size: 0.9375rem;
+  color: var(--ink-2);
+}
+
+@media (max-width: 640px) {
+  .account-header {
+    gap: 0.875rem;
+    padding-bottom: 1.5rem;
+  }
+
+  .account-header-avatar {
+    width: 3.75rem;
+    height: 3.75rem;
+    font-size: 1.75rem;
+  }
+
+  .account-header-name {
+    font-size: 1.875rem;
+  }
+}

@@ -1,17 +1,17 @@
 import { useState } from 'react';
 import { AccountEmail } from './AccountEmail.tsx';
 import { AccountRow } from './AccountRow.tsx';
+import { AccountSection } from './AccountSection.tsx';
 import { ChangePasswordDialog } from './ChangePasswordDialog.tsx';
 import '@/features/views/components/shared/form-controls.css';
-import './AccountDetails.css';
+import './AccountSignIn.css';
 
-export const AccountDetails = ({ username }: Readonly<{ username: string }>) => {
+export const AccountSignIn = ({ username }: Readonly<{ username: string }>) => {
   const [isChangingPassword, setIsChangingPassword] = useState(false);
 
   return (
-    <>
-      <dl className="account-details">
-        <AccountRow label="Username">{username}</AccountRow>
+    <AccountSection title="Sign-in" description="How you get into Alcaland Ranks.">
+      <dl className="account-sign-in">
         <AccountRow label="Email">
           <AccountEmail username={username} />
         </AccountRow>
@@ -27,14 +27,12 @@ export const AccountDetails = ({ username }: Readonly<{ username: string }>) => 
             </button>
           }
         >
-          <span aria-label="Hidden" role="img">
-            ••••••••
-          </span>
+          Changing it signs you out on your other devices.
         </AccountRow>
       </dl>
       {isChangingPassword && (
         <ChangePasswordDialog username={username} onClose={() => setIsChangingPassword(false)} />
       )}
-    </>
+    </AccountSection>
   );
 };

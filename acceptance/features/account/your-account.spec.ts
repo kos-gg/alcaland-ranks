@@ -25,7 +25,7 @@ test('someone opens their account from the menu and sees their email and ladders
   await page.getByRole('menuitem', { name: 'Your account' }).click();
 
   await expect(page).toHaveURL('/account');
-  await expect(page.getByRole('heading', { name: 'Your account' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'testuser' })).toBeVisible();
   await expect(page.getByText('jaina@example.com')).toBeVisible();
   await expect(page.getByText('You can own up to 2 in each game.')).toBeVisible();
   await expect(page.getByRole('row', { name: 'Retail 2 of 2 0' })).toBeVisible();
@@ -96,7 +96,7 @@ test('a signed-out visitor signs in first, and lands on their account', async ({
   await page.getByRole('button', { name: 'Sign in' }).click();
 
   await expect(page).toHaveURL('/account');
-  await expect(page.getByRole('heading', { name: 'Your account' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'testuser' })).toBeVisible();
 });
 
 test('signing out from the account goes back to the game they came from', async ({ page }) => {
@@ -109,7 +109,7 @@ test('signing out from the account goes back to the game they came from', async 
   await page.goto('/lol');
   await page.getByRole('button', { name: 'Account: testuser' }).click();
   await page.getByRole('menuitem', { name: 'Your account' }).click();
-  await expect(page.getByRole('heading', { name: 'Your account' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'testuser' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Account: testuser' }).click();
   await page.getByRole('menuitem', { name: 'Sign out' }).click();

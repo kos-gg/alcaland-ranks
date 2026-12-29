@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { AccountSection } from './AccountSection.tsx';
 import { formatOwnCount, maxOwnLadders } from './model/ladder-counts.ts';
 import { useAccount } from './useAccount.ts';
 import { useLadderCounts } from './useLadderCounts.ts';
@@ -10,13 +11,10 @@ export const AccountLadders = ({ username }: Readonly<{ username: string }>) => 
   const max = account ? maxOwnLadders(account.roles) : null;
 
   return (
-    <section className="account-ladders" aria-labelledby="account-ladders-title">
-      <h2 id="account-ladders-title" className="account-ladders-title">
-        Your ladders
-      </h2>
-      {max !== null && (
-        <p className="account-ladders-text">You can own up to {max} in each game.</p>
-      )}
+    <AccountSection
+      title="Ladders"
+      description={max === null ? undefined : `You can own up to ${max} in each game.`}
+    >
       {hasFailed && (
         <p className="account-ladders-text">
           Couldn't load your ladders. Reload the page to try again.
@@ -46,6 +44,6 @@ export const AccountLadders = ({ username }: Readonly<{ username: string }>) => 
           </tbody>
         </table>
       )}
-    </section>
+    </AccountSection>
   );
 };

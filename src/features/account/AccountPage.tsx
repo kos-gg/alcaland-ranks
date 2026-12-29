@@ -4,8 +4,9 @@ import { selectUsername } from '@/app/authSlice.ts';
 import { AppBar } from '@/shared/components/app-bar.tsx';
 import { GameSwitcher } from '@/shared/components/game-switcher.tsx';
 import { GameSlug } from '@/shared/game/game.ts';
-import { AccountDetails } from './AccountDetails.tsx';
+import { AccountHeader } from './AccountHeader.tsx';
 import { AccountLadders } from './AccountLadders.tsx';
+import { AccountSignIn } from './AccountSignIn.tsx';
 import './AccountPage.css';
 
 export const AccountPage = () => {
@@ -23,8 +24,8 @@ export const AccountPage = () => {
       </header>
       <div className="page">
         <div className="account-page">
-          <h1 className="account-page-title">Your account</h1>
-          <AccountDetails username={username} />
+          <AccountHeader username={username} />
+          <AccountSignIn username={username} />
           <AccountLadders username={username} />
         </div>
       </div>
