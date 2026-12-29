@@ -15,7 +15,7 @@ bootstrapAuth().finally(() => {
   root.render(
     <Provider store={store}>
       <QueryClientProvider client={queryClient}>
-        <BrowserRouter>
+        <BrowserRouter useTransitions={false}>
           <ToastProvider>
             <App />
           </ToastProvider>

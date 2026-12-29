@@ -183,6 +183,10 @@ on this device with the new one. The limit of 2 own ladders per game is a rule o
 repeated in `account/model/ladder-counts.ts`; admins have none. The page belongs to no game, so
 its bar gets the game they came from, in the link's state, for "New ladder" and "Sign out".
 
+`BrowserRouter` has `useTransitions={false}` in `index.tsx`: page changes must not wait behind
+other updates. Otherwise signing out from `/account` ends the session before the page is left,
+and the page sends the visitor to `/login`.
+
 The account pages keep the default theme, whichever game the visitor comes from.
 
 Migrating to httpOnly cookies is deferred — it needs backend changes that another
