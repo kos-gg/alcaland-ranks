@@ -19,8 +19,8 @@ export function GameLayout({ game }: { game: GameSlug }) {
   return (
     <GameContext.Provider value={game}>
       <header>
-        <GameSwitcher />
-        <AppBar />
+        <GameSwitcher currentGame={game} />
+        <AppBar game={game} />
       </header>
       <Outlet />
       <LadderNotFoundDialog />

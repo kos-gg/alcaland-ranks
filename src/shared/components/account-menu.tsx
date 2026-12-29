@@ -12,13 +12,17 @@ import {
 } from '@radix-ui/react-dropdown-menu';
 import { logout } from '@/features/auth/authApi.ts';
 import { viewKeys } from '@/features/views/api/viewQueries.ts';
-import { useGame } from '@/shared/game/game.ts';
+import { GameSlug } from '@/shared/game/game.ts';
 import './account-menu.css';
 
-export function AccountMenu({ username }: Readonly<{ username: string }>) {
+interface AccountMenuProps {
+  username: string;
+  game: GameSlug;
+}
+
+export function AccountMenu({ username, game }: Readonly<AccountMenuProps>) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const game = useGame();
 
   const handleLogout = async () => {
     await logout();
