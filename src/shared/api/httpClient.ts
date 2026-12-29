@@ -31,11 +31,11 @@ export async function serviceGet<T>(endpoint: string, signal?: AbortSignal): Pro
   return response.json() as Promise<T>;
 }
 
-export async function serviceRequest<T>(
+const sendServiceRequest = async (
   method: string,
   endpoint: string,
   body?: object,
-): Promise<T> {
+): Promise<Response> => {
   const response = await fetch(`${BASE_URL}${endpoint}`, {
     method,
     headers: {
@@ -46,8 +46,25 @@ export async function serviceRequest<T>(
   });
 
   if (!response.ok) throw await toApiError(response);
+  return response;
+};
+
+export async function serviceRequest<T>(
+  method: string,
+  endpoint: string,
+  body?: object,
+): Promise<T> {
+  const response = await sendServiceRequest(method, endpoint, body);
   return response.json() as Promise<T>;
 }
+
+export const serviceRequestVoid = async (
+  method: string,
+  endpoint: string,
+  body?: object,
+): Promise<void> => {
+  await sendServiceRequest(method, endpoint, body);
+};
 
 let isRefreshing = false;
 let refreshQueue: Array<{ resolve: (token: string) => void; reject: (err: unknown) => void }> = [];
