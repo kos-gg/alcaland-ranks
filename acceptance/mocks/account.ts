@@ -19,3 +19,16 @@ export async function seedAuth(page: Page) {
     route.fulfill({ json: { accessToken: TEST_ACCESS_TOKEN } }),
   );
 }
+
+interface MockedAccount {
+  roles?: ('USER' | 'ADMIN')[];
+  email?: string | null;
+}
+
+export const mockAccount = (
+  page: Page,
+  { roles = ['USER'], email = 'jaina@example.com' }: MockedAccount = {},
+) =>
+  page.route(`${API}/credentials/testuser`, (route) =>
+    route.fulfill({ json: { userName: 'testuser', roles, email } }),
+  );

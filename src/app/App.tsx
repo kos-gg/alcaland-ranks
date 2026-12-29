@@ -14,6 +14,7 @@ import { RequestAccountPage } from '@/features/auth/RequestAccountPage.tsx';
 import { CreateAccountPage } from '@/features/auth/CreateAccountPage.tsx';
 import { RequestPasswordResetPage } from '@/features/auth/RequestPasswordResetPage.tsx';
 import { ChoosePasswordPage } from '@/features/auth/ChoosePasswordPage.tsx';
+import { AccountPage } from '@/features/account/AccountPage.tsx';
 import { GameLayout } from '@/shared/game/game-layout.tsx';
 import { CreatingView } from '@/features/views/components/views-page/creating-view.tsx';
 import { useAppSelector } from '@/app/hooks.ts';
@@ -68,6 +69,7 @@ export function App() {
           <Route path="/signup/complete" element={<CreateAccountPage />} />
           <Route path="/password-reset" element={<RequestPasswordResetPage />} />
           <Route path="/password-reset/complete" element={<ChoosePasswordPage />} />
+          <Route path="/account" element={<AccountPage />} />
           <Route path="/:viewId" element={<LegacyViewRedirect />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

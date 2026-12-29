@@ -1,0 +1,67 @@
+.account-ladders {
+  margin-top: 2rem;
+}
+
+.account-ladders-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.account-ladders-text {
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+
+.account-ladders-table {
+  width: 100%;
+  margin-top: 0.875rem;
+  table-layout: fixed;
+  border: 1px solid var(--rule);
+  border-radius: var(--rad-lg);
+  border-spacing: 0;
+  background: var(--panel);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.account-ladders-table :is(th, td) {
+  padding: 0 1.25rem;
+  font-weight: 500;
+  text-align: right;
+}
+
+.account-ladders-table th:first-child {
+  width: 50%;
+  text-align: left;
+}
+
+.account-ladders-table thead th {
+  height: 2.5rem;
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+}
+
+.account-ladders-table tbody :is(th, td) {
+  height: 3.25rem;
+  border-top: 1px solid var(--rule);
+}
+
+.account-ladders-game {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--ink);
+  text-decoration: none;
+  transition: color var(--motion-fast);
+}
+
+.account-ladders-game:hover {
+  color: var(--beacon);
+}
+
+@media (max-width: 640px) {
+  .account-ladders-table :is(th, td) {
+    padding: 0 0.875rem;
+  }
+}

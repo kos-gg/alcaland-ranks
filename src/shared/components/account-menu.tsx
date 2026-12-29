@@ -1,6 +1,6 @@
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { LogOut, ChevronDown } from 'lucide-react';
+import { LogOut, ChevronDown, CircleUser } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,10 +25,10 @@ export function AccountMenu({ username, game }: Readonly<AccountMenuProps>) {
   const queryClient = useQueryClient();
 
   const handleLogout = async () => {
+    navigate(`/${game}`);
     await logout();
     queryClient.removeQueries({ queryKey: viewKeys.ownList() });
     queryClient.removeQueries({ queryKey: viewKeys.followed() });
-    navigate(`/${game}`);
   };
 
   return (
@@ -53,6 +53,12 @@ export function AccountMenu({ username, game }: Readonly<AccountMenuProps>) {
             <span className="user-menu-identity-name">{username}</span>
           </DropdownMenuLabel>
           <DropdownMenuSeparator className="user-menu-separator" />
+          <DropdownMenuItem className="user-menu-item" asChild>
+            <Link to="/account" state={{ cameFrom: game }}>
+              <CircleUser className="user-menu-item-icon" aria-hidden={true} />
+              Your account
+            </Link>
+          </DropdownMenuItem>
           <DropdownMenuItem
             className="user-menu-item user-menu-item--danger"
             onSelect={handleLogout}

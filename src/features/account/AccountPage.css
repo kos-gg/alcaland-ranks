@@ -1,0 +1,19 @@
+.account-page {
+  width: 100%;
+  max-width: 41rem;
+  margin: 0.75rem auto 0;
+}
+
+.account-page-title {
+  margin-bottom: 1.75rem;
+  font-size: 2.125rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+@media (max-width: 640px) {
+  .account-page-title {
+    margin-bottom: 1.25rem;
+    font-size: 1.75rem;
+  }
+}
