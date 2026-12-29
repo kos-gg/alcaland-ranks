@@ -28,13 +28,24 @@ test('someone opens their account from the menu and sees their email and ladders
   await expect(page.getByRole('heading', { name: 'testuser' })).toBeVisible();
   await expect(page.getByText('jaina@example.com')).toBeVisible();
   await expect(page.getByText('You can own up to 2 in each game.')).toBeVisible();
-  await expect(page.getByRole('row', { name: 'Retail 2 of 2 0' })).toBeVisible();
+  await expect(page.getByRole('row', { name: 'Retail Main push Alts 2 of 2 0' })).toBeVisible();
   await expect(page.getByRole('row', { name: 'Forever 0 of 2 0' })).toBeVisible();
   await expect(page.getByRole('row', { name: 'Classic 0 of 2 1' })).toBeVisible();
-  await expect(page.getByRole('row', { name: 'League of Legends 1 of 2 0' })).toBeVisible();
+  await expect(page.getByRole('row', { name: 'League of Legends Flex queue 1 of 2 0' })).toBeVisible();
 
   await page.getByRole('table').getByRole('link', { name: 'Retail' }).click();
   await expect(page).toHaveURL('/wow');
+});
+
+test('someone opens one of their ladders from their account', async ({ page }) => {
+  await seedAuth(page);
+  await mockAccount(page);
+  await mockViewsInAllGames(page, { own: [makeSimpleView('aaaaaaaa', 'Main push')] });
+
+  await page.goto('/account');
+  await page.getByRole('link', { name: 'Main push' }).click();
+
+  await expect(page).toHaveURL('/wow/aaaaaaaa/main-push');
 });
 
 test('an older account with no email says how to recover it', async ({ page }) => {
@@ -64,7 +75,7 @@ test('an admin has no limit, and only their own ladders are counted', async ({ p
 
   await page.goto('/account');
 
-  await expect(page.getByRole('row', { name: 'Retail 3 0' })).toBeVisible();
+  await expect(page.getByRole('row', { name: 'Retail Mine Also mine And mine 3 0' })).toBeVisible();
   await expect(page.getByText('You can own up to')).toHaveCount(0);
 });
 

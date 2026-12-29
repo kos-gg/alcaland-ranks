@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Game, SimpleView } from '@/features/views/api/view-types.ts';
-import { countLadders, formatOwnCount, maxOwnLadders } from './ladder-counts.ts';
+import { formatOwnCount, groupByGame, maxOwnLadders } from './game-ladders.ts';
 
 const ladder = (id: string, game: Game, owners: string[]): SimpleView => ({
   id,
@@ -12,8 +12,8 @@ const ladder = (id: string, game: Game, owners: string[]): SimpleView => ({
   featured: false,
 });
 
-describe('countLadders', () => {
-  it('counts own and followed ladders in each game, in the order of the games', () => {
+describe('groupByGame', () => {
+  it('lists own ladders and counts followed ones in each game, in the order of the games', () => {
     const own = [
       ladder('a', 'WOW', ['jaina']),
       ladder('b', 'WOW', ['thrall', 'jaina']),
@@ -21,18 +21,25 @@ describe('countLadders', () => {
     ];
     const followed = [ladder('d', 'WOW_CLASSIC', ['thrall'])];
 
-    expect(countLadders(own, followed, 'jaina')).toEqual([
-      { game: 'wow', label: 'Retail', own: 2, followed: 0 },
-      { game: 'wow-forever', label: 'Forever', own: 0, followed: 0 },
-      { game: 'wow-classic', label: 'Classic', own: 0, followed: 1 },
-      { game: 'lol', label: 'League of Legends', own: 1, followed: 0 },
+    const rows = groupByGame(own, followed, 'jaina').map((ladders) => [
+      ladders.game.label,
+      ladders.own.map(({ id }) => id),
+      ladders.followed,
+    ]);
+
+    expect(rows).toEqual([
+      ['Retail', ['a', 'b'], 0],
+      ['Forever', [], 0],
+      ['Classic', [], 1],
+      ['League of Legends', ['c'], 0],
     ]);
   });
 
   it("leaves out everyone else's ladders, which an admin gets too", () => {
-    const everyones = [ladder('a', 'WOW', ['jaina']), ladder('b', 'WOW', ['thrall'])];
+    const mine = ladder('a', 'WOW', ['jaina']);
+    const everyones = [mine, ladder('b', 'WOW', ['thrall'])];
 
-    expect(countLadders(everyones, [], 'jaina')[0].own).toBe(1);
+    expect(groupByGame(everyones, [], 'jaina')[0].own).toEqual([mine]);
   });
 });
 

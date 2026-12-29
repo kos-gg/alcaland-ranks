@@ -177,10 +177,10 @@ the same answer, so it doesn't reveal who has an account. The email's link opens
 password, signs out and goes to `/login`. The 15 minutes between two emails are a fixed rule of
 the backend, repeated in `auth/model/another-link.ts`.
 
-`/account` shows the signed-in user their email and how many ladders they own and follow in each
+`/account` shows the signed-in user their email, the ladders they own and how many they follow in each
 game, and lets them change their password. That ends every session, so the app signs them back in
 on this device with the new one. The limit of 2 own ladders per game is a rule of the backend,
-repeated in `account/model/ladder-counts.ts`; admins have none. The page belongs to no game, so
+repeated in `account/model/game-ladders.ts`; admins have none. The page belongs to no game, so
 its bar gets the game they came from, in the link's state, for "New ladder" and "Sign out".
 
 `BrowserRouter` has `useTransitions={false}` in `index.tsx`: page changes must not wait behind

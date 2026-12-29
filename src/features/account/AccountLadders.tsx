@@ -1,13 +1,13 @@
-import { Link } from 'react-router-dom';
 import { AccountSection } from './AccountSection.tsx';
-import { formatOwnCount, maxOwnLadders } from './model/ladder-counts.ts';
+import { GameLaddersRow } from './GameLaddersRow.tsx';
+import { maxOwnLadders } from './model/game-ladders.ts';
 import { useAccount } from './useAccount.ts';
-import { useLadderCounts } from './useLadderCounts.ts';
+import { useGameLadders } from './useGameLadders.ts';
 import './AccountLadders.css';
 
 export const AccountLadders = ({ username }: Readonly<{ username: string }>) => {
   const { account } = useAccount(username);
-  const { counts, hasFailed } = useLadderCounts(username);
+  const { games, hasFailed } = useGameLadders(username);
   const max = account ? maxOwnLadders(account.roles) : null;
 
   return (
@@ -20,7 +20,7 @@ export const AccountLadders = ({ username }: Readonly<{ username: string }>) => 
           Couldn't load your ladders. Reload the page to try again.
         </p>
       )}
-      {counts && (
+      {games && (
         <table className="account-ladders-table">
           <thead>
             <tr>
@@ -30,16 +30,8 @@ export const AccountLadders = ({ username }: Readonly<{ username: string }>) => 
             </tr>
           </thead>
           <tbody>
-            {counts.map(({ game, label, own, followed }) => (
-              <tr key={game}>
-                <th scope="row">
-                  <Link to={`/${game}`} className="account-ladders-game">
-                    {label}
-                  </Link>
-                </th>
-                <td>{formatOwnCount(own, max)}</td>
-                <td>{followed}</td>
-              </tr>
+            {games.map((ladders) => (
+              <GameLaddersRow key={ladders.game.slug} ladders={ladders} max={max} />
             ))}
           </tbody>
         </table>

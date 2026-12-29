@@ -1,0 +1,36 @@
+.game-ladders-game {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+  transition: color var(--motion-fast);
+}
+
+.game-ladders-game .game-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  background-color: var(--game-color);
+}
+
+.game-ladders-own {
+  margin: 0.125rem 0 0 1.875rem;
+  padding: 0;
+  list-style: none;
+}
+
+.game-ladders-ladder {
+  display: inline-block;
+  padding: 0.125rem 0;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+  transition: color var(--motion-fast);
+}
+
+.game-ladders-game:hover,
+.game-ladders-ladder:hover {
+  color: var(--beacon);
+}

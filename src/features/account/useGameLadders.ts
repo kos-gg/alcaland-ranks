@@ -4,9 +4,9 @@ import {
   fetchViewsInAllGames,
   viewKeys,
 } from '@/features/views/api/viewQueries.ts';
-import { countLadders } from './model/ladder-counts.ts';
+import { groupByGame } from './model/game-ladders.ts';
 
-export const useLadderCounts = (username: string) => {
+export const useGameLadders = (username: string) => {
   const own = useQuery({
     queryKey: viewKeys.ownInAllGames(),
     queryFn: fetchViewsInAllGames,
@@ -19,7 +19,7 @@ export const useLadderCounts = (username: string) => {
   });
 
   return {
-    counts: own.data && followed.data && countLadders(own.data, followed.data, username),
+    games: own.data && followed.data && groupByGame(own.data, followed.data, username),
     hasFailed: own.isError || followed.isError,
   };
 };

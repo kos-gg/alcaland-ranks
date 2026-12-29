@@ -4,27 +4,25 @@ import { Role } from '@/features/account/accountApi.ts';
 
 const MAX_OWN_LADDERS_PER_GAME = 2;
 
-export interface LadderCount {
-  game: GameSlug;
-  label: string;
-  own: number;
+export interface GameLadders {
+  game: (typeof GAMES)[number];
+  own: SimpleView[];
   followed: number;
 }
 
-export const countLadders = (
+export const groupByGame = (
   visible: SimpleView[],
   followed: SimpleView[],
   username: string,
-): LadderCount[] => {
+): GameLadders[] => {
   const own = visible.filter(({ owners }) => owners.includes(username));
-  const countIn = (ladders: SimpleView[], slug: GameSlug) =>
-    ladders.filter(({ game }) => gameSlugOf(game) === slug).length;
+  const laddersIn = (ladders: SimpleView[], slug: GameSlug) =>
+    ladders.filter(({ game }) => gameSlugOf(game) === slug);
 
-  return GAMES.map(({ slug, label }) => ({
-    game: slug,
-    label,
-    own: countIn(own, slug),
-    followed: countIn(followed, slug),
+  return GAMES.map((game) => ({
+    game,
+    own: laddersIn(own, game.slug),
+    followed: laddersIn(followed, game.slug).length,
   }));
 };
 
