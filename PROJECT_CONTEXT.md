@@ -178,9 +178,10 @@ password, signs out and goes to `/login`. The 15 minutes between two emails are 
 the backend, repeated in `auth/model/another-link.ts`.
 
 `/account` shows the signed-in user their email and how many ladders they own and follow in each
-game. It belongs to no game, so the bar gets the game they came from in the link's state, for
-"New ladder" and "Sign out". The limit of 2 own ladders per game is a rule of the backend,
-repeated in `account/model/ladder-counts.ts`; admins have none.
+game, and lets them change their password. That ends every session, so the app signs them back in
+on this device with the new one. The limit of 2 own ladders per game is a rule of the backend,
+repeated in `account/model/ladder-counts.ts`; admins have none. The page belongs to no game, so
+its bar gets the game they came from, in the link's state, for "New ladder" and "Sign out".
 
 The account pages keep the default theme, whichever game the visitor comes from.
 

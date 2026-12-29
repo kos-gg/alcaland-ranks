@@ -119,6 +119,10 @@
   flex-direction: column;
 }
 
+.dialog-text + .dialog-form {
+  margin-top: 0.75rem;
+}
+
 .dialog-footer {
   display: flex;
   gap: 0.75rem;
