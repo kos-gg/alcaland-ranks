@@ -46,7 +46,7 @@ export const AuthField = ({
           <button
             type="button"
             className="auth-field-reveal"
-            aria-label={isRevealed ? 'Hide password' : 'Show password'}
+            aria-label={`${isRevealed ? 'Hide' : 'Show'} ${label.toLowerCase()}`}
             onClick={() => setIsRevealed(!isRevealed)}
           >
             {isRevealed ? 'Hide' : 'Show'}
