@@ -93,6 +93,42 @@ test('what fails to load says so, and the rest still shows', async ({ page }) =>
   await expect(page.getByText('jaina@example.com')).toBeVisible();
 });
 
+test('ladders still show when the account fails to load', async ({ page }) => {
+  await seedAuth(page);
+  await page.route(`${API}/credentials/testuser`, (route) => route.fulfill({ status: 500 }));
+  await mockViewsInAllGames(page, { own: [makeSimpleView('aaaaaaaa', 'Main push')] });
+
+  await page.goto('/account');
+
+  await expect(
+    page.getByText("Couldn't load your email. Reload the page to try again."),
+  ).toBeVisible();
+  await expect(page.getByRole('row', { name: 'Retail Main push 1 0' })).toBeVisible();
+});
+
+test('ladders wait for their limit, so the numbers never change', async ({ page }) => {
+  let answerAccount = () => {};
+  const accountReady = new Promise<void>((resolve) => (answerAccount = resolve));
+  await seedAuth(page);
+  await page.route(`${API}/credentials/testuser`, async (route) => {
+    await accountReady;
+    await route.fulfill({ json: { userName: 'testuser', roles: ['USER'], email: null } });
+  });
+  await mockViewsInAllGames(page, { own: [makeSimpleView('aaaaaaaa', 'Main push')] });
+
+  const laddersLoaded = Promise.all([
+    page.waitForResponse(`${API}/views`),
+    page.waitForResponse(`${API}/views?followed=true`),
+  ]);
+  await page.goto('/account');
+  await laddersLoaded;
+  await page.waitForTimeout(300);
+  await expect(page.getByRole('table')).toHaveCount(0);
+
+  answerAccount();
+  await expect(page.getByRole('row', { name: 'Retail Main push 1 of 2 0' })).toBeVisible();
+});
+
 test('a signed-out visitor signs in first, and lands on their account', async ({ page }) => {
   await mockAccount(page);
   await mockViewsInAllGames(page, {});

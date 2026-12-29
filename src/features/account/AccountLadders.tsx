@@ -6,7 +6,7 @@ import { useGameLadders } from './useGameLadders.ts';
 import './AccountLadders.css';
 
 export const AccountLadders = ({ username }: Readonly<{ username: string }>) => {
-  const { account } = useAccount(username);
+  const { account, isLoading } = useAccount(username);
   const { games, hasFailed } = useGameLadders(username);
   const max = account ? maxOwnLadders(account.roles) : null;
 
@@ -20,7 +20,7 @@ export const AccountLadders = ({ username }: Readonly<{ username: string }>) => 
           Couldn't load your ladders. Reload the page to try again.
         </p>
       )}
-      {games && (
+      {games && !isLoading && (
         <table className="account-ladders-table">
           <thead>
             <tr>
