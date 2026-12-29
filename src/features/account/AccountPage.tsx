@@ -3,7 +3,7 @@ import { useAppSelector } from '@/app/hooks.ts';
 import { selectUsername } from '@/app/authSlice.ts';
 import { AppBar } from '@/shared/components/app-bar.tsx';
 import { GameSwitcher } from '@/shared/components/game-switcher.tsx';
-import { GameSlug } from '@/shared/game/game.ts';
+import { DEFAULT_GAME, GameSlug } from '@/shared/game/game.ts';
 import { AccountHeader } from './AccountHeader.tsx';
 import { AccountLadders } from './AccountLadders.tsx';
 import { AccountSignIn } from './AccountSignIn.tsx';
@@ -12,7 +12,7 @@ import './AccountPage.css';
 export const AccountPage = () => {
   const username = useAppSelector(selectUsername);
   const { pathname, state } = useLocation();
-  const { cameFrom = 'wow' } = (state as { cameFrom?: GameSlug } | null) ?? {};
+  const { cameFrom = DEFAULT_GAME } = (state as { cameFrom?: GameSlug } | null) ?? {};
 
   if (username === null) return <Navigate to="/login" state={{ from: pathname }} replace />;
 

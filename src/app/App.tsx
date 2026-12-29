@@ -15,6 +15,7 @@ import { CreateAccountPage } from '@/features/auth/CreateAccountPage.tsx';
 import { RequestPasswordResetPage } from '@/features/auth/RequestPasswordResetPage.tsx';
 import { ChoosePasswordPage } from '@/features/auth/ChoosePasswordPage.tsx';
 import { AccountPage } from '@/features/account/AccountPage.tsx';
+import { DEFAULT_GAME } from '@/shared/game/game.ts';
 import { GameLayout } from '@/shared/game/game-layout.tsx';
 import { CreatingView } from '@/features/views/components/views-page/creating-view.tsx';
 import { useAppSelector } from '@/app/hooks.ts';
@@ -47,7 +48,7 @@ export function App() {
       ))}
       <main className="app-main">
         <Routes>
-          <Route path="/" element={<Navigate to="/wow" replace />} />
+          <Route path="/" element={<Navigate to={`/${DEFAULT_GAME}`} replace />} />
           <Route path="/wow" element={<GameLayout key="wow" game="wow" />}>
             <Route index element={<WowLanding />} />
             <Route path=":viewId/:slug?" element={<WowViewDetail />} />
