@@ -3,6 +3,12 @@ import { meetsPasswordRules } from './password-rules.ts';
 
 export type PasswordRejection = { kind: 'password'; text: string; breaksRules: boolean };
 
+export const COMMON_PASSWORD_REJECTION: PasswordRejection = {
+  kind: 'password',
+  text: 'That password is too common. Choose another.',
+  breaksRules: false,
+};
+
 export const failureText = (err: unknown): string =>
   err instanceof ApiError && err.statusCode === 429
     ? 'Too many attempts. Wait a minute and try again.'

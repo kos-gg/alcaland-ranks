@@ -1,4 +1,10 @@
-import { codeOf, failureText, PasswordRejection, passwordRejection } from './account-errors.ts';
+import {
+  COMMON_PASSWORD_REJECTION,
+  codeOf,
+  failureText,
+  PasswordRejection,
+  passwordRejection,
+} from './account-errors.ts';
 
 export type ResetRejection =
   | { kind: 'link' }
@@ -11,6 +17,8 @@ export const resetRejection = (err: unknown, password: string): ResetRejection =
       return { kind: 'link' };
     case 'INVALID_PASSWORD':
       return passwordRejection(password);
+    case 'COMMON_PASSWORD':
+      return COMMON_PASSWORD_REJECTION;
     default:
       return { kind: 'failure', text: failureText(err) };
   }

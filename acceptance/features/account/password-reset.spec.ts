@@ -87,17 +87,24 @@ test('the link in the email changes the password and signs out', async ({ page }
 });
 
 test('a rejected password can be corrected and sent again', async ({ page }) => {
-  await page.route(`${API}/credentials/password-reset/completion`, (route) =>
-    route.request().postDataJSON().password === 'password'
-      ? route.fulfill({ status: 400, json: { status: 400, code: 'INVALID_PASSWORD' } })
-      : route.fulfill({ status: 204 }),
-  );
+  await page.route(`${API}/credentials/password-reset/completion`, (route) => {
+    const { password } = route.request().postDataJSON();
+    if (password === 'password')
+      return route.fulfill({ status: 400, json: { status: 400, code: 'INVALID_PASSWORD' } });
+    if (password === 'password123')
+      return route.fulfill({ status: 400, json: { status: 400, code: 'COMMON_PASSWORD' } });
+    return route.fulfill({ status: 204 });
+  });
 
   await page.goto('/password-reset/complete#token=yZiEgE');
   await page.getByLabel('New password', { exact: true }).fill('password');
   await page.getByRole('button', { name: 'Change password' }).click();
   await expect(page.getByText("That password doesn't follow the rules.")).toBeVisible();
   await expect(page.getByText('a lowercase letter')).toBeVisible();
+
+  await page.getByLabel('New password', { exact: true }).fill('password123');
+  await page.getByRole('button', { name: 'Change password' }).click();
+  await expect(page.getByText('That password is too common. Choose another.')).toBeVisible();
 
   await page.getByLabel('New password', { exact: true }).fill('horse123');
   await page.getByRole('button', { name: 'Change password' }).click();

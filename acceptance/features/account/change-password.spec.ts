@@ -62,6 +62,10 @@ test('a rejected change says why and can be sent again', async ({ page }) => {
   await expect(dialog.getByText('At least 15 characters')).toBeVisible();
   await expect(dialog.getByText("That isn't your current password.")).toHaveCount(0);
 
+  await rejectWith(400, 'COMMON_PASSWORD');
+  await send.click();
+  await expect(dialog.getByText('That password is too common. Choose another.')).toBeVisible();
+
   await rejectWith(429, 'TOO_MANY_REQUESTS');
   await send.click();
   await expect(dialog.getByText('Too many attempts. Wait a minute and try again.')).toBeVisible();

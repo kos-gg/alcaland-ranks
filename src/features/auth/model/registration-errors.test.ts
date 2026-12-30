@@ -78,6 +78,15 @@ describe('creationRejection', () => {
     });
   });
 
+  it('asks for another when it is a common password, without blaming the rules', () => {
+    const err = new ApiError(400, '', 'COMMON_PASSWORD');
+    expect(creationRejection(err, 'password123')).toEqual({
+      kind: 'password',
+      text: 'That password is too common. Choose another.',
+      breaksRules: false,
+    });
+  });
+
   it('asks to wait after too many attempts', () => {
     const err = new ApiError(429, '', 'TOO_MANY_REQUESTS');
     expect(creationRejection(err, 'horse123')).toEqual({
