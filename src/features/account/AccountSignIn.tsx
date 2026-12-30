@@ -10,7 +10,7 @@ export const AccountSignIn = ({ username }: Readonly<{ username: string }>) => {
   const [isChangingPassword, setIsChangingPassword] = useState(false);
 
   return (
-    <AccountSection title="Sign-in" description="How you get into Alcaland Ranks.">
+    <AccountSection title="Sign-in">
       <dl className="account-sign-in">
         <AccountRow label="Email">
           <AccountEmail username={username} />
@@ -27,7 +27,7 @@ export const AccountSignIn = ({ username }: Readonly<{ username: string }>) => {
             </button>
           }
         >
-          Changing it signs you out on your other devices.
+          <span aria-hidden={true}>••••••••</span>
         </AccountRow>
       </dl>
       {isChangingPassword && (

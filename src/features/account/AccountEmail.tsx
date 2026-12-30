@@ -12,9 +12,7 @@ export const AccountEmail = ({ username }: Readonly<{ username: string }>) => {
         <>
           <p className="account-email-address">{account.email ?? 'No email'}</p>
           <p>
-            {account.email
-              ? 'If you forget your password, the reset link goes here.'
-              : 'If you forget your password, ask an admin to change it.'}
+            {account.email ? 'Used to reset your password.' : 'Forgot your password? Ask an admin.'}
           </p>
         </>
       )}

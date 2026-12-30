@@ -56,7 +56,7 @@ export function AccountMenu({ username, game }: Readonly<AccountMenuProps>) {
           <DropdownMenuItem className="user-menu-item" asChild>
             <Link to="/account" state={{ cameFrom: game }}>
               <CircleUser className="user-menu-item-icon" aria-hidden={true} />
-              Your account
+              Account
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem

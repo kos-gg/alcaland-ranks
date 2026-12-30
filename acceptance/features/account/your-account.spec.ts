@@ -22,16 +22,18 @@ test('someone opens their account from the menu and sees their email and ladders
 
   await page.goto('/wow');
   await page.getByRole('button', { name: 'Account: testuser' }).click();
-  await page.getByRole('menuitem', { name: 'Your account' }).click();
+  await page.getByRole('menuitem', { name: 'Account', exact: true }).click();
 
   await expect(page).toHaveURL('/account');
   await expect(page.getByRole('heading', { name: 'testuser' })).toBeVisible();
   await expect(page.getByText('jaina@example.com')).toBeVisible();
-  await expect(page.getByText('You can own up to 2 in each game.')).toBeVisible();
+  await expect(page.getByText('Up to 2 per game.')).toBeVisible();
   await expect(page.getByRole('row', { name: 'Retail Main push Alts 2 of 2 0' })).toBeVisible();
   await expect(page.getByRole('row', { name: 'Forever 0 of 2 0' })).toBeVisible();
   await expect(page.getByRole('row', { name: 'Classic 0 of 2 1' })).toBeVisible();
-  await expect(page.getByRole('row', { name: 'League of Legends Flex queue 1 of 2 0' })).toBeVisible();
+  await expect(
+    page.getByRole('row', { name: 'League of Legends Flex queue 1 of 2 0' }),
+  ).toBeVisible();
 
   await page.getByRole('table').getByRole('link', { name: 'Retail' }).click();
   await expect(page).toHaveURL('/wow');
@@ -56,9 +58,7 @@ test('an older account with no email says how to recover it', async ({ page }) =
   await page.goto('/account');
 
   await expect(page.getByText('No email')).toBeVisible();
-  await expect(
-    page.getByText('If you forget your password, ask an admin to change it.'),
-  ).toBeVisible();
+  await expect(page.getByText('Forgot your password? Ask an admin.')).toBeVisible();
 });
 
 test('an admin has no limit, and only their own ladders are counted', async ({ page }) => {
@@ -76,7 +76,7 @@ test('an admin has no limit, and only their own ladders are counted', async ({ p
   await page.goto('/account');
 
   await expect(page.getByRole('row', { name: 'Retail Mine Also mine And mine 3 0' })).toBeVisible();
-  await expect(page.getByText('You can own up to')).toHaveCount(0);
+  await expect(page.getByText('Up to')).toHaveCount(0);
 });
 
 test('what fails to load says so, and the rest still shows', async ({ page }) => {
@@ -155,7 +155,7 @@ test('signing out from the account goes back to the game they came from', async 
 
   await page.goto('/lol');
   await page.getByRole('button', { name: 'Account: testuser' }).click();
-  await page.getByRole('menuitem', { name: 'Your account' }).click();
+  await page.getByRole('menuitem', { name: 'Account', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'testuser' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Account: testuser' }).click();

@@ -26,12 +26,6 @@
   overflow-wrap: anywhere;
 }
 
-.account-header-text {
-  margin-top: 0.25rem;
-  font-size: 0.9375rem;
-  color: var(--ink-2);
-}
-
 @media (max-width: 640px) {
   .account-header {
     gap: 0.875rem;

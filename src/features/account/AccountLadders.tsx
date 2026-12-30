@@ -13,7 +13,7 @@ export const AccountLadders = ({ username }: Readonly<{ username: string }>) => 
   return (
     <AccountSection
       title="Ladders"
-      description={max === null ? undefined : `You can own up to ${max} in each game.`}
+      description={max === null ? undefined : `Up to ${max} per game.`}
     >
       {hasFailed && (
         <p className="account-ladders-text">
