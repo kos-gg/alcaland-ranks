@@ -1,0 +1,13 @@
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: var(--rad-lg);
+}
+
+.brand-mark svg {
+  width: 2.75rem;
+  height: 2.75rem;
+  fill: var(--beacon);
+}

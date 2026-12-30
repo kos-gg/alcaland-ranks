@@ -167,6 +167,11 @@ Global default `staleTime` is 5 minutes (`src/app/queryClient.ts`).
 so no expired access token ever reaches the app. Only the refresh token is persisted;
 the username is decoded from the access token's JWT payload.
 
+Accounts are by request: `/signup` sends an email address, an admin approves it in
+osborno-gestiones, and the email's link opens `/signup/complete#token=…`, which creates the
+account and signs in. The route is the backend's `REGISTRATION_URL`, so the two change together.
+The account pages keep the default theme, whichever game the visitor comes from.
+
 Migrating to httpOnly cookies is deferred — it needs backend changes that another
 project (osborno-gestiones) also depends on.
 

@@ -10,6 +10,8 @@ import { ClassicViewDetail } from '@/games/wow/classic/components/view-detail/cl
 import { LolViewDetail } from '@/games/lol/components/view-detail/lol-view-detail.tsx';
 import { WowViewDetail } from '@/games/wow/retail/components/view-detail/wow-view-detail.tsx';
 import { LoginPage } from '@/features/auth/LoginPage.tsx';
+import { RequestAccountPage } from '@/features/auth/RequestAccountPage.tsx';
+import { CreateAccountPage } from '@/features/auth/CreateAccountPage.tsx';
 import { GameLayout } from '@/shared/game/game-layout.tsx';
 import { CreatingView } from '@/features/views/components/views-page/creating-view.tsx';
 import { useAppSelector } from '@/app/hooks.ts';
@@ -60,6 +62,8 @@ export function App() {
             <Route path=":viewId/:slug?" element={<ClassicViewDetail />} />
           </Route>
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/signup" element={<RequestAccountPage />} />
+          <Route path="/signup/complete" element={<CreateAccountPage />} />
           <Route path="/:viewId" element={<LegacyViewRedirect />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

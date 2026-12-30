@@ -1,3 +1,4 @@
+import { ReactNode } from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
@@ -18,11 +19,16 @@ const authMocks = vi.hoisted(() => ({
 const navMock = vi.hoisted(() => ({
   navigate: vi.fn(),
   from: '/',
+  createdUsername: undefined as string | undefined,
 }));
 
 vi.mock('react-router-dom', () => ({
   useNavigate: () => navMock.navigate,
-  useLocation: () => ({ state: { from: navMock.from }, pathname: '/login' }),
+  useLocation: () => ({
+    state: { from: navMock.from, createdUsername: navMock.createdUsername },
+    pathname: '/login',
+  }),
+  Link: ({ to, children }: { to: string; children: ReactNode }) => <a href={to}>{children}</a>,
 }));
 
 vi.mock('@/features/auth/authApi', () => ({
@@ -70,18 +76,34 @@ describe('LoginPage', () => {
       refreshToken: 'ref',
     });
     navMock.from = '/';
+    navMock.createdUsername = undefined;
   });
 
-  it('enables submit only once both fields are filled', async () => {
+  it('does not send the form until both fields are filled', async () => {
     renderPage();
-    const submit = screen.getByRole('button', { name: 'Sign in' });
-    expect(submit).toBeDisabled();
-
     await userEvent.type(screen.getByLabelText('Username'), 'xavier');
-    expect(submit).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
 
-    await userEvent.type(screen.getByLabelText('Password'), 'secret');
-    expect(submit).not.toBeDisabled();
+    expect(authMocks.login).not.toHaveBeenCalled();
+  });
+
+  it('shows and hides the password', async () => {
+    renderPage();
+    expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'password');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Show password' }));
+    expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'text');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Hide password' }));
+    expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'password');
+  });
+
+  it('welcomes whoever has just created their account, with their username filled in', () => {
+    navMock.createdUsername = 'jaina';
+    renderPage();
+
+    expect(screen.getByText('Account created. Sign in to start.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Username')).toHaveValue('jaina');
   });
 
   it('logs in, stores the tokens and navigates on success', async () => {
@@ -103,7 +125,7 @@ describe('LoginPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
 
     await waitFor(() =>
-      expect(screen.getByText('Invalid username or password.')).toBeInTheDocument(),
+      expect(screen.getByText('Wrong username or password.')).toBeInTheDocument(),
     );
     expect(navMock.navigate).not.toHaveBeenCalled();
   });

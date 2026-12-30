@@ -54,7 +54,10 @@ export function GameIntro({
             </div>
             <p className="game-intro-note">
               Creating a ladder takes an account. Anyone can open one from its link, no account
-              needed.
+              needed.{' '}
+              <Link to="/signup" state={{ from }} className="game-intro-signup">
+                Request an account
+              </Link>
             </p>
             <p className="game-intro-note">{note}</p>
           </div>

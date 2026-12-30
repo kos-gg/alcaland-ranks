@@ -19,7 +19,7 @@ test('user can log in and is redirected to the views page', async ({ page }) => 
 
   await page.goto('/login');
   await page.getByLabel('Username').fill('testuser');
-  await page.getByLabel('Password').fill('secret');
+  await page.getByLabel('Password', { exact: true }).fill('secret');
   await page.getByRole('button', { name: 'Sign in' }).click();
 
   await expect(page).toHaveURL('/wow');
@@ -33,10 +33,10 @@ test('shows invalid credentials error on wrong password', async ({ page }) => {
 
   await page.goto('/login');
   await page.getByLabel('Username').fill('testuser');
-  await page.getByLabel('Password').fill('wrongpassword');
+  await page.getByLabel('Password', { exact: true }).fill('wrongpassword');
   await page.getByRole('button', { name: 'Sign in' }).click();
 
-  await expect(page.getByText('Invalid username or password.')).toBeVisible();
+  await expect(page.getByText('Wrong username or password.')).toBeVisible();
   await expect(page).toHaveURL('/login');
 });
 
@@ -53,7 +53,7 @@ test('a visitor who signs in to follow a ladder comes back to it', async ({ page
   await page.getByRole('button', { name: 'Follow', exact: true }).click();
   await expect(page).toHaveURL('/login');
   await page.getByLabel('Username').fill('testuser');
-  await page.getByLabel('Password').fill('secret');
+  await page.getByLabel('Password', { exact: true }).fill('secret');
   await page.getByRole('button', { name: 'Sign in' }).click();
 
   await expect(page).toHaveURL(new RegExp(`/lol/${VALID_VIEW_ID}`));
