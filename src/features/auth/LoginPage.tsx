@@ -13,13 +13,18 @@ import './auth-controls.css';
 interface LoginState {
   from?: string;
   createdUsername?: string;
+  isPasswordChanged?: boolean;
 }
 
 export function LoginPage() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const location = useLocation();
-  const { from = '/', createdUsername } = (location.state as LoginState | null) ?? {};
+  const {
+    from = '/',
+    createdUsername,
+    isPasswordChanged,
+  } = (location.state as LoginState | null) ?? {};
   const [username, setUsername] = useState(createdUsername ?? '');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -54,6 +59,11 @@ export function LoginPage() {
             Account created. Sign in to start.
           </p>
         )}
+        {isPasswordChanged && !error && (
+          <p className="auth-notice" role="status">
+            Password changed. Sign in with the new one.
+          </p>
+        )}
         {error && (
           <p className="auth-notice auth-notice--error" role="alert">
             {error}
@@ -74,6 +84,9 @@ export function LoginPage() {
             onChange={setPassword}
             autoComplete="current-password"
           />
+          <Link to="/password-reset" state={{ from }} className="auth-link auth-link--forgot">
+            Forgot your password?
+          </Link>
           <button type="submit" className="auth-btn" disabled={isLoading}>
             Sign in
           </button>
