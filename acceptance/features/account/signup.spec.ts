@@ -94,6 +94,8 @@ test('a rejected username or password can be corrected and sent again', async ({
       return route.fulfill({ status: 409, json: { status: 409, code: 'USER_ALREADY_EXISTS' } });
     if (password === 'password' || password.length > 72)
       return route.fulfill({ status: 400, json: { status: 400, code: 'INVALID_PASSWORD' } });
+    if (password === 'password123')
+      return route.fulfill({ status: 400, json: { status: 400, code: 'COMMON_PASSWORD' } });
     return route.fulfill({ status: 201 });
   });
   await page.route(`${API}/auth`, (route) =>
@@ -114,6 +116,10 @@ test('a rejected username or password can be corrected and sent again', async ({
   await page.getByLabel('Password', { exact: true }).fill('horse123'.repeat(10));
   await page.getByRole('button', { name: 'Create account' }).click();
   await expect(page.getByText('That password is too long. Use a shorter one.')).toBeVisible();
+
+  await page.getByLabel('Password', { exact: true }).fill('password123');
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(page.getByText('That password is too common. Choose another.')).toBeVisible();
 
   await page.getByLabel('Password', { exact: true }).fill('horse123');
   await page.getByRole('button', { name: 'Create account' }).click();

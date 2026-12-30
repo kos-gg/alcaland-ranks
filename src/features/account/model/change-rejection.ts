@@ -1,4 +1,5 @@
 import {
+  COMMON_PASSWORD_REJECTION,
   codeOf,
   failureText,
   PasswordRejection,
@@ -16,6 +17,8 @@ export const changeRejection = (err: unknown, newPassword: string): ChangeReject
       return { kind: 'current-password', text: "That isn't your current password." };
     case 'INVALID_PASSWORD':
       return passwordRejection(newPassword);
+    case 'COMMON_PASSWORD':
+      return COMMON_PASSWORD_REJECTION;
     default:
       return { kind: 'failure', text: failureText(err) };
   }
