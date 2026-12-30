@@ -7,6 +7,7 @@ import './form-controls.css';
 
 interface FormDialogProps {
   title: string;
+  description?: string;
   /** None when there is nothing to send, and `action` takes its place. */
   submitLabel: string | null;
   canSubmit: boolean;
@@ -21,9 +22,10 @@ interface FormDialogProps {
   children: ReactNode;
 }
 
-/** The frame of the dialogs that create and edit a ladder: title, form and submit button. */
+/** The frame of the dialogs with a form: title, fields and submit button. */
 export function FormDialog({
   title,
+  description,
   submitLabel,
   canSubmit,
   blockedHint,
@@ -42,7 +44,7 @@ export function FormDialog({
         <Dialog.Content
           ref={panelRef}
           className="dialog-panel dialog-panel--form"
-          aria-describedby={undefined}
+          {...(!description && { 'aria-describedby': undefined })}
           onOpenAutoFocus={(e) => {
             if (hasTouchKeyboard()) return;
             e.preventDefault();
@@ -62,6 +64,10 @@ export function FormDialog({
               <X size={20} />
             </Dialog.Close>
           </div>
+
+          {description && (
+            <Dialog.Description className="dialog-text">{description}</Dialog.Description>
+          )}
 
           <form className="dialog-form" onSubmit={onSubmit}>
             <div className="form-content">{children}</div>

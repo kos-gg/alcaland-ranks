@@ -1,0 +1,41 @@
+.account-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.1875rem 1.5rem;
+  padding: 1.125rem 1.25rem;
+}
+
+.account-row + .account-row {
+  border-top: 1px solid var(--rule);
+}
+
+.account-row-label {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.account-row-value {
+  grid-column: 1;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.account-row-action {
+  grid-area: 1 / 2 / span 2;
+  align-self: center;
+}
+
+@media (max-width: 640px) {
+  .account-row {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1rem;
+  }
+
+  .account-row-action {
+    grid-area: auto;
+    justify-self: start;
+    margin-top: 0.5rem;
+  }
+}

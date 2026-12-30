@@ -18,8 +18,10 @@ export const viewKeys = {
   ownList: () => ['views', 'own'] as const,
   ownListOf: (game: GameSlug) => ['views', 'own', game] as const,
   ownListPage: (game: GameSlug, page: number) => ['views', 'own', game, page] as const,
+  ownInAllGames: () => ['views', 'own', 'all'] as const,
   followed: () => ['views', 'followed'] as const,
   followedOf: (game: GameSlug) => ['views', 'followed', game] as const,
+  followedInAllGames: () => ['views', 'followed', 'all'] as const,
   detail: (viewId: string) => ['view', viewId] as const,
   data: (viewId: string) => ['viewData', viewId] as const,
   cachedData: (viewId: string) => ['viewCachedData', viewId] as const,
@@ -51,6 +53,12 @@ export const fetchFollowedViews = async (game: GameSlug): Promise<SimpleView[]> 
   const params = new URLSearchParams({ followed: 'true', game: gameQuery(game) });
   return (await userRequest<GetViewsResponse>('GET', `/views?${params}`)).records;
 };
+
+export const fetchViewsInAllGames = async (): Promise<SimpleView[]> =>
+  (await userRequest<GetViewsResponse>('GET', '/views')).records;
+
+export const fetchFollowedViewsInAllGames = async (): Promise<SimpleView[]> =>
+  (await userRequest<GetViewsResponse>('GET', '/views?followed=true')).records;
 
 export const followView = (viewId: string): Promise<void> =>
   userRequestVoid('PUT', `/views/${viewId}/follow`);

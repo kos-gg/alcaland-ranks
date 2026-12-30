@@ -1,0 +1,53 @@
+.account-ladders-text {
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+
+.account-ladders-table {
+  width: 100%;
+  border: 1px solid var(--rule);
+  border-radius: var(--rad-lg);
+  border-spacing: 0;
+  background: var(--panel);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.account-ladders-table :is(th, td) {
+  padding: 0.875rem 1.25rem;
+  font-weight: 500;
+  line-height: 1.5rem;
+  text-align: right;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.account-ladders-table th:first-child {
+  width: 100%;
+  text-align: left;
+  white-space: normal;
+}
+
+.account-ladders-table thead th {
+  padding-block: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+}
+
+.account-ladders-table tbody :is(th, td) {
+  border-top: 1px solid var(--rule);
+}
+
+@media (max-width: 640px) {
+  .account-ladders-table :is(th, td) {
+    padding-inline: 0.5rem;
+  }
+
+  .account-ladders-table :is(th, td):first-child {
+    padding-left: 1rem;
+  }
+
+  .account-ladders-table :is(th, td):last-child {
+    padding-right: 1rem;
+  }
+}

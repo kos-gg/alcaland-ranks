@@ -21,6 +21,8 @@ const GAME_INFO: Record<GameSlug, { label: string; query: string; icon: string; 
   lol: { label: 'League of Legends', query: 'lol', icon: lolIcon, color: '#0ac8b9' },
 };
 
+export const DEFAULT_GAME: GameSlug = 'wow';
+
 export const GAMES = (Object.keys(GAME_INFO) as GameSlug[]).map((slug) => ({
   slug,
   label: GAME_INFO[slug].label,

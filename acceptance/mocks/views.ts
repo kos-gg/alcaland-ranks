@@ -37,3 +37,13 @@ export async function mockOwnViews(page: Page, views: SimpleView[] = [], game = 
   await page.route(`${API}/views?game=${game}&page=*`, (route) => fulfillPage(route, views));
   await page.route(`${API}/views?followed=true&game=${game}`, (route) => fulfillPage(route, []));
 }
+
+export async function mockViewsInAllGames(
+  page: Page,
+  { own = [], followed = [] }: { own?: SimpleView[]; followed?: SimpleView[] },
+) {
+  await page.route(`${API}/views`, (route) => route.fulfill({ json: { records: own } }));
+  await page.route(`${API}/views?followed=true`, (route) =>
+    route.fulfill({ json: { records: followed } }),
+  );
+}

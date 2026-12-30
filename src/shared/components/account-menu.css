@@ -115,9 +115,16 @@
   font-size: 0.875rem;
   font-weight: 500;
   line-height: 1.25;
+  color: var(--ink);
+  text-decoration: none;
   cursor: pointer;
   outline: none;
   transition: background var(--motion-fast);
+}
+
+.user-menu-item[data-highlighted] {
+  background: var(--beacon-soft);
+  color: var(--beacon-bright);
 }
 
 .user-menu-item--danger {
