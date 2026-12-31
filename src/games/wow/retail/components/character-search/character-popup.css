@@ -1,0 +1,51 @@
+.character-popup {
+  max-width: 46rem;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  overflow-y: auto;
+}
+
+.character-popup-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+}
+
+.character-popup-class-icon {
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--rad-md);
+  flex-shrink: 0;
+}
+
+.character-popup-identity {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--ink-3);
+  font-size: 0.875rem;
+}
+
+.character-popup-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--ink-3);
+  font-size: 0.8125rem;
+}
+
+.character-popup-status .btn {
+  flex-shrink: 0;
+}
+
+.character-popup-failure {
+  display: block;
+  color: var(--down);
+}
+
+@media (max-width: 640px) {
+  .character-popup {
+    padding: 1.125rem;
+  }
+}

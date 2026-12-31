@@ -158,8 +158,24 @@ A game's URL slug and the name the backend expects in `?game=` can differ
 | `["viewData", id]` | Live data; polls every 2s while any character has `score === null` |
 | `["viewCachedData", id]` | Previous snapshot, `staleTime: Infinity` |
 | `["wowStatic"]` | Season + dungeon list, `staleTime: Infinity` |
+| `["characterSearch", name]` | Retail's character search, by the text typed. Background: the page's spinner ignores it |
+| `["character", "name\|realm\|region"]` | One Retail character's saved data; a sync writes its answer here |
 
 Global default `staleTime` is 5 minutes (`src/app/queryClient.ts`).
+
+### Character search (Retail)
+
+`CharacterSearch` (`games/wow/retail/components/character-search/`) looks up any character, signed in
+or out, from the site's bar on every Retail page: `App.tsx` hands it to Retail's `GameLayout`.
+A name offers the characters the backend has; `name-realm` offers any realm, saved or not, three at
+most, and finishes the first one in grey: Tab takes it. A realm in both regions also needs its region
+(`thrall-zuljin-eu`). Names have no hyphens, so the first one ends the name. While there is no data the search bar shows it is loading, or why it failed; the popup
+opens only with a character to show. Opening a character reads `GET /entities/data`, and syncs it (`POST /entities/sync`,
+which answers when done, with no operation to poll) only if it has no data or it is over 15 minutes
+old. The sync is a mutation started once per opening (`useCharacter`), so neither a refocus nor a retry
+repeats it, and its answer goes to that character's own query key, so closing the popup halfway can't
+show it in the next one. The 15 minutes are a rule of the backend, repeated in
+`model/character-search.ts`. Don't use `GET /entities` for this: it syncs through the queue.
 
 ### Auth
 

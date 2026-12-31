@@ -47,9 +47,22 @@
 }
 
 @media (max-width: 640px) {
+  .rankings-label {
+    gap: 0.375rem;
+  }
+
+  .rankings-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  .rankings-td-label {
+    white-space: normal;
+  }
+
   .rankings-td {
-    padding-left: 0.375rem;
-    padding-right: 0.375rem;
+    padding-left: 0.25rem;
+    padding-right: 0.25rem;
   }
 
   .rank-change {

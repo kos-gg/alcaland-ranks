@@ -42,7 +42,8 @@
   }
 
   .rankings-th {
-    padding-left: 0.375rem;
-    padding-right: 0.375rem;
+    padding-left: 0.25rem;
+    padding-right: 0.25rem;
+    white-space: normal;
   }
 }

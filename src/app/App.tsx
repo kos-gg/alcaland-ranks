@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { Spinner } from '@/shared/components/spinner.tsx';
 import { Footer } from '@/shared/components/footer.tsx';
+import { CharacterSearch } from '@/games/wow/retail/components/character-search/character-search.tsx';
 import { WowLanding } from '@/games/wow/retail/components/landing/wow-landing.tsx';
 import { LolLanding } from '@/games/lol/components/landing/lol-landing.tsx';
 import { ForeverLanding } from '@/games/wow/forever/components/landing/forever-landing.tsx';
@@ -49,7 +50,10 @@ export function App() {
       <main className="app-main">
         <Routes>
           <Route path="/" element={<Navigate to={`/${DEFAULT_GAME}`} replace />} />
-          <Route path="/wow" element={<GameLayout key="wow" game="wow" />}>
+          <Route
+            path="/wow"
+            element={<GameLayout key="wow" game="wow" search={<CharacterSearch />} />}
+          >
             <Route index element={<WowLanding />} />
             <Route path=":viewId/:slug?" element={<WowViewDetail />} />
           </Route>

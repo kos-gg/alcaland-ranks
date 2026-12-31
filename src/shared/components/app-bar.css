@@ -74,6 +74,11 @@
   gap: 0.5rem;
 }
 
+.app-bar-search {
+  flex: 1;
+  max-width: 24rem;
+}
+
 /* Secondary to the content, so outlined rather than filled like Sign in. */
 .app-bar-new {
   display: inline-flex;
@@ -122,6 +127,19 @@
   .app-bar {
     height: 3.5rem;
     padding: 0 1rem;
+  }
+
+  .app-bar:has(.app-bar-search) {
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    height: auto;
+    padding: 0.5rem 1rem 0.75rem;
+  }
+
+  .app-bar-search {
+    order: 1;
+    flex-basis: 100%;
+    max-width: none;
   }
 
   .app-bar-name {
