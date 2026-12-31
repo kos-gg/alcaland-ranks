@@ -47,13 +47,16 @@
 }
 
 @media (max-width: 640px) {
-  .rankings-icon {
-    display: none;
+  .rankings-icon + .rankings-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
   .rankings-td-label {
     padding-right: 0.1875rem;
-    white-space: normal;
   }
 
   .rankings-td {
