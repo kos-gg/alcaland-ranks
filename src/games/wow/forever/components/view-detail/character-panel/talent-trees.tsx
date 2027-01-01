@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ForeverCharacter, WowTalentGroup } from '@/games/wow/forever/api/forever-types.ts';
+import { ForeverProfile, WowTalentGroup } from '@/games/wow/forever/api/forever-types.ts';
 import { formatCharacterName } from '@/games/wow/forever/model/character.ts';
 import {
   pointsOf,
@@ -36,7 +36,7 @@ function SpecLabel({ characterClass, spec, position }: Readonly<SpecLabelProps>)
 }
 
 /** The character's talent trees, in Wowhead's calculator, with a toggle between specs under dual spec. */
-export function TalentTrees({ character }: Readonly<{ character: ForeverCharacter }>) {
+export function TalentTrees({ character }: Readonly<{ character: ForeverProfile }>) {
   const name = formatCharacterName(character);
   const groups = character.talentGroups && specsToShow(character.talentGroups);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);

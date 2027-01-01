@@ -7,8 +7,8 @@ import './best-runs.css';
 interface BestRunsProps {
   season: Season;
   bestRuns: MythicPlusBestRun[];
-  /** Takes the visitor to the run in its dungeon's card. */
-  onShowRun: (shortName: string) => void;
+  /** Takes the visitor to the run in its dungeon's card, where there is one. */
+  onShowRun?: (shortName: string) => void;
 }
 
 /** The character's best key in each dungeon of the season; each one leads to its dungeon. */
@@ -41,7 +41,7 @@ export function BestRuns({ season, bestRuns, onShowRun }: Readonly<BestRunsProps
           );
           return (
             <li key={dungeon.dungeonId}>
-              {run ? (
+              {run && onShowRun ? (
                 <button
                   type="button"
                   className="best-run"
@@ -55,7 +55,7 @@ export function BestRuns({ season, bestRuns, onShowRun }: Readonly<BestRunsProps
                   </span>
                 </button>
               ) : (
-                <span className="best-run best-run--none">{content}</span>
+                <span className={`best-run${run ? '' : ' best-run--none'}`}>{content}</span>
               )}
             </li>
           );

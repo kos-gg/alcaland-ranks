@@ -1,0 +1,26 @@
+.forever-popup.character-popup {
+  max-width: 66rem;
+}
+
+.forever-popup-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+}
+
+.forever-popup-facts dt {
+  color: var(--ink-3);
+  font-size: 0.75rem;
+}
+
+.forever-popup-facts dd {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.forever-popup .character-panel {
+  flex-shrink: 0;
+  border: 1px solid var(--rule-soft);
+  border-radius: var(--rad-md);
+  overflow: hidden;
+}

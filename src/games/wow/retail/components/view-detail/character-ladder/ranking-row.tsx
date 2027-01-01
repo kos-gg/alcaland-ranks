@@ -29,7 +29,7 @@ export function RankingRow({
       <th scope="row" className="rankings-td-label" style={color ? { color } : undefined}>
         <span className="rankings-label">
           {icon && <img src={icon} alt="" aria-hidden={true} className="rankings-icon" />}
-          {label}
+          <span className="rankings-name">{label}</span>
         </span>
       </th>
       <td className={`rankings-td num${score ? ` ${getScoreClass(score)}` : ''}`}>

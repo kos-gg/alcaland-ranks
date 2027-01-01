@@ -1,3 +1,4 @@
+import { ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { LogIn, Plus } from 'lucide-react';
 import { useAppSelector } from '@/app/hooks.ts';
@@ -10,7 +11,7 @@ import './app-bar.css';
  * The site's own bar, under the games: who we are on the left; on the right, a new ladder and
  * who you are.
  */
-export function AppBar({ game }: Readonly<{ game: GameSlug }>) {
+export function AppBar({ game, children }: Readonly<{ game: GameSlug; children?: ReactNode }>) {
   const location = useLocation();
   const navigate = useNavigate();
   const isAuthenticated = useAppSelector(selectIsAuthenticated);
@@ -26,6 +27,8 @@ export function AppBar({ game }: Readonly<{ game: GameSlug }>) {
         </svg>
         <span className="app-bar-name">Alcaland Ranks</span>
       </Link>
+
+      {children && <div className="app-bar-search">{children}</div>}
 
       {isAuthenticated && username ? (
         <div className="app-bar-actions">
