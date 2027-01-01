@@ -92,7 +92,7 @@ export const CharacterSearch = () => {
     role: 'option',
     'aria-selected': index === activeIndex,
     onClick: () => pick(index),
-    onMouseEnter: () => setPickedIndex(index),
+    onMouseMove: () => setPickedIndex(index),
   });
 
   const emptyText = isWaiting

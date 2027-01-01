@@ -251,6 +251,23 @@ test.describe('WoW character search', () => {
     await expect(page.getByRole('option')).toHaveCount(3);
   });
 
+  test('a mouse left still over the list does not change what Enter picks', async ({ page }) => {
+    await mockSearch(page, [THRALL]);
+    await page.goto('/wow');
+
+    await search(page).fill('thrall');
+    await expect(page.getByRole('option', { name: 'Thrall Tarren Mill (EU)' })).toBeVisible();
+    await page.getByRole('option', { name: /Add the realm/ }).click();
+    await page.keyboard.type('t');
+    const options = page.getByRole('option');
+    await expect(options).toHaveCount(3);
+    await page.waitForTimeout(300);
+    await expect(options.first()).toHaveAttribute('aria-selected', 'true');
+
+    await options.last().hover({ position: { x: 20, y: 10 } });
+    await expect(options.last()).toHaveAttribute('aria-selected', 'true');
+  });
+
   test('is only in the bar of Retail', async ({ page }) => {
     await page.goto('/wow');
     await expect(search(page)).toBeVisible();
