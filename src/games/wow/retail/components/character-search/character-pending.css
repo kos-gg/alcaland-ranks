@@ -1,0 +1,69 @@
+.character-pending {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 0.75rem;
+}
+
+.character-pending-spinner {
+  width: 1rem;
+  height: 1rem;
+  color: var(--beacon);
+  animation: character-pending-spin 0.8s linear infinite;
+}
+
+@keyframes character-pending-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.character-pending-hint {
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  right: 0;
+  z-index: 50;
+  padding: 0.375rem 0.625rem;
+  background: var(--panel-2);
+  border: 1px solid var(--rule);
+  border-radius: var(--rad-md);
+  box-shadow: var(--lift);
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-fast);
+}
+
+.character-pending:hover .character-pending-hint {
+  opacity: 1;
+}
+
+.character-pending-failure {
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  background: var(--panel-2);
+  border: 1px solid var(--rule);
+  border-radius: var(--rad-md);
+  box-shadow: var(--lift);
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .character-pending-spinner {
+    animation: none;
+  }
+}

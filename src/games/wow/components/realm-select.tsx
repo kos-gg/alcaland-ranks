@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { RealmOption } from '@/games/wow/constants/realm-option.ts';
+import { matchRealms } from '@/games/wow/model/realm-match.ts';
 import './realm-select.css';
 
 interface RealmSelectProps {
@@ -9,26 +10,6 @@ interface RealmSelectProps {
   realm: string;
   onRegionChange: (region: string) => void;
   onRealmChange: (realm: string) => void;
-}
-
-const fold = (text: string) =>
-  text
-    .normalize('NFD')
-    .replace(/[^\p{L}\p{N}]/gu, '')
-    .toLowerCase();
-
-function matchRealms(realms: RealmOption[], query: string): RealmOption[] {
-  const q = fold(query);
-  if (!q) return realms;
-
-  const prefix: RealmOption[] = [];
-  const contains: RealmOption[] = [];
-  for (const realm of realms) {
-    const label = fold(realm.label);
-    if (label.startsWith(q)) prefix.push(realm);
-    else if (label.includes(q)) contains.push(realm);
-  }
-  return [...prefix, ...contains];
 }
 
 const GAP = 4;

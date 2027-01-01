@@ -14,7 +14,7 @@ const REGION_NAMES: Record<string, string> = {
 };
 
 interface RankingsTableProps {
-  character: WowProfile;
+  character: Pick<WowProfile, 'class' | 'region' | 'realm' | 'score' | 'mythicPlusRanks'>;
   cachedProfile: WowProfile | undefined;
 }
 
