@@ -1,26 +1,14 @@
-import { formatDistance } from 'date-fns';
-import { ApiError } from '@/shared/api/ApiError.ts';
 import { regionLabel } from '@/games/wow/constants/regions.ts';
+import {
+  SyncFailure,
+  displayName,
+  toSyncFailure as toFailure,
+} from '@/games/wow/model/character-sync.ts';
 import { matchRealms, restOf } from '@/games/wow/model/realm-match.ts';
 import { EntityRef, entityKey } from '@/games/wow/retail/api/wow-entity-api.ts';
 import { realmsOf, toRealmLabel } from '@/games/wow/retail/utils.ts';
 
-const MIN_SEARCH_LENGTH = 2;
-const MINUTE_MS = 60_000;
-const FRESH_MS = 15 * MINUTE_MS;
 const MAX_REALM_OPTIONS = 3;
-
-export const isSearchable = (name: string): boolean => name.trim().length >= MIN_SEARCH_LENGTH;
-
-export const displayName = (name: string): string => name.charAt(0).toUpperCase() + name.slice(1);
-
-export const isFresh = (lastSyncedAt: string, now: number): boolean =>
-  now - Date.parse(lastSyncedAt) < FRESH_MS;
-
-export const formatUpdated = (lastSyncedAt: string, now: number): string =>
-  now - Date.parse(lastSyncedAt) < MINUTE_MS
-    ? 'Updated just now'
-    : `Updated ${formatDistance(lastSyncedAt, now)} ago`;
 
 export interface CharacterOption extends EntityRef {
   label: string;
@@ -85,39 +73,8 @@ export const completeRealm = (
   return rest.slice(0, -regionPart.length) + (needsRegion ? '-' : '');
 };
 
-export interface SyncFailure {
-  message: string;
-  canRetry: boolean;
-}
-
-const FAILURES: Record<string, SyncFailure> = {
-  NOT_FOUND: {
-    message: 'Character not found. Check the name, realm and region.',
-    canRetry: false,
-  },
-  ENTITY_WITHOUT_DATA: {
-    message: 'The character exists, but Raider.IO has no data for it.',
-    canRetry: false,
-  },
-  ENTITY_ALREADY_SYNCING: {
-    message: 'Someone is already updating this character. Try again in a few seconds.',
-    canRetry: true,
-  },
-  TOO_MANY_ENTITY_SYNCS: {
-    message: 'Too many updates right now. Try again in a moment.',
-    canRetry: true,
-  },
-  THIRD_PARTY_UNAVAILABLE: {
-    message: "Couldn't update the character. Try again later.",
-    canRetry: true,
-  },
-  TOO_MANY_REQUESTS: { message: 'Too many requests. Wait a minute.', canRetry: true },
-};
-
-const UNKNOWN_FAILURE: SyncFailure = {
-  message: 'Something went wrong. Try again.',
-  canRetry: true,
-};
-
 export const toSyncFailure = (error: Error): SyncFailure =>
-  (error instanceof ApiError && error.code && FAILURES[error.code]) || UNKNOWN_FAILURE;
+  toFailure(error, {
+    NOT_FOUND: 'Character not found. Check the name, realm and region.',
+    ENTITY_WITHOUT_DATA: 'The character exists, but Raider.IO has no data for it.',
+  });

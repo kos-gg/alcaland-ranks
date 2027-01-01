@@ -2,6 +2,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { Spinner } from '@/shared/components/spinner.tsx';
 import { Footer } from '@/shared/components/footer.tsx';
 import { CharacterSearch } from '@/games/wow/retail/components/character-search/character-search.tsx';
+import { ForeverCharacterSearch } from '@/games/wow/forever/components/character-search/forever-character-search.tsx';
 import { WowLanding } from '@/games/wow/retail/components/landing/wow-landing.tsx';
 import { LolLanding } from '@/games/lol/components/landing/lol-landing.tsx';
 import { ForeverLanding } from '@/games/wow/forever/components/landing/forever-landing.tsx';
@@ -61,7 +62,16 @@ export function App() {
             <Route index element={<LolLanding />} />
             <Route path=":viewId/:slug?" element={<LolViewDetail />} />
           </Route>
-          <Route path="/wow-forever" element={<GameLayout key="wow-forever" game="wow-forever" />}>
+          <Route
+            path="/wow-forever"
+            element={
+              <GameLayout
+                key="wow-forever"
+                game="wow-forever"
+                search={<ForeverCharacterSearch />}
+              />
+            }
+          >
             <Route index element={<ForeverLanding />} />
             <Route path=":viewId/:slug?" element={<ForeverViewDetail />} />
           </Route>

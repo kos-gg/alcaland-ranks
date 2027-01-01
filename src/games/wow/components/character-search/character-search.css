@@ -78,7 +78,7 @@
   color: var(--beacon);
 }
 
-.character-search-option--realm {
+.character-search-option--more {
   color: var(--ink-2);
 }
 
@@ -87,7 +87,7 @@
   white-space: nowrap;
 }
 
-.character-search-realm {
+.character-search-place {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;

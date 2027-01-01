@@ -251,11 +251,11 @@ test.describe('WoW character search', () => {
     await expect(page.getByRole('option')).toHaveCount(3);
   });
 
-  test('is only in the bar of Retail', async ({ page }) => {
+  test('is not in the bar of a game without it', async ({ page }) => {
     await page.goto('/wow');
     await expect(search(page)).toBeVisible();
 
-    await page.goto('/wow-forever');
+    await page.goto('/wow-classic');
     await expect(page.getByRole('link', { name: 'Alcaland Ranks' })).toBeVisible();
     await expect(search(page)).toBeHidden();
   });

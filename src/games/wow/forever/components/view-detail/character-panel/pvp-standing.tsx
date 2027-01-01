@@ -1,11 +1,11 @@
 import { Swords } from 'lucide-react';
-import { ForeverCharacter, WowPvp } from '@/games/wow/forever/api/forever-types.ts';
+import { ForeverProfile, WowPvp } from '@/games/wow/forever/api/forever-types.ts';
 import { formatCharacterName } from '@/games/wow/forever/model/character.ts';
 import rankBadge from '@/games/wow/forever/assets/pvp/badge_of_justice.webp';
 import './pvp-standing.css';
 
 interface PvpStandingProps {
-  character: ForeverCharacter;
+  character: ForeverProfile;
   pvp: WowPvp;
 }
 

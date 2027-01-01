@@ -1,5 +1,5 @@
 import { FACTION_BACKDROPS } from '@/games/wow/faction-backdrops.ts';
-import { ForeverCharacter } from '@/games/wow/forever/api/forever-types.ts';
+import { ForeverProfile } from '@/games/wow/forever/api/forever-types.ts';
 import { formatCharacterName } from '@/games/wow/forever/model/character.ts';
 import { hasPvpToShow } from '@/games/wow/forever/model/pvp.ts';
 import { CharacterStats } from './character-stats.tsx';
@@ -11,7 +11,7 @@ import './character-panel.css';
 
 interface CharacterPanelProps {
   id: string;
-  character: ForeverCharacter;
+  character: ForeverProfile;
 }
 
 /** What opens under a ladder row: the character's PvP, professions, equipment, stats and talents. */

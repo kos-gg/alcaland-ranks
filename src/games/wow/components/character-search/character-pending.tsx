@@ -1,5 +1,5 @@
 import { Loader2 } from 'lucide-react';
-import { SyncFailure } from '@/games/wow/retail/model/character-search.ts';
+import { SyncFailure } from '@/games/wow/model/character-sync.ts';
 import '@/features/views/components/shared/form-controls.css';
 import './character-pending.css';
 

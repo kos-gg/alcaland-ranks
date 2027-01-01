@@ -2,14 +2,14 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
 import { regionLabel } from '@/games/wow/constants/regions.ts';
 import { CLASS_IMAGES, getClassImageKey } from '@/games/wow/class-images.ts';
+import { displayName } from '@/games/wow/model/character-sync.ts';
+import { CharacterPending } from '@/games/wow/components/character-search/character-pending.tsx';
+import { CharacterStatus } from '@/games/wow/components/character-search/character-status.tsx';
 import { EntityRef } from '@/games/wow/retail/api/wow-entity-api.ts';
 import { useCharacter } from '@/games/wow/retail/hooks/useCharacter.ts';
-import { displayName } from '@/games/wow/retail/model/character-search.ts';
 import { CharacterDetails } from './character-details.tsx';
-import { CharacterPending } from './character-pending.tsx';
 import '@/features/views/components/shared/dialog.css';
-import '@/features/views/components/shared/form-controls.css';
-import './character-popup.css';
+import '@/games/wow/components/character-search/character-popup.css';
 
 interface CharacterPopupProps {
   character: EntityRef;
@@ -38,7 +38,7 @@ export const CharacterPopup = ({ character, onClose, onClosed }: Readonly<Charac
           }}
         >
           <div className="character-popup-header">
-            {classIcon && <img src={classIcon} alt="" className="character-popup-class-icon" />}
+            {classIcon && <img src={classIcon} alt="" className="character-popup-image" />}
             <div className="character-popup-identity">
               <Dialog.Title className="dialog-title">{displayName(profile.name)}</Dialog.Title>
               {profile.guild && <p>&lt;{profile.guild}&gt;</p>}
@@ -51,20 +51,13 @@ export const CharacterPopup = ({ character, onClose, onClosed }: Readonly<Charac
             </Dialog.Close>
           </div>
 
-          <div className="character-popup-status">
-            <p role="status">
-              {isSyncing ? `${updated} · Updating…` : updated}
-              {failure && <span className="character-popup-failure">{failure.message}</span>}
-            </p>
-            <button
-              type="button"
-              className="btn btn-primary"
-              disabled={!canUpdate}
-              onClick={update}
-            >
-              Update
-            </button>
-          </div>
+          <CharacterStatus
+            updated={updated}
+            isSyncing={isSyncing}
+            failure={failure}
+            canUpdate={canUpdate}
+            onUpdate={update}
+          />
           <CharacterDetails profile={profile} />
         </Dialog.Content>
       </Dialog.Portal>

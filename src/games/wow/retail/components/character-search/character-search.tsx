@@ -1,18 +1,18 @@
 import { KeyboardEvent, useEffect, useId, useRef, useState } from 'react';
 import { Search } from 'lucide-react';
 import { EntityRef, entityKey } from '@/games/wow/retail/api/wow-entity-api.ts';
-import { useCharacterMatches } from '@/games/wow/retail/hooks/useCharacterMatches.ts';
+import { characterKeys, searchCharacters } from '@/games/wow/retail/api/character-api.ts';
+import { useCharacterMatches } from '@/games/wow/hooks/useCharacterMatches.ts';
+import { displayName, isSearchable } from '@/games/wow/model/character-sync.ts';
 import {
   completeRealm,
-  displayName,
-  isSearchable,
   parseSearch,
   toCharacterOptions,
   toSearchText,
 } from '@/games/wow/retail/model/character-search.ts';
 import { CharacterPopup } from './character-popup.tsx';
 import '@/features/views/components/shared/form-controls.css';
-import './character-search.css';
+import '@/games/wow/components/character-search/character-search.css';
 
 export const CharacterSearch = () => {
   const [text, setText] = useState('');
@@ -25,7 +25,10 @@ export const CharacterSearch = () => {
   const optionId = (index: number) => `${listId}-${index}`;
 
   const search = parseSearch(text);
-  const { matches, isSearching, hasFailed } = useCharacterMatches(search.name);
+  const { matches, isSearching, hasFailed } = useCharacterMatches(search.name, {
+    toKey: characterKeys.search,
+    search: searchCharacters,
+  });
   const offersRealm = search.realm === null;
   const isWaiting = offersRealm && isSearching;
   const options = toCharacterOptions(matches, search);
@@ -148,12 +151,12 @@ export const CharacterSearch = () => {
                 {...optionProps(index)}
               >
                 <span className="character-search-name">{displayName(option.name)}</span>
-                <span className="character-search-realm">{option.label}</span>
+                <span className="character-search-place">{option.label}</span>
               </li>
             ))}
             {offersRealm && (
               <li
-                className="character-search-option character-search-option--realm"
+                className="character-search-option character-search-option--more"
                 {...optionProps(options.length)}
               >
                 Can&apos;t find it? Add the realm: {displayName(search.name)}-…
