@@ -5,17 +5,18 @@ import {
   toSyncFailure as toFailure,
 } from '@/games/wow/model/character-sync.ts';
 import { matchRealms, restOf } from '@/games/wow/model/realm-match.ts';
+import { FoundCharacter } from '@/games/wow/retail/api/character-api.ts';
 import { EntityRef, entityKey } from '@/games/wow/retail/api/wow-entity-api.ts';
 import { realmsOf, toRealmLabel } from '@/games/wow/retail/utils.ts';
 
 const MAX_REALM_OPTIONS = 3;
 
-export interface CharacterOption extends EntityRef {
+export interface CharacterOption extends FoundCharacter {
   label: string;
   needsRegion: boolean;
 }
 
-const toOption = (character: EntityRef): CharacterOption => ({
+const toOption = (character: FoundCharacter): CharacterOption => ({
   ...character,
   label: `${toRealmLabel(character.realm, character.region)} (${regionLabel(character.region)})`,
   needsRegion: false,
@@ -46,7 +47,7 @@ export const toSearchText = ({ name, realm, region }: EntityRef): string =>
   `${displayName(name)}-${toRealmLabel(realm, region)}-${regionLabel(region)}`;
 
 export const toCharacterOptions = (
-  saved: EntityRef[],
+  saved: FoundCharacter[],
   { name, realm }: ReturnType<typeof parseSearch>,
 ): CharacterOption[] => {
   if (realm === null) return saved.map(toOption);

@@ -3,6 +3,10 @@ import { SyncedCharacter } from '@/games/wow/hooks/useSyncedCharacter.ts';
 import { ForeverProfile } from '@/games/wow/forever/api/forever-types.ts';
 import { CharacterRef, characterKey } from '@/games/wow/forever/model/character.ts';
 
+export interface FoundCharacter extends CharacterRef {
+  summary?: { characterClass: string; level: number; ruleset: string } | null;
+}
+
 export const characterKeys = {
   searches: () => ['characterSearch', 'wow-forever'] as const,
   search: (text: string) => ['characterSearch', 'wow-forever', text] as const,
@@ -12,9 +16,9 @@ export const characterKeys = {
 export const searchCharacters = async (
   text: string,
   signal: AbortSignal,
-): Promise<CharacterRef[]> => {
+): Promise<FoundCharacter[]> => {
   const params = new URLSearchParams({ game: 'wow_forever', name: text });
-  const { records } = await serviceGet<{ records: CharacterRef[] }>(
+  const { records } = await serviceGet<{ records: FoundCharacter[] }>(
     `/entities/search?${params}`,
     signal,
   );

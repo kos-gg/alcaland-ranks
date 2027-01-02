@@ -5,9 +5,10 @@ import {
   toSyncFailure as toFailure,
 } from '@/games/wow/model/character-sync.ts';
 import { restOf } from '@/games/wow/model/realm-match.ts';
+import { FoundCharacter } from '@/games/wow/forever/api/character-api.ts';
 import { CharacterRef, NOT_FOUND_HINT, characterKey } from '@/games/wow/forever/model/character.ts';
 
-export interface CharacterOption extends CharacterRef {
+export interface CharacterOption extends FoundCharacter {
   isSaved: boolean;
 }
 
@@ -57,7 +58,7 @@ export const toSearchText = (character: CharacterRef): string =>
   `${toFullName(character)}-${regionLabel(character.region)}`;
 
 export const toCharacterOptions = (
-  saved: CharacterRef[],
+  saved: FoundCharacter[],
   { name, surname }: CharacterSearch,
 ): CharacterOption[] => {
   const savedOptions = saved.map((character) => ({ ...character, isSaved: true }));

@@ -1,5 +1,6 @@
 import { test, expect, Page } from '@playwright/test';
 import { ForeverCharacter } from '@/games/wow/forever/api/forever-types';
+import { FoundCharacter } from '@/games/wow/forever/api/character-api';
 import { seedAuth } from '../../mocks/account';
 import { makeSimpleView, mockOwnViews } from '../../mocks/views';
 import { ARCANE, BRAWLERS_HOOD, foreverCharacter, mockWowhead } from '../../mocks/wow-forever';
@@ -18,7 +19,7 @@ const problem = (status: number, code: string) => ({
   json: { status, code },
 });
 
-async function mockSearch(page: Page, records: (typeof SANXEI)[]) {
+async function mockSearch(page: Page, records: FoundCharacter[]) {
   const searches: string[] = [];
   await page.route(`${API}/entities/search?*`, (route) => {
     const params = new URL(route.request().url()).searchParams;
@@ -54,6 +55,29 @@ test.describe('WoW Forever character search', () => {
     ]);
     await expect(page.getByRole('group', { name: 'Sanxei Ta' })).toBeVisible();
     expect(searches).toEqual(['wow_forever: sanxei ta']);
+  });
+
+  test('shows the class, level and ruleset of the characters that have them', async ({ page }) => {
+    let opened = '';
+    await mockSearch(page, [
+      { ...SANXEI, summary: { characterClass: 'Mage', level: 59, ruleset: 'PvP' } },
+      { ...SANXEI, name: 'sanxeia', summary: null },
+      { ...SANXEI, name: 'sanxeio' },
+    ]);
+    await page.route(`${API}/entities/data?*`, (route) => {
+      opened = new URL(route.request().url()).search;
+      return route.fulfill({ json: synced(5) });
+    });
+    await page.goto('/wow-forever');
+
+    await search(page).fill('sanxei');
+    const option = (name: string) => page.getByRole('option', { name, exact: true });
+    await expect(option('Mage Sanxei Tarde Lvl 59 PvP EU')).toBeVisible();
+    await expect(option('Sanxeio Tarde EU')).toBeVisible();
+    await option('Sanxeia Tarde EU').click();
+
+    await expect(page.getByRole('dialog', { name: 'Sanxei Tarde' })).toBeVisible();
+    expect(opened).toBe('?game=wow_forever&name=sanxeia&surname=tarde&region=eu');
   });
 
   test('opens a character with recent data, without updating it', async ({ page }) => {
@@ -143,7 +167,7 @@ test.describe('WoW Forever character search', () => {
 
     await search(page).fill('sanxei');
     await expect(page.getByText('No saved characters with that name')).toBeVisible();
-    await page.getByRole('option', { name: 'Add the surname: Sanxei' }).click();
+    await page.getByRole('option', { name: 'Not listed?' }).click();
     await expect(search(page)).toHaveValue('Sanxei ');
     await expect(search(page)).toBeFocused();
 

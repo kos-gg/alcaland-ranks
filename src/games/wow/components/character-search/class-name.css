@@ -1,0 +1,5 @@
+.character-search-name {
+  color: color-mix(in srgb, var(--class-color, var(--ink)) 60%, var(--ink));
+  font-weight: 500;
+  white-space: nowrap;
+}

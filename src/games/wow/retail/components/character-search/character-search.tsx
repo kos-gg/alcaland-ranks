@@ -2,6 +2,10 @@ import { KeyboardEvent, useEffect, useId, useRef, useState } from 'react';
 import { Search } from 'lucide-react';
 import { EntityRef, entityKey } from '@/games/wow/retail/api/wow-entity-api.ts';
 import { characterKeys, searchCharacters } from '@/games/wow/retail/api/character-api.ts';
+import { regionLabel } from '@/games/wow/constants/regions.ts';
+import { ClassIcon } from '@/games/wow/components/character-search/class-icon.tsx';
+import { ClassName } from '@/games/wow/components/character-search/class-name.tsx';
+import { getScoreClass, toRealmLabel } from '@/games/wow/retail/utils.ts';
 import { useCharacterMatches } from '@/games/wow/hooks/useCharacterMatches.ts';
 import { displayName, isSearchable } from '@/games/wow/model/character-sync.ts';
 import {
@@ -150,8 +154,19 @@ export const CharacterSearch = () => {
                 className="character-search-option"
                 {...optionProps(index)}
               >
-                <span className="character-search-name">{displayName(option.name)}</span>
-                <span className="character-search-place">{option.label}</span>
+                <ClassIcon characterClass={option.summary?.class} />
+                <ClassName name={displayName(option.name)} characterClass={option.summary?.class} />
+                {!!option.summary?.score && (
+                  <span
+                    className={`character-search-fact num ${getScoreClass(option.summary.score)}`}
+                  >
+                    +{option.summary.score.toLocaleString()}
+                  </span>
+                )}
+                <span className="character-search-place">
+                  {toRealmLabel(option.realm, option.region)}
+                </span>
+                <span className="character-search-region">{regionLabel(option.region)}</span>
               </li>
             ))}
             {offersRealm && (
@@ -159,7 +174,7 @@ export const CharacterSearch = () => {
                 className="character-search-option character-search-option--more"
                 {...optionProps(options.length)}
               >
-                Can&apos;t find it? Add the realm: {displayName(search.name)}-…
+                Not listed? Search it: name-realm-region
               </li>
             )}
           </ul>

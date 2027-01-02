@@ -1,6 +1,8 @@
 import { KeyboardEvent, useEffect, useId, useRef, useState } from 'react';
 import { Search } from 'lucide-react';
 import { regionLabel } from '@/games/wow/constants/regions.ts';
+import { ClassIcon } from '@/games/wow/components/character-search/class-icon.tsx';
+import { ClassName } from '@/games/wow/components/character-search/class-name.tsx';
 import { useCharacterMatches } from '@/games/wow/hooks/useCharacterMatches.ts';
 import { displayName, isSearchable } from '@/games/wow/model/character-sync.ts';
 import { characterKeys, searchCharacters } from '@/games/wow/forever/api/character-api.ts';
@@ -161,11 +163,23 @@ export const ForeverCharacterSearch = () => {
                 option.isSaved && (
                   <li
                     key={rowKeys[index]}
-                    className="character-search-option"
+                    className="character-search-option forever-search-option"
                     {...optionProps(index)}
                   >
-                    <span className="character-search-name">{toFullName(option)}</span>
-                    <span className="character-search-place">{regionLabel(option.region)}</span>
+                    <ClassIcon characterClass={option.summary?.characterClass} />
+                    <ClassName
+                      name={toFullName(option)}
+                      characterClass={option.summary?.characterClass}
+                    />
+                    {option.summary && (
+                      <>
+                        <span className="character-search-fact">Lvl {option.summary.level}</span>
+                        <span className="character-search-place forever-search-ruleset">
+                          {option.summary.ruleset}
+                        </span>
+                      </>
+                    )}
+                    <span className="character-search-region">{regionLabel(option.region)}</span>
                   </li>
                 ),
             )}
@@ -194,7 +208,7 @@ export const ForeverCharacterSearch = () => {
                 className="character-search-option character-search-option--more"
                 {...optionProps(options.length)}
               >
-                Can&apos;t find it? Add the surname: {displayName(search.name)} …
+                Not listed? Search it: name surname-region
               </li>
             )}
           </ul>

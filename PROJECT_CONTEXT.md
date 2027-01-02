@@ -190,6 +190,10 @@ ladder's `CharacterPanel`. What is the same in both games is in `games/wow/`: `u
 sync once, keep the old data on failure), `useCharacterMatches`, `model/character-sync.ts` and
 `components/character-search/`; each game hands them its own keys, requests and messages.
 
+In both games, a saved character in the list also shows the `summary` the search answers, from its last saved
+data: class and score (unless it is 0) in Retail; class, level and ruleset in Forever. Without one it shows only who it is, and
+still opens.
+
 ### Auth
 
 `bootstrapAuth()` runs in `index.tsx` *before* first render, refreshing the stored token

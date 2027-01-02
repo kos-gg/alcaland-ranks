@@ -1,4 +1,5 @@
 import { test, expect, Page, Route } from '@playwright/test';
+import { FoundCharacter } from '@/games/wow/retail/api/character-api';
 import { seedAuth } from '../../mocks/account';
 import { makeSimpleView, mockOwnViews } from '../../mocks/views';
 import { mockCharacter, mockStaticData } from '../../mocks/wow';
@@ -17,7 +18,7 @@ const problem = (status: number, code: string) => ({
   json: { status, code },
 });
 
-async function mockSearch(page: Page, records: (typeof THRALL)[]) {
+async function mockSearch(page: Page, records: FoundCharacter[]) {
   const searches: string[] = [];
   await page.route(`${API}/entities/search?*`, (route) => {
     searches.push(new URL(route.request().url()).searchParams.get('name')!);
@@ -43,8 +44,33 @@ test.describe('WoW character search', () => {
 
     await search(page).pressSequentially('hral', { delay: 30 });
 
-    await expect(page.getByRole('option', { name: 'Thrall Tarren Mill (EU)' })).toBeVisible();
+    await expect(page.getByRole('option', { name: 'Thrall Tarren Mill EU' })).toBeVisible();
     expect(searches).toEqual(['thral']);
+  });
+
+  test('shows the class and score of the characters that have them', async ({ page }) => {
+    let opened = '';
+    await mockSearch(page, [
+      { ...THRALL, summary: { class: 'Shaman', score: 3000.5 } },
+      { ...THRALL, name: 'thralla', summary: { class: 'Death Knight', score: 0 } },
+      { ...THRALL, name: 'thrallo', summary: null },
+      { ...THRALL, name: 'thrallus' },
+    ]);
+    await page.route(`${API}/entities/data?*`, (route) => {
+      opened = new URL(route.request().url()).search;
+      return route.fulfill({ json: synced(5) });
+    });
+    await page.goto('/wow');
+
+    await search(page).fill('thrall');
+    const option = (name: string) => page.getByRole('option', { name, exact: true });
+    await expect(option('Shaman Thrall +3,000.5 Tarren Mill EU')).toBeVisible();
+    await expect(option('Death Knight Thralla Tarren Mill EU')).toBeVisible();
+    await expect(option('Thrallus Tarren Mill EU')).toBeVisible();
+    await option('Thrallo Tarren Mill EU').click();
+
+    await expect(page.getByRole('dialog', { name: 'Thrall' })).toBeVisible();
+    expect(opened).toBe('?game=wow&name=thrallo&region=eu&realm=tarren-mill');
   });
 
   test('opens a character with recent data, without updating it', async ({ page }) => {
@@ -58,7 +84,7 @@ test.describe('WoW character search', () => {
     await page.goto('/wow');
 
     await search(page).fill('thrall');
-    await expect(page.getByRole('option', { name: 'Thrall Tarren Mill (EU)' })).toBeVisible();
+    await expect(page.getByRole('option', { name: 'Thrall Tarren Mill EU' })).toBeVisible();
     await page.keyboard.press('Enter');
 
     const popup = page.getByRole('dialog', { name: 'Thrall' });
@@ -87,7 +113,7 @@ test.describe('WoW character search', () => {
     await page.goto('/wow');
 
     await search(page).fill('thrall');
-    await page.getByRole('option', { name: 'Thrall Tarren Mill (EU)' }).click();
+    await page.getByRole('option', { name: 'Thrall Tarren Mill EU' }).click();
 
     const popup = page.getByRole('dialog', { name: 'Thrall' });
     await expect(popup.getByRole('status')).toHaveText('Updated about 1 hour ago · Updating…');
@@ -108,7 +134,7 @@ test.describe('WoW character search', () => {
     await page.goto('/wow');
 
     await search(page).fill('thrall');
-    await page.getByRole('option', { name: 'Thrall Tarren Mill (EU)' }).click();
+    await page.getByRole('option', { name: 'Thrall Tarren Mill EU' }).click();
 
     const popup = page.getByRole('dialog', { name: 'Thrall' });
     await expect(popup.getByRole('status')).toContainText("Couldn't update the character");
@@ -133,7 +159,7 @@ test.describe('WoW character search', () => {
     await expect(search(page)).toHaveValue('Thrall-');
 
     await page.keyboard.type('tarren');
-    await expect(page.getByRole('option')).toHaveText(['ThrallTarren Mill (EU)']);
+    await expect(page.getByRole('option')).toHaveText(['ThrallTarren MillEU']);
     await page.keyboard.press('Enter');
 
     const popup = page.getByRole('dialog', { name: 'Thrall' });
@@ -243,7 +269,7 @@ test.describe('WoW character search', () => {
 
     await search(page).fill('thrall');
     await expect(page.getByText("The search isn't working right now")).toBeVisible();
-    await page.getByRole('option', { name: /Add the realm/ }).click();
+    await page.getByRole('option', { name: /Not listed/ }).click();
 
     await expect(search(page)).toHaveValue('thrall-');
     await expect(page.getByRole('option')).toHaveCount(0);
@@ -256,8 +282,8 @@ test.describe('WoW character search', () => {
     await page.goto('/wow');
 
     await search(page).fill('thrall');
-    await expect(page.getByRole('option', { name: 'Thrall Tarren Mill (EU)' })).toBeVisible();
-    await page.getByRole('option', { name: /Add the realm/ }).click();
+    await expect(page.getByRole('option', { name: 'Thrall Tarren Mill EU' })).toBeVisible();
+    await page.getByRole('option', { name: /Not listed/ }).click();
     await page.keyboard.type('t');
     const options = page.getByRole('option');
     await expect(options).toHaveCount(3);
@@ -287,7 +313,7 @@ test.describe('WoW character search', () => {
 
     await expect(page.getByText('My Ladder')).toBeVisible();
     await search(page).fill('thrall');
-    await page.getByRole('option', { name: 'Thrall Tarren Mill (EU)' }).click();
+    await page.getByRole('option', { name: 'Thrall Tarren Mill EU' }).click();
 
     const popup = page.getByRole('dialog', { name: 'Thrall' });
     await expect(popup.getByRole('table')).toBeVisible();
