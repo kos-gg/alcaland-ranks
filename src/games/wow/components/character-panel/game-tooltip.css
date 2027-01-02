@@ -6,7 +6,7 @@
   --tooltip-edge: #8b8b8b;
   --tooltip-yellow: #ffd100;
   --tooltip-green: #1eff00;
-  z-index: 50;
+  z-index: 1000;
   /* Narrows rather than run off a phone screen. */
   min-width: min(13rem, var(--radix-popover-content-available-width));
   max-width: min(18rem, var(--radix-popover-content-available-width));

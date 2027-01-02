@@ -1,4 +1,4 @@
-import { ForeverCharacter } from '@/games/wow/forever/api/forever-types.ts';
+import { ForeverProfile } from '@/games/wow/forever/api/forever-types.ts';
 import { formatCharacterName } from '@/games/wow/forever/model/character.ts';
 import {
   StatGroup,
@@ -9,7 +9,7 @@ import {
 import './character-stats.css';
 
 /** The game's character pane numbers, in groups side by side. */
-export function CharacterStats({ character }: Readonly<{ character: ForeverCharacter }>) {
+export function CharacterStats({ character }: Readonly<{ character: ForeverProfile }>) {
   const { stats, items } = character;
   const groups: StatGroup[] = stats
     ? [

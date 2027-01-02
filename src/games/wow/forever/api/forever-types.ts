@@ -35,6 +35,8 @@ export interface ForeverCharacter {
   appearance?: WowAppearance | null;
 }
 
+export type ForeverProfile = Omit<ForeverCharacter, 'alias'>;
+
 export interface WowProfessions {
   /** Mining, Blacksmithing… */
   primaries: WowProfession[];

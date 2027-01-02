@@ -158,8 +158,41 @@ A game's URL slug and the name the backend expects in `?game=` can differ
 | `["viewData", id]` | Live data; polls every 2s while any character has `score === null` |
 | `["viewCachedData", id]` | Previous snapshot, `staleTime: Infinity` |
 | `["wowStatic"]` | Season + dungeon list, `staleTime: Infinity` |
+| `["characterSearch", game, text]` | The character search of `wow` or `wow-forever`, by the text typed. Background: the page's spinner ignores it |
+| `["character", game, key]` | One character's saved data, by `name\|realm\|region` in Retail and `name\|surname\|region` in Forever; a sync writes its answer here |
 
 Global default `staleTime` is 5 minutes (`src/app/queryClient.ts`).
+
+### Character search (Retail)
+
+`CharacterSearch` (`games/wow/retail/components/character-search/`) looks up any character, signed in
+or out, from the site's bar on every Retail page: `App.tsx` hands it to Retail's `GameLayout`.
+A name offers the characters the backend has; `name-realm` offers any realm, saved or not, three at
+most, and finishes the first one in grey: Tab takes it. A realm in both regions also needs its region
+(`thrall-zuljin-eu`). Names have no hyphens, so the first one ends the name. While there is no data the search bar shows it is loading, or why it failed; the popup
+opens only with a character to show. Opening a character reads `GET /entities/data`, and syncs it (`POST /entities/sync`,
+which answers when done, with no operation to poll) only if it has no data or it is over 15 minutes
+old. The sync is a mutation started once per opening (`useSyncedCharacter`), so neither a refocus nor a retry
+repeats it, and its answer goes to that character's own query key, so closing the popup halfway can't
+show it in the next one. The 15 minutes are a rule of the backend, repeated in
+`games/wow/model/character-sync.ts`. Don't use `GET /entities` for this: it syncs through the queue.
+
+### Character search (WoW Forever)
+
+`ForeverCharacterSearch` (`games/wow/forever/components/character-search/`) does the same in Forever's
+bar, by `name surname-region` (a space works too), and a region only counts after a surname. The ruleset
+isn't asked for: Blizzard finds a character without it, and answers it. With name
+and surname typed it also offers to look the character up in every region where it isn't saved, even while
+the search is running or failed. Tab writes the next region (EU, NA, KR, TW), a click or a tap on its button
+opens it, and Enter without a region writes the first one instead of looking up. It never says a character
+doesn't exist before asking Blizzard. The popup shows the
+ladder's `CharacterPanel`. What is the same in both games is in `games/wow/`: `useSyncedCharacter` (load,
+sync once, keep the old data on failure), `useCharacterMatches`, `model/character-sync.ts` and
+`components/character-search/`; each game hands them its own keys, requests and messages.
+
+In both games, a saved character in the list also shows the `summary` the search answers, from its last saved
+data: class and score (unless it is 0) in Retail; class, level and ruleset in Forever. Without one it shows only who it is, and
+still opens.
 
 ### Auth
 

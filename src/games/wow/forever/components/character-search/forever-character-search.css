@@ -1,0 +1,60 @@
+.forever-search-option .character-search-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.forever-search-ruleset {
+  flex-shrink: 0;
+}
+
+.forever-search-look-up {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.5rem;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.forever-search-look-up-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.forever-search-hint {
+  display: none;
+  padding: 0.25rem 0.5rem 0.375rem;
+  color: var(--ink-3);
+  font-size: 0.75rem;
+}
+
+@media (hover: hover) {
+  .forever-search-hint {
+    display: block;
+  }
+}
+
+.forever-search-regions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.25rem;
+}
+
+.forever-search-region {
+  min-width: 2.5rem;
+  padding: 0.375rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--rad-sm);
+  color: var(--ink);
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+
+.forever-search-region[aria-selected='true'] {
+  background: var(--beacon-soft);
+  border-color: var(--beacon);
+  color: var(--beacon);
+}

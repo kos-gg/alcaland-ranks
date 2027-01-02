@@ -1,0 +1,17 @@
+.character-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--ink-3);
+  font-size: 0.8125rem;
+}
+
+.character-status .btn {
+  flex-shrink: 0;
+}
+
+.character-status-failure {
+  display: block;
+  color: var(--down);
+}

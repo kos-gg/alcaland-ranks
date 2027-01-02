@@ -1,0 +1,43 @@
+.character-details {
+  --tier: var(--rarity-common);
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.character-details[data-tier='green'] {
+  --tier: var(--rarity-uncommon);
+}
+
+.character-details[data-tier='blue'] {
+  --tier: var(--rarity-rare);
+}
+
+.character-details[data-tier='purple'] {
+  --tier: var(--rarity-epic);
+}
+
+.character-details[data-tier='orange'] {
+  --tier: var(--rarity-legendary);
+}
+
+.character-details-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+}
+
+.character-details-facts dt {
+  color: var(--ink-3);
+  font-size: 0.75rem;
+}
+
+.character-details-facts dd {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.character-details-unranked {
+  color: var(--ink-3);
+  font-size: 0.875rem;
+}

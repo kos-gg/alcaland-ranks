@@ -1,10 +1,10 @@
-import { ForeverCharacter, WowProfession } from '@/games/wow/forever/api/forever-types.ts';
+import { ForeverProfile, WowProfession } from '@/games/wow/forever/api/forever-types.ts';
 import { formatCharacterName } from '@/games/wow/forever/model/character.ts';
 import { ProfessionIcon } from './profession-icon.tsx';
 import './professions.css';
 
 /** The character's professions: the primary ones, then the secondary. */
-export function Professions({ character }: Readonly<{ character: ForeverCharacter }>) {
+export function Professions({ character }: Readonly<{ character: ForeverProfile }>) {
   const { professions } = character;
   const groups: [string, WowProfession[]][] = professions
     ? [
